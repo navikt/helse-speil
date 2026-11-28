@@ -4,6 +4,27 @@
 
 Saksbehandlerverktøy for sykepenger.
 
+## Hva appen gjør
+
+Speil er nettsiden saksbehandlere bruker for å behandle sykepengesaker. Saksbehandleren ser oppgavelisten, åpner en
+person, går gjennom saken og fatter vedtak.
+
+Speil er en Next.js-app. Nettleseren kaller Speils egne API-ruter under `/api/<backend>/`. Speil veksler tokenet til
+saksbehandleren (OBO) og sender kallet videre til riktig backend.
+
+## Integrasjoner
+
+- **Henter og sender** data til Spesialist, som er hovedbackenden for oppgaver, personer og vedtak.
+- **Henter og sender** data til andre backender i teamet: Sporhund (dialogmeldinger med behandler), sp-vilkarsproving,
+  sp-medlemskap, sp-andre-ytelser, sp-sykepengegrunnlag, sp-rettighetskategori, sp-avslagsdager (bare i dev),
+  sp-forsikring, spleis-api, sparsom-api (aktivitetsloggen), Spoogle (søk på identifikatorer), Spout (sende meldinger
+  på rapiden) og sparkel-aareg (navn på organisasjoner).
+- **Henter** behandlere fra isdialogmelding (Team iSYFO), og synkroniserer valgt person med Modia gjennom
+  modiacontextholder.
+- **Sender** tilbakemeldinger fra saksbehandlere til Flexjar (Team Flex).
+- **Henter** nyheter, driftsmeldinger, maler og andre tekster fra Sanity. Innholdet redigeres i
+  [helse-spalten](https://github.com/navikt/helse-spalten).
+
 ## Kodeformatering
 
 Dette repoet bruker [oxfmt](https://oxc.rs/docs/guide/usage/formatter) til formatering, sortering av imports og
@@ -138,4 +159,4 @@ skjema i `src/io/sanity/schema.json`. Dette er en lokal, git-ignorert mellomfil;
 
 Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.
 
-Interne henvendelser kan sendes via Slack i kanalen [#team-sas-værsågod](https://nav-it.slack.com/archives/C019637N90X).
+Interne henvendelser kan sendes via Slack i kanalen [#sykepenger-værsågod](https://nav-it.slack.com/archives/C019637N90X).
