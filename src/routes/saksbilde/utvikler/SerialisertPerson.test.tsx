@@ -11,7 +11,7 @@ describe('SerialisertPerson', () => {
 
         render(<SerialisertPerson fødselsnummer={fødselsnummer} />);
 
-        expect(await screen.findByText('"1992-02-12"')).toBeInTheDocument();
+        expect(await screen.findByText(/"fødselsdato": "1992-02-12"/)).toBeInTheDocument();
         expect(fetchMock).toHaveBeenCalledWith(
             '/api/spleis/serialisert-person',
             expect.objectContaining({ method: 'POST', body: jsonBody({ fødselsnummer }) }),
