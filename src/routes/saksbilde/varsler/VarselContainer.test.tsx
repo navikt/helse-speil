@@ -99,12 +99,25 @@ describe('VarselContainer', () => {
         expect(screen.getAllByText('En forklaring')[0]!.closest('[aria-hidden="true"]')).toBeNull();
     });
 
-    it('viser forklaring, handling og når varselet ble opprettet', async () => {
+    it('viser forklaring og handling når varselet åpnes', async () => {
         render(<VarselContainer varsler={[aktivt]} />);
         await åpneVarselet();
 
         expect(screen.getByText('En forklaring')).toBeVisible();
         expect(screen.getByText('En handling')).toBeVisible();
+    });
+
+    it('viser når varselet ble opprettet uten at varselet er åpnet', () => {
+        render(<VarselContainer varsler={[aktivt]} />);
+
+        const opprettet = screen.getByText('Opprettet: 01.01.2020 kl. 12.00');
+        expect(opprettet).toBeVisible();
+        expect(opprettet.closest('[aria-hidden="true"]')).toBeNull();
+    });
+
+    it('viser når varselet ble opprettet på varsel som ikke kan åpnes', () => {
+        render(<VarselContainer varsler={[utenInnhold]} />);
+
         expect(screen.getByText('Opprettet: 01.01.2020 kl. 12.00')).toBeVisible();
     });
 

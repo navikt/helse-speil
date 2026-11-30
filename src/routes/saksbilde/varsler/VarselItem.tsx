@@ -34,18 +34,24 @@ export function VarselItem({ varsel, status }: VarselItemProps): ReactElement {
     const måLøses = status === 'feil';
     const kanÅpnes = !!varsel.forklaring && !!varsel.handling;
     const tittel = <Varseltittel varsel={varsel} tittelId={tittelId} />;
+    const bunn = (
+        <Box paddingInline="space-56 space-8" paddingBlock="space-0 space-12">
+            <VStack gap="space-8" align="start">
+                {!måLøses && <Vurdering varsel={varsel} />}
+                <Tag size="small" variant="moderate" data-color="neutral">
+                    Opprettet: {dayjs(varsel.opprettet).format(NORSK_DATOFORMAT_MED_KLOKKESLETT)}
+                </Tag>
+            </VStack>
+        </Box>
+    );
 
     if (!kanÅpnes) {
         return (
             <Box background={`${statusetikett[status].farge}-soft`} borderRadius="8" data-status={status}>
-                <Box paddingInline="space-56 space-8" paddingBlock={måLøses ? 'space-12' : 'space-12 space-0'}>
+                <Box paddingInline="space-56 space-8" paddingBlock="space-12 space-0">
                     {tittel}
                 </Box>
-                {!måLøses && (
-                    <Box paddingInline="space-56 space-8" paddingBlock="space-0 space-12">
-                        <Vurdering varsel={varsel} />
-                    </Box>
-                )}
+                {bunn}
             </Box>
         );
     }
@@ -57,23 +63,16 @@ export function VarselItem({ varsel, status }: VarselItemProps): ReactElement {
                     aria-labelledby={tittelId}
                     flexDirection="row-reverse"
                     justify="start"
-                    className={måLøses ? 'text-ax-text-neutral' : 'pb-0 text-ax-text-neutral'}
+                    className="pb-0 text-ax-text-neutral"
                 >
                     {tittel}
                 </EkspanderbartVarsel.Header>
-                {!måLøses && (
-                    <Box paddingInline="space-56 space-8" paddingBlock="space-0 space-12">
-                        <Vurdering varsel={varsel} />
-                    </Box>
-                )}
+                {bunn}
                 <EkspanderbartVarsel.Content>
                     <Box paddingInline="space-56 space-8" paddingBlock="space-0 space-12">
                         <VStack gap="space-8" align="start">
                             <Varselseksjon tittel="Hva betyr det?">{varsel.forklaring}</Varselseksjon>
                             <Varselseksjon tittel="Hva gjør du?">{varsel.handling}</Varselseksjon>
-                            <Tag size="small" variant="moderate" data-color="neutral">
-                                Opprettet: {dayjs(varsel.opprettet).format(NORSK_DATOFORMAT_MED_KLOKKESLETT)}
-                            </Tag>
                         </VStack>
                     </Box>
                 </EkspanderbartVarsel.Content>
