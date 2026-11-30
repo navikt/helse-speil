@@ -1,5 +1,6 @@
-import { ApiBegrunnelse, ApiKilde, ApiVurderingAvLøpendeVilkår } from '@io/rest/generated/spesialist.schemas';
+import { ApiBegrunnelse, ApiKilde } from '@io/rest/generated/spesialist.schemas';
 import { Speildag } from '@saksbilde/utbetaling/utbetalingstabell/utbetalingstabelldager';
+import { Oppholdskravstatus } from '@utils/oppholdskrav';
 
 import { DateString } from './shared';
 
@@ -27,7 +28,7 @@ export const utbetalingstabelldagtypeValues = [
     'Arbeid',
     'Avslått',
     'ArbeidIkkeGjenopptatt',
-    'UtenforEøs',
+    'Utlandsopphold',
     ...andreYtelser,
 ] as const;
 
@@ -75,7 +76,7 @@ export type Utbetalingstabelldag = {
     arbeidsgiverbeløp?: number | null;
     personbeløp?: number | null;
     begrunnelser?: ApiBegrunnelse[] | null;
-    vurderingerAvLøpendeVilkår?: ApiVurderingAvLøpendeVilkår[];
+    oppholdskravstatus?: Oppholdskravstatus;
     erNyDag?: boolean;
     gradertAnnenYtelse?: GradertAnnenYtelse | null;
     fraType?: Utbetalingstabelldagtype;

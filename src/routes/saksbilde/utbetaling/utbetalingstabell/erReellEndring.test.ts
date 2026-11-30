@@ -3,13 +3,13 @@ import { lagDag } from '@saksbilde/utbetaling/utbetalingstabell/validering.fixtu
 import { AndreYtelserGrader } from '@typer/utbetalingstabell';
 
 import { erReellEndring } from './erReellEndring';
-import { Foreldrepengerdag, Sykedag, UtenforEøsdag } from './utbetalingstabelldager';
+import { Foreldrepengerdag, Sykedag, Utlandsoppholdsdag } from './utbetalingstabelldager';
 
 const fraDag = lagDag({ dato: '2024-07-01', dag: Foreldrepengerdag, grad: 70 });
 
 describe('erReellEndring', () => {
-    it('er endring når en dag med Utenfor EØS endres til Syk', () => {
-        expect(erReellEndring({ dag: Sykedag }, lagDag({ dato: '2024-07-01', dag: UtenforEøsdag }))).toBe(true);
+    it('er endring når en dag med Utlandsopphold endres til Syk', () => {
+        expect(erReellEndring({ dag: Sykedag }, lagDag({ dato: '2024-07-01', dag: Utlandsoppholdsdag }))).toBe(true);
     });
 
     it('er endring når dagen ikke har lagrede graderte andre ytelser', () => {

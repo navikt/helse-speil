@@ -12,6 +12,7 @@ vi.mock('@saksbilde/varsler/useSkalViseUnder20Sykdomsgradsvarsel', () => ({
     useSkalViseUnder20SykdomsgradsvarselSomFeil: () => false,
 }));
 vi.mock('../useSkalViseMedlemskapsvarselSomFeil', () => ({ useSkalViseMedlemskapsvarselSomFeil: vi.fn() }));
+vi.mock('../useSkalViseOppholdskravvarselSomFeil', () => ({ useSkalViseOppholdskravvarselSomFeil: () => false }));
 
 describe('Varsler', () => {
     it('viser medlemskapsvarselet som feil uten avhuking', () => {

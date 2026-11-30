@@ -5,7 +5,8 @@ import { BodyShort, Link, Table, Tooltip } from '@navikt/ds-react';
 import { Endringstrekant } from '@components/Endringstrekant';
 import { LovdataLenke } from '@components/LovdataLenke';
 import { ApiGraderteAndreYtelserDag } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
-import { ApiBegrunnelse, ApiLøpendeVilkår, ApiUtfallAvLøpendeVilkår } from '@io/rest/generated/spesialist.schemas';
+import { ApiUtfall } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
+import { ApiBegrunnelse } from '@io/rest/generated/spesialist.schemas';
 import { CellContent } from '@saksbilde/table/CellContent';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
@@ -210,11 +211,5 @@ function OppholdskravMerknad({ tekst }: { tekst: string }): ReactElement {
 }
 
 function erOppholdskravOppfylt(dag: Utbetalingstabelldag): boolean {
-    return (
-        dag.vurderingerAvLøpendeVilkår?.some(
-            (vurdering) =>
-                vurdering.vilkår === ApiLøpendeVilkår.OPPHOLDSKRAV &&
-                vurdering.utfall === ApiUtfallAvLøpendeVilkår.OPPFYLT,
-        ) ?? false
-    );
+    return dag.oppholdskravstatus?.type === 'VURDERT' && dag.oppholdskravstatus.utfall === ApiUtfall.Oppfylt;
 }

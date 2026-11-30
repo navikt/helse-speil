@@ -85,6 +85,7 @@ export function OppholdskravSkjema({
         <FormProvider {...form}>
             <VStack
                 as="form"
+                marginInline="space-32"
                 paddingBlock="space-16"
                 gap="space-20"
                 className="border-t border-ax-border-neutral-subtle [&_label]:text-ax-medium [&_legend]:text-ax-medium"

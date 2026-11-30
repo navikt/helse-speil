@@ -8,6 +8,7 @@ import { useActivePeriodHasLatestSkjæringstidspunkt } from '@hooks/revurdering'
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { ApiBeregnetPeriode, ApiSaksbildePerson, ApiUberegnetPeriode } from '@io/rest/generated/spesialist.schemas';
 import { useGraderteAndreYtelserForPeriode } from '@state/graderteAndreYtelser';
+import { useGrunnlagForLøpendeVilkår } from '@state/grunnlagForLøpendeVilkår';
 import {
     Inntektsforhold,
     tilReferanse,
@@ -117,6 +118,7 @@ const UtbetalingBeregnetPeriode = ({
     const dagoverstyringer = useDagoverstyringer(period.fom, period.tom, inntektsforhold);
     const readOnly = useIsReadOnlyOppgave(person);
     const erAktivPeriodeLikEllerFørPeriodeTilGodkjenning = useErAktivPeriodeLikEllerFørPeriodeTilGodkjenning(person);
+    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkår(period);
 
     const dager: Map<string, Utbetalingstabelldag> = useTabelldagerMap({
         tidslinje: period.tidslinje,
@@ -124,6 +126,7 @@ const UtbetalingBeregnetPeriode = ({
         gjenståendeDager: period.gjenstaendeSykedager,
         overstyringer: dagoverstyringer,
         maksdato: period.maksdato,
+        grunnlagForLøpendeVilkår,
     });
 
     const kanEndres = overstyringIsEnabled.value || revurderingIsEnabled.value || overstyrRevurderingIsEnabled.value;

@@ -20,11 +20,11 @@ import { GraderteAndreYtelserForm } from '@saksbilde/utbetaling/utbetalingstabel
 import type { Dagendring } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/types';
 import { finnGraderteAndreYtelser, useGraderteAndreYtelser } from '@state/graderteAndreYtelser';
 import { Inntektsforhold, tilReferanse } from '@state/inntektsforhold/inntektsforhold';
-import { useKanVurdereOppholdskrav } from '@state/toggles';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { cn } from '@utils/tw';
 import { isBeregnetPeriode, isSelvstendigNaering } from '@utils/typeguards';
 
+import { OppholdskravSkjema } from './OppholdskravSkjema';
 import { MarkerAlleDagerCheckbox } from './utbetalingstabell/MarkerAlleDagerCheckbox';
 import { OverstyringForm } from './utbetalingstabell/OverstyringForm';
 import { RadmarkeringCheckbox } from './utbetalingstabell/RadmarkeringCheckbox';
@@ -48,10 +48,11 @@ export function OverstyrbarUtbetaling({
     const aktuellPeriode = useRef(periode);
 
     const [endringshandling, setEndringshandling] = useState<Endringshandling | null>(null);
-    const [vurdererOppholdskrav, setVurdererOppholdskrav] = useState(false);
-    const kanVurdereOppholdskrav = useKanVurdereOppholdskrav();
     const overstyrer = endringshandling !== null;
-    const markererDager = endringshandling === 'Endre dagtype' || endringshandling === 'Legg til graderte ytelser';
+    const markererDager =
+        endringshandling === 'Endre dagtype' ||
+        endringshandling === 'Legg til graderte ytelser' ||
+        endringshandling === 'Vurder oppholdskrav';
     const fordelerGraderteYtelser = endringshandling === 'Legg til graderte ytelser';
 
     const { postOverstyring, error, done } = useOverstyrDager();
@@ -73,14 +74,12 @@ export function OverstyrbarUtbetaling({
     } = useDagendringer();
 
     if (aktuellPeriode.current.id !== periode.id) {
-        lukkEndringshandling();
+        setEndringshandling(null);
         aktuellPeriode.current = periode;
     }
 
     const alleDager = new Map<string, Utbetalingstabelldag>([...nyeDager, ...dager]);
     const alleOverstyrteDager = new Map<string, Utbetalingstabelldag>([...nyeDager, ...overstyrteDager]);
-    const harUsendteEndringer = alleOverstyrteDager.size > 0;
-    const viserOppholdskravSkjema = vurdererOppholdskrav && !harUsendteEndringer;
 
     const form = useForm<OverstyringFormFields>({
         mode: 'onBlur',
@@ -104,20 +103,15 @@ export function OverstyrbarUtbetaling({
             values.begrunnelse,
             periode,
             inntektsforhold,
-            lukkEndringshandling,
+            () => setEndringshandling(null),
         );
     };
 
     const avbryt = () => {
         fjernAlleDager();
         form.reset();
-        lukkEndringshandling();
-    };
-
-    function lukkEndringshandling() {
         setEndringshandling(null);
-        setVurdererOppholdskrav(false);
-    }
+    };
 
     const toggleChecked = (dag: Utbetalingstabelldag) => (event: React.ChangeEvent<HTMLInputElement>) => {
         if ((event.nativeEvent as KeyboardEvent)?.shiftKey) {
@@ -210,23 +204,20 @@ export function OverstyrbarUtbetaling({
                             markerteDager={markerteDager}
                             onSubmitEndring={onSubmitEndring}
                             erSelvstendig={isSelvstendigNaering(inntektsforhold)}
-                            oppholdskrav={
-                                kanVurdereOppholdskrav
-                                    ? {
-                                          behandlingId: periode.behandlingId,
-                                          vurderer: vurdererOppholdskrav,
-                                          harUsendteEndringer,
-                                          onVurderer: setVurdererOppholdskrav,
-                                          onAvsluttet: avbryt,
-                                      }
-                                    : undefined
-                            }
                         />
                     )}
                     {endringshandling === 'Legg til graderte ytelser' && (
                         <GraderteAndreYtelserForm markerteDager={markerteDager} onSubmitEndring={onSubmitEndring} />
                     )}
-                    {overstyrer && !viserOppholdskravSkjema && (
+                    {endringshandling === 'Vurder oppholdskrav' && (
+                        <OppholdskravSkjema
+                            behandlingId={periode.behandlingId}
+                            markerteDager={markerteDager}
+                            onLukk={avbryt}
+                            onLagret={avbryt}
+                        />
+                    )}
+                    {overstyrer && endringshandling !== 'Vurder oppholdskrav' && (
                         <FormProvider {...form}>
                             <form onSubmit={form.handleSubmit(onSubmitOverstyring)} autoComplete="off">
                                 <OverstyringForm

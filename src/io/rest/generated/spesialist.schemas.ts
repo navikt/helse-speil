@@ -354,6 +354,7 @@ export const ApiPostSendTilGodkjenningErrorCode = {
     OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER: 'OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER',
     KREVER_TOTRINNSVURDERING_AV_ANNEN: 'KREVER_TOTRINNSVURDERING_AV_ANNEN',
     UVENTET_MODELLFEIL: 'UVENTET_MODELLFEIL',
+    DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV: 'DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV',
 } as const;
 
 export interface ApiHttpProblemDetailsApiPostSendTilGodkjenningErrorCode {
@@ -773,6 +774,7 @@ export type ApiPutTildelingErrorCode = (typeof ApiPutTildelingErrorCode)[keyof t
 
 export const ApiPutTildelingErrorCode = {
     PERSON_PSEUDO_ID_IKKE_FUNNET: 'PERSON_PSEUDO_ID_IKKE_FUNNET',
+    OPPGAVE_IKKE_FUNNET: 'OPPGAVE_IKKE_FUNNET',
     MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
     MANGLER_TILGANG_TIL_OPPGAVE: 'MANGLER_TILGANG_TIL_OPPGAVE',
     OPPGAVE_TILDELT_ANNEN_SAKSBEHANDLER: 'OPPGAVE_TILDELT_ANNEN_SAKSBEHANDLER',
@@ -1752,6 +1754,7 @@ export type ApiOverstyrInntektOgRefusjonErrorCode =
 export const ApiOverstyrInntektOgRefusjonErrorCode = {
     VEDTAKSPERIODE_IKKE_FUNNET: 'VEDTAKSPERIODE_IKKE_FUNNET',
     MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
+    REFUSJONSOPPLYSNING_TOM_FØR_FOM: 'REFUSJONSOPPLYSNING_TOM_FØR_FOM',
 } as const;
 
 export interface ApiHttpProblemDetailsApiOverstyrInntektOgRefusjonErrorCode {
@@ -2333,19 +2336,6 @@ export const ApiBegrunnelse = {
     UKJENT: 'UKJENT',
 } as const;
 
-export interface ApiDag {
-    dato: string;
-    /** @nullable */
-    grad?: number | null;
-    kilde: ApiKilde;
-    sykdomsdagtype: ApiSykdomsdagtype;
-    utbetalingsdagtype: ApiUtbetalingsdagtype;
-    utbetalingsinfo?: null | ApiUtbetalingsinfo;
-    /** @nullable */
-    begrunnelser?: ApiBegrunnelse[] | null;
-    vurderingerAvLøpendeVilkår: ApiVurderingAvLøpendeVilkår[];
-}
-
 export type ApiLøpendeVilkår = (typeof ApiLøpendeVilkår)[keyof typeof ApiLøpendeVilkår];
 
 export const ApiLøpendeVilkår = {
@@ -2363,6 +2353,19 @@ export interface ApiVurderingAvLøpendeVilkår {
     vilkår: ApiLøpendeVilkår;
     vurderingId: string;
     utfall: ApiUtfallAvLøpendeVilkår;
+}
+
+export interface ApiDag {
+    dato: string;
+    /** @nullable */
+    grad?: number | null;
+    kilde: ApiKilde;
+    sykdomsdagtype: ApiSykdomsdagtype;
+    utbetalingsdagtype: ApiUtbetalingsdagtype;
+    utbetalingsinfo?: null | ApiUtbetalingsinfo;
+    /** @nullable */
+    begrunnelser?: ApiBegrunnelse[] | null;
+    vurderingerAvLøpendeVilkår: ApiVurderingAvLøpendeVilkår[];
 }
 
 export type ApiPeriodetilstand = (typeof ApiPeriodetilstand)[keyof typeof ApiPeriodetilstand];
@@ -2968,6 +2971,8 @@ export interface ApiBeregnetPeriode {
     annulleringskandidater: ApiAnnulleringskandidat[];
     /** @nullable */
     graderteAndreYtelserVersjon?: string | null;
+    /** @nullable */
+    grunnlagForLøpendeVilkårId?: string | null;
     type: ApiBeregnetPeriodeType;
 }
 

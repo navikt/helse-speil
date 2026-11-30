@@ -1,12 +1,15 @@
 import {
+    ApiGrunnlagForLøpendeVilkårResponse,
+    ApiLøpendeVilkår,
+    ApiUtfall,
+} from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
+import {
     ApiDag,
     ApiDagoverstyring,
     ApiDagtype,
     ApiKildetype,
-    ApiLøpendeVilkår,
     ApiSykdomsdagtype,
     ApiUtbetalingsdagtype,
-    ApiUtfallAvLøpendeVilkår,
 } from '@io/rest/generated/spesialist.schemas';
 import { renderHook } from '@testing-library/react';
 import { DateString } from '@typer/shared';
@@ -114,92 +117,123 @@ describe('useTabelldagerMap', () => {
         expect(result.current.get('2021-01-02')?.overstyringer?.[0]?.saksbehandler.navn).toEqual('et-navn');
     });
 
-    it('mapper vurderinger av løpende vilkår', () => {
-        const vurdering = {
-            vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV,
-            vurderingId: 'en-vurdering',
-            utfall: ApiUtfallAvLøpendeVilkår.OPPFYLT,
-        };
-        const { result } = renderHook(() =>
-            useTabelldagerMap({
-                tidslinje: [getDag('2021-01-01', { vurderingerAvLøpendeVilkår: [vurdering] }), getDag('2021-01-02')],
-                erSelvstendigNæringsdrivende: false,
-                gjenståendeDager: 100,
-            }),
-        );
-
-        expect(result.current.get('2021-01-01')?.vurderingerAvLøpendeVilkår).toEqual([vurdering]);
-        expect(result.current.get('2021-01-02')?.vurderingerAvLøpendeVilkår).toEqual([]);
-    });
-
-    describe('Syk utenfor EØS', () => {
-        it('vises som Utenfor EØS før oppholdskravet er vurdert', () => {
-            expect(tabelldag({})).toEqual(
-                expect.objectContaining({ speilDagtype: 'UtenforEøs', visningstekst: 'Utenfor EØS' }),
+    describe('Grunnlag for løpende vilkår', () => {
+        it('viser en sykedag til vurdering som Utlandsopphold', () => {
+            expect(tabelldag({}, etGrunnlag({ dagerTilVurdering: [mandag] }))?.dag).toEqual(
+                expect.objectContaining({ speilDagtype: 'Utlandsopphold', visningstekst: 'Utlandsopphold' }),
             );
         });
 
-        it('vises som Utenfor EØS også i helgen før oppholdskravet er vurdert', () => {
-            expect(tabelldag({ utbetalingsdagtype: ApiUtbetalingsdagtype.NAVHELGDAG })?.speilDagtype).toEqual(
-                'UtenforEøs',
-            );
+        it('viser en sykhelgedag til vurdering som Utlandsopphold', () => {
+            expect(
+                tabelldag(
+                    {
+                        sykdomsdagtype: ApiSykdomsdagtype.SYK_HELGEDAG,
+                        utbetalingsdagtype: ApiUtbetalingsdagtype.NAVHELGDAG,
+                    },
+                    etGrunnlag({ dagerTilVurdering: [lørdag] }),
+                    lørdag,
+                )?.dag.visningstekst,
+            ).toEqual('Utlandsopphold');
         });
 
-        it('vises som Syk når oppholdskravet er oppfylt', () => {
+        it('viser dagtypen med (Utlandsopphold) for oppgitt opphold som ikke må vurderes', () => {
             expect(
-                tabelldag({ vurderingerAvLøpendeVilkår: [vurdering(ApiUtfallAvLøpendeVilkår.OPPFYLT)] })?.speilDagtype,
-            ).toEqual('Syk');
+                tabelldag(
+                    { sykdomsdagtype: ApiSykdomsdagtype.FERIEDAG, utbetalingsdagtype: ApiUtbetalingsdagtype.FERIEDAG },
+                    etGrunnlag({ dagerMedOppgittUtlandsopphold: [mandag] }),
+                )?.dag,
+            ).toEqual(expect.objectContaining({ speilDagtype: 'Ferie', visningstekst: 'Ferie (Utlandsopphold)' }));
         });
 
-        it('vises som Syk (Avslått) når oppholdskravet ikke er oppfylt', () => {
+        it('viser ferie som (Utlandsopphold) selv om datoen er til vurdering hos en annen yrkesaktivitet', () => {
             expect(
-                tabelldag({
-                    utbetalingsdagtype: ApiUtbetalingsdagtype.AVVIST_DAG,
-                    vurderingerAvLøpendeVilkår: [vurdering(ApiUtfallAvLøpendeVilkår.IKKE_OPPFYLT)],
-                }),
+                tabelldag(
+                    { sykdomsdagtype: ApiSykdomsdagtype.FERIEDAG, utbetalingsdagtype: ApiUtbetalingsdagtype.FERIEDAG },
+                    etGrunnlag({ dagerTilVurdering: [mandag] }),
+                )?.dag.visningstekst,
+            ).toEqual('Ferie (Utlandsopphold)');
+        });
+
+        it('viser en vurdert dag som Syk med statusen fra grunnlaget', () => {
+            const dag = tabelldag({}, etGrunnlag({ vurderteDager: [[mandag, ApiUtfall.Oppfylt]] }));
+
+            expect(dag?.dag.speilDagtype).toEqual('Syk');
+            expect(dag?.oppholdskravstatus).toEqual({ type: 'VURDERT', utfall: ApiUtfall.Oppfylt });
+        });
+
+        it('viser en avslått dag som Syk (Avslått)', () => {
+            expect(
+                tabelldag(
+                    { utbetalingsdagtype: ApiUtbetalingsdagtype.AVVIST_DAG },
+                    etGrunnlag({ vurderteDager: [[mandag, ApiUtfall.IkkeOppfylt]] }),
+                )?.dag,
             ).toEqual(expect.objectContaining({ speilDagtype: 'Avslått', visningstekst: 'Syk' }));
         });
 
-        it('vises som Helg i arbeidsgiverperioden når oppholdskravet er vurdert', () => {
-            expect(
-                tabelldag(
-                    {
-                        utbetalingsdagtype: ApiUtbetalingsdagtype.ARBEIDSGIVERPERIODEDAG,
-                        vurderingerAvLøpendeVilkår: [vurdering(ApiUtfallAvLøpendeVilkår.OPPFYLT)],
-                    },
-                    lørdag,
-                )?.speilDagtype,
-            ).toEqual('SykHelg');
+        it('viser dager uten grunnlag som før', () => {
+            const dag = tabelldag({});
+
+            expect(dag?.dag.speilDagtype).toEqual('Syk');
+            expect(dag?.oppholdskravstatus).toBeUndefined();
         });
 
-        it('vises som Helg (Avslått) når oppholdskravet ikke er oppfylt for en helgedag', () => {
+        it.each([
+            [ApiUtbetalingsdagtype.NAVDAG, mandag, 'Syk'],
+            [ApiUtbetalingsdagtype.NAVHELGDAG, lørdag, 'SykHelg'],
+        ])('viser Syk utenfor EØS uten grunnlag som syk (%s)', (utbetalingsdagtype, dato, speilDagtype) => {
             expect(
-                tabelldag(
-                    {
-                        utbetalingsdagtype: ApiUtbetalingsdagtype.AVVIST_DAG,
-                        vurderingerAvLøpendeVilkår: [vurdering(ApiUtfallAvLøpendeVilkår.IKKE_OPPFYLT)],
-                    },
-                    lørdag,
-                ),
-            ).toEqual(expect.objectContaining({ speilDagtype: 'Avslått', visningstekst: 'Helg' }));
+                tabelldag({ sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS, utbetalingsdagtype }, undefined, dato)
+                    ?.dag.speilDagtype,
+            ).toEqual(speilDagtype);
         });
-
-        const mandag = '2021-01-04';
-        const lørdag = '2021-01-09';
-
-        function vurdering(utfall: ApiUtfallAvLøpendeVilkår) {
-            return { vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV, vurderingId: 'en-vurdering', utfall };
-        }
-
-        function tabelldag(overrides: Partial<ApiDag>, dato: DateString = mandag) {
-            const { result } = renderHook(() =>
-                useTabelldagerMap({
-                    tidslinje: [getDag(dato, { sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS, ...overrides })],
-                    erSelvstendigNæringsdrivende: false,
-                    gjenståendeDager: 100,
-                }),
-            );
-            return result.current.get(dato)?.dag;
-        }
     });
 });
+
+const mandag = '2021-01-04';
+const lørdag = '2021-01-09';
+
+function tabelldag(
+    overrides: Partial<ApiDag>,
+    grunnlagForLøpendeVilkår?: ApiGrunnlagForLøpendeVilkårResponse,
+    dato: DateString = mandag,
+) {
+    const { result } = renderHook(() =>
+        useTabelldagerMap({
+            tidslinje: [getDag(dato, overrides)],
+            erSelvstendigNæringsdrivende: false,
+            gjenståendeDager: 100,
+            grunnlagForLøpendeVilkår,
+        }),
+    );
+    return result.current.get(dato);
+}
+
+function etGrunnlag({
+    dagerTilVurdering = [],
+    dagerMedOppgittUtlandsopphold = dagerTilVurdering,
+    vurderteDager = [],
+}: {
+    dagerTilVurdering?: DateString[];
+    dagerMedOppgittUtlandsopphold?: DateString[];
+    vurderteDager?: [DateString, ApiUtfall][];
+}): ApiGrunnlagForLøpendeVilkårResponse {
+    const medKilder = (dato: DateString) => ({
+        dato,
+        kilder: [
+            { søknadMeldingsreferanseId: 'en-søknad', yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '1' },
+        ],
+    });
+    return {
+        grunnlagForLøpendeVilkårId: 'et-grunnlag',
+        periode: { fom: '2021-01-01', tom: '2021-01-31' },
+        dagerTilVurdering: dagerTilVurdering.map(medKilder),
+        dagerMedOppgittUtlandsopphold: dagerMedOppgittUtlandsopphold.map(medKilder),
+        vurderteDager: vurderteDager.map(([dato, utfall]) => ({
+            dato,
+            vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV,
+            vurderingId: 'en-vurdering',
+            utfall,
+        })),
+    };
+}

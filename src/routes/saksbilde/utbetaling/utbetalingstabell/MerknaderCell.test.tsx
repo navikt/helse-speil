@@ -1,9 +1,5 @@
-import {
-    ApiBegrunnelse,
-    ApiLøpendeVilkår,
-    ApiUtfallAvLøpendeVilkår,
-    ApiVurderingAvLøpendeVilkår,
-} from '@io/rest/generated/spesialist.schemas';
+import { ApiUtfall } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
+import { ApiBegrunnelse } from '@io/rest/generated/spesialist.schemas';
 import { getUtbetalingstabellDag } from '@test-data/utbetalingstabell';
 import { TestCellWrapper } from '@test-wrappers';
 import { render, screen } from '@testing-library/react';
@@ -70,7 +66,7 @@ describe('MerknaderCell', () => {
             <TestCellWrapper>
                 <MerknaderCell
                     dag={getUtbetalingstabellDag({
-                        vurderingerAvLøpendeVilkår: [oppholdskrav(ApiUtfallAvLøpendeVilkår.OPPFYLT)],
+                        oppholdskravstatus: { type: 'VURDERT', utfall: ApiUtfall.Oppfylt },
                     })}
                     alderVedSkjæringstidspunkt={30}
                 />
@@ -89,7 +85,7 @@ describe('MerknaderCell', () => {
                     dag={getUtbetalingstabellDag({
                         erAvvist: true,
                         begrunnelser: [ApiBegrunnelse.OPPHOLDSKRAV],
-                        vurderingerAvLøpendeVilkår: [oppholdskrav(ApiUtfallAvLøpendeVilkår.IKKE_OPPFYLT)],
+                        oppholdskravstatus: { type: 'VURDERT', utfall: ApiUtfall.IkkeOppfylt },
                     })}
                     alderVedSkjæringstidspunkt={30}
                 />
@@ -108,7 +104,7 @@ describe('MerknaderCell', () => {
                     dag={getUtbetalingstabellDag({
                         erAvvist: true,
                         begrunnelser: [ApiBegrunnelse.MINIMUM_SYKDOMSGRAD],
-                        vurderingerAvLøpendeVilkår: [oppholdskrav(ApiUtfallAvLøpendeVilkår.OPPFYLT)],
+                        oppholdskravstatus: { type: 'VURDERT', utfall: ApiUtfall.Oppfylt },
                     })}
                     alderVedSkjæringstidspunkt={30}
                 />
@@ -176,7 +172,3 @@ describe('MerknaderCell', () => {
         expect(screen.getByText(', Opplæringspenger, omsorgspenger')).toBeVisible();
     });
 });
-
-function oppholdskrav(utfall: ApiUtfallAvLøpendeVilkår): ApiVurderingAvLøpendeVilkår {
-    return { vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV, vurderingId: 'en-vurdering', utfall };
-}

@@ -35,11 +35,13 @@ export type VisSomFeilRegler = {
     avviksvarsel: boolean;
     under20Sykdomsgradsvarsel: boolean;
     medlemskapsvarsel: boolean;
+    oppholdskravvarsel: boolean;
 };
 
 const avviksvarsel = 'RV_IV_2';
 const under20Sykdomsgradsvarsel = 'RV_VV_4';
 export const medlemskapsvarsel = 'RV_MV_1';
+const oppholdskravvarsel = 'RV_SØ_8';
 
 export function finnVarselstatus(varsel: ApiVarselDTO, visSomFeil: VisSomFeilRegler): VarselstatusType {
     const status = statusFraVurdering(varsel);
@@ -50,7 +52,8 @@ export function finnVarselstatus(varsel: ApiVarselDTO, visSomFeil: VisSomFeilReg
         (varsel.kode === under20Sykdomsgradsvarsel &&
             visSomFeil.under20Sykdomsgradsvarsel &&
             status !== 'ferdig-behandlet') ||
-        (varsel.kode === medlemskapsvarsel && visSomFeil.medlemskapsvarsel && status !== 'ferdig-behandlet');
+        (varsel.kode === medlemskapsvarsel && visSomFeil.medlemskapsvarsel && status !== 'ferdig-behandlet') ||
+        (varsel.kode === oppholdskravvarsel && visSomFeil.oppholdskravvarsel && status !== 'ferdig-behandlet');
 
     return skalViseSomFeil ? 'feil' : status;
 }

@@ -29,8 +29,8 @@ const getTypeIcon = (tabelldag?: Utbetalingstabelldag): ReactElement | null => {
         case 'Syk':
         case 'SykNav':
             return <IconSyk />;
-        case 'UtenforEøs':
-            return <StarsEuIcon aria-hidden fontSize="1.25rem" data-testid="utenfor-eøs-ikon" />;
+        case 'Utlandsopphold':
+            return <StarsEuIcon aria-hidden fontSize="1.25rem" data-testid="utlandsopphold-ikon" />;
         case 'Ferie':
             return <IconFerie />;
         case 'Egenmelding':

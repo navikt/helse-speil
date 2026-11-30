@@ -1,19 +1,14 @@
 import { createStore } from 'jotai';
 import { Mock, describe, expect, it, vi } from 'vitest';
 
+import { ApiGrunnlagForLøpendeVilkårResponse } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import {
     ApiKildetype,
     ApiMedlemskapsstatus,
     ApiVilkårsvurderingerForPersonResponse,
     ApiVurderingskilde,
 } from '@io/rest/generated/medlemskap/medlemskap.schemas';
-import {
-    ApiBeregnetPeriode,
-    ApiLøpendeVilkår,
-    ApiSykdomsdagtype,
-    ApiUtfallAvLøpendeVilkår,
-    ApiVurderingAvLøpendeVilkår,
-} from '@io/rest/generated/spesialist.schemas';
+import { ApiBeregnetPeriode, ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
 import { Utbetaling } from '@saksbilde/venstremeny/utbetaling/Utbetaling';
 import { PersonStoreContext } from '@state/contexts/personStore';
 import { InntektsforholdReferanse, lagArbeidsgiverReferanse } from '@state/inntektsforhold/inntektsforhold';
@@ -55,6 +50,16 @@ vi.mock('@io/rest/generated/medlemskap/vilkarsvurderinger/vilkarsvurderinger', a
     useGetVilkårsvurderingerForPersonBehandler: () => ({ data: medlemskapQuery.data }),
 }));
 
+const grunnlagQuery = vi.hoisted(() => ({
+    data: undefined as ApiGrunnlagForLøpendeVilkårResponse | undefined,
+    isError: false,
+}));
+
+vi.mock('@io/rest/generated/avslagsdager/avslagsdager/avslagsdager', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@io/rest/generated/avslagsdager/avslagsdager/avslagsdager')>()),
+    useGetGrunnlagForLøpendeVilkårBehandler: () => ({ data: grunnlagQuery.data, isError: grunnlagQuery.isError }),
+}));
+
 // send-til-godkjenning og send-i-retur går foreløpig kun mot REST i dev, jf. brukRestForSendTilGodkjenning/
 // brukRestForSendIRetur i hhv. SendTilGodkjenningButton og ReturButton.
 vi.mock('@/env', async (importOriginal) => ({
@@ -69,6 +74,8 @@ describe('Utbetaling', () => {
         );
         (useTotrinnsvurderingForPeriode as Mock).mockReturnValue(null);
         medlemskapQuery.data = undefined;
+        grunnlagQuery.data = undefined;
+        grunnlagQuery.isError = false;
     });
 
     it('resetter godkjentPeriode når perioden endres', async () => {
@@ -181,43 +188,82 @@ describe('Utbetaling', () => {
             ),
         );
     });
-    describe('dager med syk utenfor EØS', () => {
-        const forklaring = 'Du må vurdere oppholdskravet for dagene med opphold utenfor EØS før du kan godkjenne.';
+    describe('dager med utlandsopphold til vurdering', () => {
+        const forklaring = 'Du må vurdere oppholdskravet for dagene med utlandsopphold før du kan godkjenne.';
 
-        it('sperrer godkjenning og forklarer hvorfor når oppholdskravet ikke er vurdert', () => {
-            renderUtbetaling(enBeregnetPeriode({ tidslinje: [utenforEøs([])] }).somErTilGodkjenning());
+        it('sperrer godkjenning uten tekst under knappene når grunnlaget har dager til vurdering', () => {
+            grunnlagQuery.data = etGrunnlag(['2020-01-01']);
+            renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
 
             expect(screen.getByTestId('godkjenning-button')).toBeDisabled();
-            expect(screen.getByText(forklaring)).toBeVisible();
+            expect(screen.queryByText(forklaring)).not.toBeInTheDocument();
         });
 
-        it('sperrer sending til godkjenning når oppholdskravet ikke er vurdert', () => {
+        it('sperrer sending til godkjenning når grunnlaget har dager til vurdering', () => {
             (useTotrinnsvurderingForPeriode as Mock).mockReturnValue(enTotrinnsvurdering());
-            renderUtbetaling(enBeregnetPeriode({ tidslinje: [utenforEøs([])] }).somErTilGodkjenning());
+            grunnlagQuery.data = etGrunnlag(['2020-01-01']);
+            renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
 
             expect(screen.getByTestId('godkjenning-button')).toBeDisabled();
-            expect(screen.getByText(forklaring)).toBeVisible();
+            expect(screen.queryByText(forklaring)).not.toBeInTheDocument();
         });
 
-        it('kan godkjennes når oppholdskravet er vurdert', () => {
-            renderUtbetaling(
-                enBeregnetPeriode({
-                    tidslinje: [
-                        utenforEøs([
-                            {
-                                vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV,
-                                vurderingId: 'en-vurdering',
-                                utfall: ApiUtfallAvLøpendeVilkår.IKKE_OPPFYLT,
-                            },
-                        ]),
-                    ],
-                }).somErTilGodkjenning(),
-            );
+        it('sperrer godkjenning til grunnlaget er hentet', () => {
+            grunnlagQuery.data = undefined;
+            renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
+
+            expect(screen.getByTestId('godkjenning-button')).toBeDisabled();
+            expect(screen.queryByText(forklaring)).not.toBeInTheDocument();
+        });
+
+        it('sperrer godkjenning og forklarer hvorfor når grunnlaget ikke kan hentes', () => {
+            grunnlagQuery.isError = true;
+            renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
+
+            expect(screen.getByTestId('godkjenning-button')).toBeDisabled();
+            expect(screen.getByText('Kunne ikke hente dagene med utlandsopphold. Prøv igjen senere.')).toBeVisible();
+        });
+
+        it('kan godkjennes når grunnlaget ikke har dager til vurdering', () => {
+            grunnlagQuery.data = etGrunnlag([]);
+            renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
 
             expect(screen.getByTestId('godkjenning-button')).toBeEnabled();
             expect(screen.queryByText(forklaring)).not.toBeInTheDocument();
         });
+
+        it('kan godkjennes når perioden ikke har grunnlag, også med syk utenfor EØS i tidslinjen', () => {
+            renderUtbetaling(
+                enBeregnetPeriode({
+                    tidslinje: [enDag({ sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS })],
+                }).somErTilGodkjenning(),
+            );
+
+            expect(screen.getByTestId('godkjenning-button')).toBeEnabled();
+        });
+
         it('viser forklaringen når spesialist avviser vedtaket fordi oppholdskravet ikke er vurdert', async () => {
+            fetchMock.mockResolvedValue(
+                new Response(
+                    JSON.stringify({
+                        type: 'about:blank',
+                        status: 400,
+                        title: 'Dager med opphold utenfor EØS mangler vurdering av oppholdskravet',
+                        code: 'DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV',
+                    }),
+                    { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+                ),
+            );
+            renderUtbetaling(enBeregnetPeriode().somErTilGodkjenning());
+
+            await userEvent.click(screen.getByTestId('godkjenning-button'));
+            await userEvent.click(screen.getByRole('button', { name: 'Ja' }));
+
+            expect(await screen.findByText(forklaring)).toBeVisible();
+        });
+
+        it('viser forklaringen når spesialist avviser sending til godkjenning fordi oppholdskravet ikke er vurdert', async () => {
+            (useTotrinnsvurderingForPeriode as Mock).mockReturnValue(enTotrinnsvurdering());
             fetchMock.mockResolvedValue(
                 new Response(
                     JSON.stringify({
@@ -324,8 +370,15 @@ function renderUtbetaling(periode: ApiBeregnetPeriode) {
     );
 }
 
-function utenforEøs(vurderingerAvLøpendeVilkår: ApiVurderingAvLøpendeVilkår[]) {
-    return enDag({ sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS, vurderingerAvLøpendeVilkår });
+function etGrunnlag(dagerTilVurdering: string[]): ApiGrunnlagForLøpendeVilkårResponse {
+    const dager = dagerTilVurdering.map((dato) => ({ dato, kilder: [] }));
+    return {
+        grunnlagForLøpendeVilkårId: 'et-grunnlag',
+        periode: { fom: '2020-01-01', tom: '2020-01-31' },
+        dagerTilVurdering: dager,
+        dagerMedOppgittUtlandsopphold: dager,
+        vurderteDager: [],
+    };
 }
 
 const MÅ_FYLLES_UT = 'Må fylles ut';
