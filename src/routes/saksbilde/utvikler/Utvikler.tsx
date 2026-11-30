@@ -8,6 +8,7 @@ import { useSpleisVedtaksperiodeQuery } from '@io/rest/spleis';
 import { Handlinger } from '@saksbilde/utvikler/Handlinger';
 import { JsonVisning } from '@saksbilde/utvikler/JsonVisning';
 import { Rettighetskategori } from '@saksbilde/utvikler/Rettighetskategori';
+import { SerialisertPerson } from '@saksbilde/utvikler/SerialisertPerson';
 import { Sykepengegrunnlag } from '@saksbilde/utvikler/Sykepengegrunnlag';
 import { Hendelser } from '@saksbilde/utvikler/hendelser/Hendelser';
 
@@ -31,6 +32,7 @@ export const Utvikler = ({ vedtaksperiodeId, fødselsnummer, personPseudoId }: U
                 <Tabs value={valgtTab} onChange={(value) => value !== 'sporing' && setValgtTab(value)} size="small">
                     <Tabs.List>
                         <Tabs.Tab value="spleisdata" label="Spleis-data" />
+                        <Tabs.Tab value="personjson" label="Person-JSON" />
                         <Tabs.Tab value="rettighetskategori" label="Rettighetskategori" />
                         <Tabs.Tab value="sykepengegrunnlag" label="Sykepengegrunnlag" />
                         <Tabs.Tab value="hendelser" label="Hendelser" />
@@ -48,6 +50,11 @@ export const Utvikler = ({ vedtaksperiodeId, fødselsnummer, personPseudoId }: U
                     <Tabs.Panel value="spleisdata">
                         <Box paddingBlock="space-16">
                             <JsonVisning data={data} />
+                        </Box>
+                    </Tabs.Panel>
+                    <Tabs.Panel value="personjson">
+                        <Box paddingBlock="space-16">
+                            <SerialisertPerson fødselsnummer={fødselsnummer} />
                         </Box>
                     </Tabs.Panel>
                     <Tabs.Panel value="rettighetskategori">
