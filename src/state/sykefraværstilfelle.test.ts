@@ -138,6 +138,42 @@ describe('finnSykefraværstilfelle', () => {
 
             expect(idene(tilfelle.perioder)).toEqual(idene([eldreA, nyesteB]));
         });
+
+        it('tar de andre vedtaksperiodene fra samme behandlingsnivå når de har samme vilkårsgrunnlag der', () => {
+            const eldreA = periodeA({ vilkarsgrunnlagId });
+            const eldreB = periodeB({ vilkarsgrunnlagId });
+            const person = enPerson({
+                arbeidsgivere: [
+                    enArbeidsgiverMedBehandlinger(
+                        [periodeB({ vilkarsgrunnlagId }), periodeA({ vilkarsgrunnlagId })],
+                        [eldreB, eldreA],
+                    ),
+                ],
+            });
+
+            const tilfelle = finnSykefraværstilfelle(person, eldreA);
+
+            expect(idene(tilfelle.perioder)).toEqual(idene([eldreA, eldreB]));
+        });
+
+        it('tar periodene hos andre arbeidsgivere fra den nyeste behandlingen med samme vilkårsgrunnlag', () => {
+            const eldreA = periodeA({ vilkarsgrunnlagId });
+            const nyesteHosAnnenArbeidsgiver = enBeregnetPeriode({ vilkarsgrunnlagId });
+            const eldreHosAnnenArbeidsgiver = enBeregnetPeriode({
+                vilkarsgrunnlagId,
+                vedtaksperiodeId: nyesteHosAnnenArbeidsgiver.vedtaksperiodeId,
+            });
+            const person = enPerson({
+                arbeidsgivere: [
+                    enArbeidsgiverMedBehandlinger([periodeA({ vilkarsgrunnlagId })], [eldreA]),
+                    enArbeidsgiverMedBehandlinger([nyesteHosAnnenArbeidsgiver], [eldreHosAnnenArbeidsgiver]),
+                ],
+            });
+
+            const tilfelle = finnSykefraværstilfelle(person, eldreA);
+
+            expect(idene(tilfelle.perioder)).toEqual(idene([eldreA, nyesteHosAnnenArbeidsgiver]));
+        });
     });
 
     describe('med uberegnede perioder', () => {

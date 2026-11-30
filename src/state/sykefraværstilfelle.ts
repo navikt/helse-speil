@@ -17,7 +17,12 @@ export type Sykefraværstilfelle = {
     status: Sykefraværstilfellestatus;
 };
 
-type PeriodeMedVilkårsgrunnlag = { periode: ApiPeriode; vilkarsgrunnlagId: string | null };
+type PeriodeMedVilkårsgrunnlag = {
+    periode: ApiPeriode;
+    vilkarsgrunnlagId: string | null;
+    inntektsforhold: number;
+    behandlingsnivå: number;
+};
 
 export function finnSykefraværstilfelle(person: ApiSaksbildePerson, valgtPeriode: ActivePeriod): Sykefraværstilfelle {
     const perioder = finnAlleInntektsforhold(person).flatMap(medVilkårsgrunnlag);
@@ -142,29 +147,35 @@ function finnNyesteVilkårsgrunnlagId(perioder: PeriodeMedVilkårsgrunnlag[], sk
     );
 }
 
-function medVilkårsgrunnlag(inntektsforhold: Inntektsforhold): PeriodeMedVilkårsgrunnlag[] {
-    // Behandlingene ligger nyeste først
-    const perioder = inntektsforhold.behandlinger.flatMap((behandling) => behandling.perioder);
-    return perioder.map((periode, index) => {
-        if (!isBeregnetPeriode(periode)) return { periode, vilkarsgrunnlagId: null };
-        if (periode.vilkarsgrunnlagId || !erAnnullertPeriode(periode)) {
-            return { periode, vilkarsgrunnlagId: periode.vilkarsgrunnlagId ?? null };
-        }
-        const førAnnulleringen = perioder
-            .slice(index + 1)
-            .find(
-                (eldre) =>
-                    eldre.vedtaksperiodeId === periode.vedtaksperiodeId &&
-                    isBeregnetPeriode(eldre) &&
-                    eldre.vilkarsgrunnlagId,
-            );
-        return {
+// Behandlingene ligger nyeste først
+function medVilkårsgrunnlag(
+    inntektsforhold: Inntektsforhold,
+    inntektsforholdIndex: number,
+): PeriodeMedVilkårsgrunnlag[] {
+    return inntektsforhold.behandlinger.flatMap((behandling, behandlingsnivå) =>
+        behandling.perioder.map((periode) => ({
             periode,
-            vilkarsgrunnlagId: isBeregnetPeriode(førAnnulleringen)
-                ? (førAnnulleringen.vilkarsgrunnlagId ?? null)
-                : null,
-        };
-    });
+            vilkarsgrunnlagId: finnVilkårsgrunnlagId(periode, inntektsforhold.behandlinger.slice(behandlingsnivå + 1)),
+            inntektsforhold: inntektsforholdIndex,
+            behandlingsnivå,
+        })),
+    );
+}
+
+// Spleis sender annullerte perioder uten vilkårsgrunnlag, så de får grunnlaget fra behandlingen før annulleringen
+function finnVilkårsgrunnlagId(periode: ApiPeriode, eldreBehandlinger: Inntektsforhold['behandlinger']): string | null {
+    if (!isBeregnetPeriode(periode)) return null;
+    if (periode.vilkarsgrunnlagId || !erAnnullertPeriode(periode)) return periode.vilkarsgrunnlagId ?? null;
+
+    const førAnnulleringen = eldreBehandlinger
+        .flatMap((behandling) => behandling.perioder)
+        .find(
+            (eldre) =>
+                eldre.vedtaksperiodeId === periode.vedtaksperiodeId &&
+                isBeregnetPeriode(eldre) &&
+                eldre.vilkarsgrunnlagId,
+        );
+    return isBeregnetPeriode(førAnnulleringen) ? (førAnnulleringen.vilkarsgrunnlagId ?? null) : null;
 }
 
 function finnVedtaksperioder(
@@ -174,12 +185,23 @@ function finnVedtaksperioder(
 ): ActivePeriod[] {
     const valgtVedtaksperiodeId =
         valgtPeriode === null || isGhostPeriode(valgtPeriode) ? null : valgtPeriode.vedtaksperiodeId;
-    const andrePerioder = nyestePerVedtaksperiode(
-        perioder.filter(
-            (periode) =>
-                periode.periode.vedtaksperiodeId !== valgtVedtaksperiodeId && hørerTilSykefraværstilfellet(periode),
-        ),
-    ).map(({ periode }) => periode);
+    const valgt = valgtPeriode === null ? undefined : perioder.find(({ periode }) => periode.id === valgtPeriode.id);
+    const kandidater = perioder.filter(
+        (periode) =>
+            periode.periode.vedtaksperiodeId !== valgtVedtaksperiodeId && hørerTilSykefraværstilfellet(periode),
+    );
+    // Hos inntektsforholdet til den valgte perioden går samme behandlingsnivå foran den nyeste behandlingen
+    function iSammeNivå(periode: PeriodeMedVilkårsgrunnlag): boolean {
+        return (
+            valgt !== undefined &&
+            periode.inntektsforhold === valgt.inntektsforhold &&
+            periode.behandlingsnivå === valgt.behandlingsnivå
+        );
+    }
+    const andrePerioder = nyestePerVedtaksperiode([
+        ...kandidater.filter(iSammeNivå),
+        ...kandidater.filter((periode) => !iSammeNivå(periode)),
+    ]).map(({ periode }) => periode);
     return valgtPeriode === null || valgtVedtaksperiodeId === null ? andrePerioder : [valgtPeriode, ...andrePerioder];
 }
 
