@@ -98,7 +98,6 @@ export function TidslinjeContent({
                                     <PeriodPopover
                                         element={element}
                                         person={person}
-                                        erSelvstendigNæring={rad.navn === 'Selvstendig næring'}
                                         visVedtaksperiodeId={harUtviklerrolle && utviklersnacksAktivert}
                                     />
                                 </TimelinePeriod>

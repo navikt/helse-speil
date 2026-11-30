@@ -177,6 +177,13 @@
                                 "behandlingId": "9de4e8dd-947f-439f-bf09-2e2c9eca210a",
                                 "fom": "2025-03-01",
                                 "tom": "2025-03-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2025-03-01",
+                                        "tom": "2025-03-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2025-06-13T13:54:07.166203463",

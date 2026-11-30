@@ -3,7 +3,7 @@ import { Inntektsforhold, useAktivtInntektsforhold } from '@state/inntektsforhol
 import { useActivePeriod } from '@state/periode';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { somDato } from '@utils/date';
-import { isBeregnetPeriode, isSelvstendigNaering } from '@utils/typeguards';
+import { isBeregnetPeriode } from '@utils/typeguards';
 
 import {
     getDagerMedUtbetaling,
@@ -18,7 +18,6 @@ export const useTotaltUtbetaltForSykefraværstilfellet = (person: ApiSaksbildePe
 
     const dager = useTabelldagerMap({
         tidslinje: tidslinjeForSykefraværstilfellet ?? [],
-        erSelvstendigNæringsdrivende: isSelvstendigNaering(inntektsforhold),
     });
     const utbetalingsdager = getDagerMedUtbetaling(Array.from(dager.values()));
     const arbeidsgiverTotalbeløp = getTotalArbeidsgiverbeløp(utbetalingsdager);

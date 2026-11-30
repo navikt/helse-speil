@@ -134,6 +134,13 @@
                             "behandlingId": "37cab407-8707-476a-bf09-12d027862a4c",
                             "fom": "2025-06-01",
                             "tom": "2025-06-30",
+                            "arbeidsgiverperiode": null,
+                            "ventetid": [
+                                {
+                                    "fom": "2025-06-01",
+                                    "tom": "2025-06-16"
+                                }
+                            ],
                             "erForkastet": false,
                             "inntektstype": "ENARBEIDSGIVER",
                             "opprettet": "2025-09-25T12:42:28.697712198",

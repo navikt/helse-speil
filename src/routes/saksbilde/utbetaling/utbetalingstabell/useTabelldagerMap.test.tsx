@@ -46,7 +46,7 @@ const dager: ApiDag[] = [
 
 describe('createDagerMap', () => {
     it('mapper ut riktig antall dager igjen', () => {
-        const dagerMap = createDagerMap(dager, false, 6);
+        const dagerMap = createDagerMap(dager, 6);
         const utbetalingsdager = Array.from(dagerMap.values()).map((it) => it.dagerIgjen);
         expect(utbetalingsdager).toEqual([5, 5, 4, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0]);
     });
@@ -62,11 +62,40 @@ describe('antallSykedagerTilOgMedMaksdato', () => {
 });
 
 describe('useTabelldagerMap', () => {
+    const uberegnedeDager: ApiDag[] = [
+        getDag('2021-01-01', { utbetalingsdagtype: ApiUtbetalingsdagtype.UKJENT_DAG }),
+        getDag('2021-01-02', { utbetalingsdagtype: ApiUtbetalingsdagtype.UKJENT_DAG }),
+        getDag('2021-01-03', { utbetalingsdagtype: ApiUtbetalingsdagtype.UKJENT_DAG }),
+    ];
+
+    it('merker dagene i arbeidsgiverperioden fra Spleis', () => {
+        const { result } = renderHook(() =>
+            useTabelldagerMap({
+                tidslinje: uberegnedeDager,
+                arbeidsgiverperiode: [{ fom: '2020-12-20', tom: '2021-01-02' }],
+            }),
+        );
+        const tabelldager = Array.from(result.current.values());
+        expect(tabelldager.map((it) => it.erAGP)).toEqual([true, true, false]);
+        expect(tabelldager.map((it) => it.erVentetid)).toEqual([false, false, false]);
+    });
+
+    it('merker dagene i ventetiden fra Spleis', () => {
+        const { result } = renderHook(() =>
+            useTabelldagerMap({
+                tidslinje: uberegnedeDager,
+                ventetid: [{ fom: '2021-01-02', tom: '2021-01-03' }],
+            }),
+        );
+        const tabelldager = Array.from(result.current.values());
+        expect(tabelldager.map((it) => it.erVentetid)).toEqual([false, true, true]);
+        expect(tabelldager.map((it) => it.erAGP)).toEqual([false, false, false]);
+    });
+
     it('returnerer et map med utbetalingsdager', () => {
         const { result } = renderHook(() =>
             useTabelldagerMap({
                 tidslinje: dager,
-                erSelvstendigNæringsdrivende: false,
                 gjenståendeDager: 100,
             }),
         );
@@ -105,7 +134,6 @@ describe('useTabelldagerMap', () => {
         const { result } = renderHook(() =>
             useTabelldagerMap({
                 tidslinje: dager,
-                erSelvstendigNæringsdrivende: false,
                 overstyringer: overstyringer,
                 gjenståendeDager: 100,
             }),
@@ -201,7 +229,6 @@ function tabelldag(
     const { result } = renderHook(() =>
         useTabelldagerMap({
             tidslinje: [getDag(dato, overrides)],
-            erSelvstendigNæringsdrivende: false,
             gjenståendeDager: 100,
             grunnlagForLøpendeVilkår,
         }),

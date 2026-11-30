@@ -12,10 +12,9 @@ type Totalbeløp = {
     totalbeløp: number;
 };
 
-export const useTotalbeløp = (erSelvstendigNæringsdrivede: boolean, tidslinje?: ApiDag[] | null): Totalbeløp => {
+export const useTotalbeløp = (tidslinje?: ApiDag[] | null): Totalbeløp => {
     const dager = useTabelldagerMap({
         tidslinje: tidslinje ?? [],
-        erSelvstendigNæringsdrivende: erSelvstendigNæringsdrivede,
     });
     const utbetalingsdager = getDagerMedUtbetaling(Array.from(dager.values()));
 

@@ -2942,6 +2942,10 @@ export interface ApiBeregnetPeriode {
     erForkastet: boolean;
     fom: string;
     tom: string;
+    /** @nullable */
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null;
+    /** @nullable */
+    ventetid?: ApiDatoPeriode[] | null;
     id: string;
     inntektstype: ApiInntektstype;
     opprettet: string;
@@ -2987,6 +2991,10 @@ export interface ApiUberegnetPeriode {
     erForkastet: boolean;
     fom: string;
     tom: string;
+    /** @nullable */
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null;
+    /** @nullable */
+    ventetid?: ApiDatoPeriode[] | null;
     id: string;
     inntektstype: ApiInntektstype;
     opprettet: string;
