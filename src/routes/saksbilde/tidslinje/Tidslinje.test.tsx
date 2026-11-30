@@ -176,6 +176,31 @@ describe('Tidslinje', () => {
             expect(rammerIRad(container, 0)).toHaveLength(1);
         });
 
+        it('gir rammen rette hjørner på samme side som periodene, der en nabo med samme skjæringstidspunkt ligger inntil', () => {
+            const marsMedAnnetGrunnlag = enBeregnetPeriode({
+                fom: '2020-03-01',
+                tom: '2020-03-31',
+                vilkarsgrunnlagId: annetVilkårsgrunnlagId,
+            });
+            gåTil(sykefraværstilfelleUrl);
+            const { container } = renderTidslinje(
+                enPerson({
+                    arbeidsgivere: [
+                        enArbeidsgiver({
+                            behandlinger: [enBehandling({ perioder: [marsMedAnnetGrunnlag, februar, januar] })],
+                            ghostPerioder: [],
+                        }),
+                    ],
+                }),
+                januar.id,
+            );
+
+            expect(perioderIRad(container, 0).map(erMarkert)).toEqual([false, true, true]);
+            const [ramme] = rammerIRad(container, 0);
+            expect(ramme).toHaveClass('rounded-l-none');
+            expect(ramme).not.toHaveClass('rounded-r-none');
+        });
+
         it('gir perioder med opphold imellom hver sin ramme', () => {
             const mars = enBeregnetPeriode({
                 fom: '2020-03-10',

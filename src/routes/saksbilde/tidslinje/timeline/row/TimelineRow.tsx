@@ -79,12 +79,15 @@ function SykefraværstilfelleRammer({ periods }: { periods: Period[] }): ReactEl
     return (
         <>
             {finnSammenhengendeSpenn(periods.filter((period) => period.erISykefraværstilfellet)).map(
-                ({ startDate, endDate }) => (
+                ({ startDate, endDate, cropLeft, cropRight }) => (
                     <div
                         key={startDate.toISOString()}
                         data-sykefravaerstilfelle-ramme
                         aria-hidden
-                        className="pointer-events-none absolute top-0 z-3 h-[24px] rounded-full border border-ax-border-accent-strong ring-1 inset-ring-1 ring-ax-border-accent-strong inset-ring-ax-border-accent-strong"
+                        className={cn(
+                            'pointer-events-none absolute top-0 z-3 h-[24px] rounded-full border border-ax-border-accent-strong ring-1 inset-ring-1 ring-ax-border-accent-strong inset-ring-ax-border-accent-strong',
+                            { 'rounded-l-none': cropLeft, 'rounded-r-none': cropRight },
+                        )}
                         style={{
                             left: timelineEnd.diff(endDate, 'day') * dayLength,
                             width: getNumberOfDays(startDate, endDate) * dayLength,
@@ -98,7 +101,8 @@ function SykefraværstilfelleRammer({ periods }: { periods: Period[] }): ReactEl
 
 type Period = ParsedRow['periods'][number];
 
-type Spenn = { startDate: Dayjs; endDate: Dayjs };
+// Tidslinjen går fra høyre mot venstre, så venstre kant er slutten av spennet og høyre kant er starten
+type Spenn = { startDate: Dayjs; endDate: Dayjs; cropLeft: boolean; cropRight: boolean };
 
 function finnSammenhengendeSpenn(periods: Period[]): Spenn[] {
     const sortert = [...periods].sort((a, b) => a.startDate.diff(b.startDate));
@@ -106,8 +110,14 @@ function finnSammenhengendeSpenn(periods: Period[]): Spenn[] {
         const forrige = spenn.at(-1);
         if (forrige && liggerInntil(forrige.endDate, period.startDate)) {
             forrige.endDate = period.endDate;
+            forrige.cropLeft = period.cropLeft;
         } else {
-            spenn.push({ startDate: period.startDate, endDate: period.endDate });
+            spenn.push({
+                startDate: period.startDate,
+                endDate: period.endDate,
+                cropLeft: period.cropLeft,
+                cropRight: period.cropRight,
+            });
         }
         return spenn;
     }, []);
