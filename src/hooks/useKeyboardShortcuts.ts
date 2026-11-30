@@ -220,10 +220,7 @@ const useOpenModiaSykefraværsoppfølging = (): (() => void) => {
 };
 const useModiaPersonoversikt = (): (() => void) => {
     const fødselsnummer = useCurrentFødselsnummer();
-    const url = fødselsnummer
-        ? `https://app.adeo.no/modiapersonoversikt/person/${fødselsnummer}`
-        : 'https://app.adeo.no/modiapersonoversikt';
-    return () => window.open(url, '_blank');
+    return () => hoppTilModia('https://app.adeo.no/modiapersonoversikt', fødselsnummer);
 };
 
 const useOpenDemosiderForVedtak = (): (() => void) => {
