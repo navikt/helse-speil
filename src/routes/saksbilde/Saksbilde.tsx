@@ -43,7 +43,7 @@ import {
     useSykefraværstilfelleFraUrl,
     useTabFraAnker,
 } from '@state/tab';
-import { useNyttSaksbildeoppsett, useUtviklersnacks } from '@state/toggles';
+import { useNyttSaksbildeoppsett, useNyttVarseldesign, useUtviklersnacks } from '@state/toggles';
 import { ActivePeriod } from '@typer/shared';
 import { isBeregnetPeriode, isGhostPeriode, isUberegnetPeriode } from '@utils/typeguards';
 import { erSkjæringstidspunkt, lagPeriodeUrl, lagSykefraværstilfelleUrl } from '@utils/undersider';
@@ -118,6 +118,7 @@ export const Saksbilde = () => {
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const periodeUrlId = usePeriodeUrlIdFraUrl();
     const nyttSaksbildeoppsett = useNyttSaksbildeoppsett();
+    const nyttVarseldesign = useNyttVarseldesign();
     const tabgruppe = useTabgruppe();
     const navigerTilTabgruppe = useNavigerTilTabgruppe();
     const [periodetabs, setPeriodetabs] = useState<HTMLDivElement | null>(null);
@@ -252,183 +253,190 @@ export const Saksbilde = () => {
             />
         );
 
+    const varslerOgBeskjeder = (
+        <SaksbildevarslerOgBeskjeder
+            person={person}
+            periode={aktivPeriode}
+            className={nyttSaksbildeoppsett ? '[&>:first-child]:mt-(--ax-space-4)' : undefined}
+        />
+    );
+
     return (
-        <VStack className={nyttSaksbildeoppsett ? 'contents' : innholdsområde}>
-            {!nyttSaksbildeoppsett && (
-                <>
-                    {verktøylinje}
-                    <SaksbildevarslerOgBeskjeder person={person} periode={aktivPeriode} />
-                </>
-            )}
-            <Tabs
-                value={tab}
-                onChange={(value) => velgTab(value as SaksbildeTab)}
-                size="medium"
-                className={nyttSaksbildeoppsett ? 'contents' : undefined}
-            >
-                {nyttSaksbildeoppsett ? (
-                    <Box position="relative" width="100%" className="min-w-0 [grid-area:faner]">
-                        <Tabs.List>
-                            <HStack wrap={false} flexGrow="1">
-                                <HStack ref={setPeriodetabs} wrap={false} flexShrink="0">
-                                    {periodeTabs.map(visTab)}
-                                </HStack>
-                                <Box aria-hidden flexShrink="0" style={{ width: menyBredde ?? 0 }} />
-                            </HStack>
-                            <Box aria-hidden flexShrink="0" className="w-px self-stretch bg-ax-border-focus" />
-                            <HStack
-                                wrap={false}
-                                flexShrink="0"
-                                width="25%"
-                                className="min-w-max bg-ax-bg-neutral-soft inset-shadow-[0px_-1px] inset-shadow-ax-border-neutral-subtleA"
-                            >
-                                {sykefraværstilfelleTabs.map((t, i) => (
-                                    <Fragment key={t.value}>
-                                        {i > 0 && (
-                                            <Box
-                                                aria-hidden
-                                                flexShrink="0"
-                                                className="h-6 w-px self-center bg-ax-border-neutral-subtle"
-                                            />
-                                        )}
-                                        {visTab(t)}
-                                    </Fragment>
-                                ))}
-                            </HStack>
-                        </Tabs.List>
-                        <HStack
-                            ref={setMeny}
-                            position="absolute"
-                            align="center"
-                            wrap={false}
-                            className={periodetabsBredde === null ? 'invisible inset-y-0' : 'inset-y-0'}
-                            style={{ left: periodetabsBredde ?? 0 }}
-                        >
-                            {!erAnnullert && <SaksbildeDropdownMenu person={person} activePeriod={aktivPeriode} />}
-                        </HStack>
-                    </Box>
-                ) : (
-                    <HStack
-                        wrap={false}
-                        className="w-full inset-shadow-[0px_-1px] inset-shadow-ax-border-neutral-subtleA [&>*:first-child]:w-fit [&>*:first-child]:inset-shadow-none"
-                    >
-                        <Tabs.List>{availableTabs.map(visTab)}</Tabs.List>
-                        <HStack align="center" wrap={false}>
-                            <SaksbildeDropdownMenu person={person} activePeriod={aktivPeriode} />
-                        </HStack>
-                    </HStack>
+        <>
+            {nyttVarseldesign && <Box className="min-w-0 [grid-area:varsler]">{varslerOgBeskjeder}</Box>}
+            <VStack className={nyttSaksbildeoppsett ? 'contents' : innholdsområde}>
+                {!nyttSaksbildeoppsett && (
+                    <>
+                        {verktøylinje}
+                        {!nyttVarseldesign && varslerOgBeskjeder}
+                    </>
                 )}
-                <VStack className={nyttSaksbildeoppsett ? innholdsområde : 'contents'}>
-                    {nyttSaksbildeoppsett && (
-                        <>
-                            <SaksbildevarslerOgBeskjeder
-                                person={person}
-                                periode={aktivPeriode}
-                                className="[&>:first-child]:mt-(--ax-space-4)"
-                            />
-                            {verktøylinje}
-                        </>
+                <Tabs
+                    value={tab}
+                    onChange={(value) => velgTab(value as SaksbildeTab)}
+                    size="medium"
+                    className={nyttSaksbildeoppsett ? 'contents' : undefined}
+                >
+                    {nyttSaksbildeoppsett ? (
+                        <Box position="relative" width="100%" className="min-w-0 [grid-area:faner]">
+                            <Tabs.List>
+                                <HStack wrap={false} flexGrow="1">
+                                    <HStack ref={setPeriodetabs} wrap={false} flexShrink="0">
+                                        {periodeTabs.map(visTab)}
+                                    </HStack>
+                                    <Box aria-hidden flexShrink="0" style={{ width: menyBredde ?? 0 }} />
+                                </HStack>
+                                <Box aria-hidden flexShrink="0" className="w-px self-stretch bg-ax-border-focus" />
+                                <HStack
+                                    wrap={false}
+                                    flexShrink="0"
+                                    width="25%"
+                                    className="min-w-max bg-ax-bg-neutral-soft inset-shadow-[0px_-1px] inset-shadow-ax-border-neutral-subtleA"
+                                >
+                                    {sykefraværstilfelleTabs.map((t, i) => (
+                                        <Fragment key={t.value}>
+                                            {i > 0 && (
+                                                <Box
+                                                    aria-hidden
+                                                    flexShrink="0"
+                                                    className="h-6 w-px self-center bg-ax-border-neutral-subtle"
+                                                />
+                                            )}
+                                            {visTab(t)}
+                                        </Fragment>
+                                    ))}
+                                </HStack>
+                            </Tabs.List>
+                            <HStack
+                                ref={setMeny}
+                                position="absolute"
+                                align="center"
+                                wrap={false}
+                                className={periodetabsBredde === null ? 'invisible inset-y-0' : 'inset-y-0'}
+                                style={{ left: periodetabsBredde ?? 0 }}
+                            >
+                                {!erAnnullert && <SaksbildeDropdownMenu person={person} activePeriod={aktivPeriode} />}
+                            </HStack>
+                        </Box>
+                    ) : (
+                        <HStack
+                            wrap={false}
+                            className="w-full inset-shadow-[0px_-1px] inset-shadow-ax-border-neutral-subtleA [&>*:first-child]:w-fit [&>*:first-child]:inset-shadow-none"
+                        >
+                            <Tabs.List>{availableTabs.map(visTab)}</Tabs.List>
+                            <HStack align="center" wrap={false}>
+                                <SaksbildeDropdownMenu person={person} activePeriod={aktivPeriode} />
+                            </HStack>
+                        </HStack>
                     )}
-                    <Box overflowX="auto">
-                        {erSykefraværstilfelletAnnullert && (
+                    <VStack className={nyttSaksbildeoppsett ? innholdsområde : 'contents'}>
+                        {nyttSaksbildeoppsett && (
                             <>
-                                <Tabs.Panel value="sykepengegrunnlag">
-                                    <Beskjed
-                                        grad="info"
-                                        tekst="Alle periodene i sykefraværstilfellet er annullert. Det finnes ikke noe sykepengegrunnlag å vise."
-                                    />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="inngangsvilkår">
-                                    <Beskjed
-                                        grad="info"
-                                        tekst="Alle periodene i sykefraværstilfellet er annullert. Det finnes ingen inngangsvilkår å vise."
-                                    />
-                                </Tabs.Panel>
+                                {!nyttVarseldesign && varslerOgBeskjeder}
+                                {verktøylinje}
                             </>
                         )}
-                        {erAnnullert && !erSykefraværstilfelletAnnullert && grunnlagsperiode && (
-                            <>
-                                <Tabs.Panel value="sykepengegrunnlag">
-                                    <Sykepengegrunnlag person={person} periode={grunnlagsperiode} />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="inngangsvilkår">
-                                    <Inngangsvilkår person={person} periode={grunnlagsperiode} />
-                                </Tabs.Panel>
-                            </>
-                        )}
-                        {isBeregnetPeriode(aktivPeriode) && !erAnnullert && (
-                            <>
-                                <Tabs.Panel value="dagoversikt">
-                                    <Utbetaling person={person} periode={aktivPeriode} />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="inngangsvilkår">
-                                    <Inngangsvilkår person={person} periode={aktivPeriode} />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="sykepengegrunnlag">
-                                    <Sykepengegrunnlag person={person} periode={aktivPeriode} />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="vurderingsmomenter">
-                                    <Vurderingsmomenter periode={aktivPeriode} />
-                                </Tabs.Panel>
-                                <Tabs.Panel value="utvikler">
-                                    <Utvikler
-                                        vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
-                                        fødselsnummer={person.fodselsnummer}
-                                        personPseudoId={personPseudoId}
-                                    />
-                                </Tabs.Panel>
-                            </>
-                        )}
-                        {isGhostPeriode(aktivPeriode) && (
-                            <>
-                                <Tabs.Panel value="dagoversikt">
-                                    <Beskjed
-                                        grad="info"
-                                        tekst="Arbeidsforhold uten sykefravær. Det finnes ingen vedtaksperiode å vise for denne perioden."
-                                    />
-                                </Tabs.Panel>
-                                {grunnlagsperiode && !erSykefraværstilfelletAnnullert && (
+                        <Box overflowX="auto">
+                            {erSykefraværstilfelletAnnullert && (
+                                <>
+                                    <Tabs.Panel value="sykepengegrunnlag">
+                                        <Beskjed
+                                            grad="info"
+                                            tekst="Alle periodene i sykefraværstilfellet er annullert. Det finnes ikke noe sykepengegrunnlag å vise."
+                                        />
+                                    </Tabs.Panel>
+                                    <Tabs.Panel value="inngangsvilkår">
+                                        <Beskjed
+                                            grad="info"
+                                            tekst="Alle periodene i sykefraværstilfellet er annullert. Det finnes ingen inngangsvilkår å vise."
+                                        />
+                                    </Tabs.Panel>
+                                </>
+                            )}
+                            {erAnnullert && !erSykefraværstilfelletAnnullert && grunnlagsperiode && (
+                                <>
+                                    <Tabs.Panel value="sykepengegrunnlag">
+                                        <Sykepengegrunnlag person={person} periode={grunnlagsperiode} />
+                                    </Tabs.Panel>
                                     <Tabs.Panel value="inngangsvilkår">
                                         <Inngangsvilkår person={person} periode={grunnlagsperiode} />
                                     </Tabs.Panel>
-                                )}
-                                {!erSykefraværstilfelletAnnullert && (
+                                </>
+                            )}
+                            {isBeregnetPeriode(aktivPeriode) && !erAnnullert && (
+                                <>
+                                    <Tabs.Panel value="dagoversikt">
+                                        <Utbetaling person={person} periode={aktivPeriode} />
+                                    </Tabs.Panel>
+                                    <Tabs.Panel value="inngangsvilkår">
+                                        <Inngangsvilkår person={person} periode={aktivPeriode} />
+                                    </Tabs.Panel>
                                     <Tabs.Panel value="sykepengegrunnlag">
                                         <Sykepengegrunnlag person={person} periode={aktivPeriode} />
                                     </Tabs.Panel>
-                                )}
-                            </>
-                        )}
-                        {isUberegnetPeriode(aktivPeriode) && (
-                            <>
-                                <Tabs.Panel value="dagoversikt">
-                                    <Utbetaling person={person} periode={aktivPeriode} />
-                                </Tabs.Panel>
-                                {nyttSaksbildeoppsett && !erSykefraværstilfelletAnnullert && (
-                                    <Tabs.Panel value="sykepengegrunnlag">
-                                        {grunnlagsperiode ? (
-                                            <Sykepengegrunnlag person={person} periode={grunnlagsperiode} />
-                                        ) : (
-                                            <Beskjed
-                                                grad="info"
-                                                tekst="Perioden er ikke beregnet ennå. Det finnes ikke noe sykepengegrunnlag å vise for denne perioden."
-                                            />
-                                        )}
+                                    <Tabs.Panel value="vurderingsmomenter">
+                                        <Vurderingsmomenter periode={aktivPeriode} />
                                     </Tabs.Panel>
-                                )}
-                                <Tabs.Panel value="utvikler">
-                                    <Utvikler
-                                        vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
-                                        fødselsnummer={person.fodselsnummer}
-                                        personPseudoId={personPseudoId}
-                                    />
-                                </Tabs.Panel>
-                            </>
-                        )}
-                    </Box>
-                </VStack>
-            </Tabs>
-        </VStack>
+                                    <Tabs.Panel value="utvikler">
+                                        <Utvikler
+                                            vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
+                                            fødselsnummer={person.fodselsnummer}
+                                            personPseudoId={personPseudoId}
+                                        />
+                                    </Tabs.Panel>
+                                </>
+                            )}
+                            {isGhostPeriode(aktivPeriode) && (
+                                <>
+                                    <Tabs.Panel value="dagoversikt">
+                                        <Beskjed
+                                            grad="info"
+                                            tekst="Arbeidsforhold uten sykefravær. Det finnes ingen vedtaksperiode å vise for denne perioden."
+                                        />
+                                    </Tabs.Panel>
+                                    {grunnlagsperiode && !erSykefraværstilfelletAnnullert && (
+                                        <Tabs.Panel value="inngangsvilkår">
+                                            <Inngangsvilkår person={person} periode={grunnlagsperiode} />
+                                        </Tabs.Panel>
+                                    )}
+                                    {!erSykefraværstilfelletAnnullert && (
+                                        <Tabs.Panel value="sykepengegrunnlag">
+                                            <Sykepengegrunnlag person={person} periode={aktivPeriode} />
+                                        </Tabs.Panel>
+                                    )}
+                                </>
+                            )}
+                            {isUberegnetPeriode(aktivPeriode) && (
+                                <>
+                                    <Tabs.Panel value="dagoversikt">
+                                        <Utbetaling person={person} periode={aktivPeriode} />
+                                    </Tabs.Panel>
+                                    {nyttSaksbildeoppsett && !erSykefraværstilfelletAnnullert && (
+                                        <Tabs.Panel value="sykepengegrunnlag">
+                                            {grunnlagsperiode ? (
+                                                <Sykepengegrunnlag person={person} periode={grunnlagsperiode} />
+                                            ) : (
+                                                <Beskjed
+                                                    grad="info"
+                                                    tekst="Perioden er ikke beregnet ennå. Det finnes ikke noe sykepengegrunnlag å vise for denne perioden."
+                                                />
+                                            )}
+                                        </Tabs.Panel>
+                                    )}
+                                    <Tabs.Panel value="utvikler">
+                                        <Utvikler
+                                            vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
+                                            fødselsnummer={person.fodselsnummer}
+                                            personPseudoId={personPseudoId}
+                                        />
+                                    </Tabs.Panel>
+                                </>
+                            )}
+                        </Box>
+                    </VStack>
+                </Tabs>
+            </VStack>
+        </>
     );
 };
 
