@@ -495,4 +495,16 @@ export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
             ],
         },
     },
+    {
+        id: 'forlengelse-kun-gosys-varsel',
+        navn: 'Forlengelse med kun Gosys-varsel',
+        params: {
+            erTildelt: false,
+            minstEnAvEgenskapene: enAv([ApiEgenskap.FORLENGELSE]),
+            ingenAvEgenskapene: ingen(ApiEgenskap.BESLUTTER, ApiEgenskap.REVURDERING),
+            sorteringsfelt: ApiOppgaveSorteringsfelt.behandlingOpprettetTidspunkt,
+            sorteringsrekkefoelge: ApiSorteringsrekkefølge.STIGENDE,
+            tillatteVarsler: varsler('SB_EX_1'),
+        },
+    },
 ];
