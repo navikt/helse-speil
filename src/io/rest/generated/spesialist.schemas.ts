@@ -475,6 +475,46 @@ export interface ApiHttpProblemDetailsApiGetPaVentForPersonErrorCode {
     code?: null | ApiGetPaVentForPersonErrorCode;
 }
 
+export interface ApiManedsinntektFraAOrdningen {
+    maned: string;
+    sum: string;
+}
+
+export interface ApiSammenligningsgrunnlagPerArbeidsgiver {
+    arbeidsgiver: string;
+    belop: string;
+    inntektFraAOrdningen: ApiManedsinntektFraAOrdningen[];
+}
+
+export interface ApiAvviksvurdering {
+    avviksprosent: string;
+    beregningsgrunnlag: string;
+    sammenligningsgrunnlag: string;
+    sammenligningsgrunnlagPerArbeidsgiver: ApiSammenligningsgrunnlagPerArbeidsgiver[];
+}
+
+export interface ApiAvviksvurderingForVilkarsgrunnlag {
+    avviksvurdering?: null | ApiAvviksvurdering;
+}
+
+export type ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode =
+    (typeof ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode)[keyof typeof ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode];
+
+export const ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode = {
+    PERSON_PSEUDO_ID_IKKE_FUNNET: 'PERSON_PSEUDO_ID_IKKE_FUNNET',
+    PERSON_IKKE_FUNNET: 'PERSON_IKKE_FUNNET',
+    MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
+} as const;
+
+export interface ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode {
+    type: string;
+    status: number;
+    title: string;
+    /** @nullable */
+    detail?: string | null;
+    code?: null | ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+}
+
 export interface ApiArbeidsforholdForPerson {
     organisasjonsnummer: string;
     stillingstittel: string;

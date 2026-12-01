@@ -23,10 +23,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
     ApiAktivOppgaveForPerson,
     ApiArbeidsforholdForPerson,
+    ApiAvviksvurderingForVilkarsgrunnlag,
     ApiBehandlendeEnhet,
     ApiHttpProblemDetailsApiDeleteTildelingErrorCode,
     ApiHttpProblemDetailsApiGetAktivOppgaveForPersonErrorCode,
     ApiHttpProblemDetailsApiGetArbeidsforholdForPersonErrorCode,
+    ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode,
     ApiHttpProblemDetailsApiGetBehandlendeEnhetForPersonErrorCode,
     ApiHttpProblemDetailsApiGetBehandlerdlerStansErrorCode,
     ApiHttpProblemDetailsApiGetInfotrygdperioderForPersonErrorCode,
@@ -645,6 +647,181 @@ export function useGetPaVentForPerson<
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
     const queryOptions = useGetPaVentForPersonQueryOptions(pseudoId, options);
+
+    const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+        queryKey: DataTag<QueryKey, TData, TError>;
+    };
+
+    return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetAvviksvurderingForVilkarsgrunnlagUrl = (pseudoId: string, vilkarsgrunnlagId: string) => {
+    return `/api/spesialist/personer/${pseudoId}/vilkarsgrunnlag/${vilkarsgrunnlagId}/avviksvurdering`;
+};
+
+export const getAvviksvurderingForVilkarsgrunnlag = async (
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options?: RequestInit,
+): Promise<ApiAvviksvurderingForVilkarsgrunnlag> => {
+    const res = await fetch(getGetAvviksvurderingForVilkarsgrunnlagUrl(pseudoId, vilkarsgrunnlagId), {
+        ...options,
+        method: 'GET',
+    });
+
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+    if (!res.ok) {
+        const err: globalThis.Error & { info?: ApiAvviksvurderingForVilkarsgrunnlag; status?: number } =
+            new globalThis.Error();
+        const data: ApiAvviksvurderingForVilkarsgrunnlag = body ? JSON.parse(body) : {};
+        err.info = data;
+        err.status = res.status;
+        throw err;
+    }
+    const data: ApiAvviksvurderingForVilkarsgrunnlag = body ? JSON.parse(body) : {};
+    return data;
+};
+
+export const getGetAvviksvurderingForVilkarsgrunnlagQueryKey = (pseudoId: string, vilkarsgrunnlagId: string) => {
+    return [`/api/spesialist/personer/${pseudoId}/vilkarsgrunnlag/${vilkarsgrunnlagId}/avviksvurdering`] as const;
+};
+
+export const useGetAvviksvurderingForVilkarsgrunnlagQueryOptions = <
+    TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+    TError = globalThis.Error & {
+        info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+        status?: number;
+    },
+>(
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>, TError, TData>
+        >;
+        fetch?: RequestInit;
+    },
+) => {
+    const { query: queryOptions, fetch: fetchOptions } = options ?? {};
+
+    const queryKey =
+        queryOptions?.queryKey ?? getGetAvviksvurderingForVilkarsgrunnlagQueryKey(pseudoId, vilkarsgrunnlagId);
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>> = ({ signal }) =>
+        getAvviksvurderingForVilkarsgrunnlag(pseudoId, vilkarsgrunnlagId, { signal, ...fetchOptions });
+
+    const customOptions = withDefaultQueryOptions({
+        queryKey,
+        queryFn,
+        enabled:
+            pseudoId !== null &&
+            pseudoId !== undefined &&
+            vilkarsgrunnlagId !== null &&
+            vilkarsgrunnlagId !== undefined,
+        ...queryOptions,
+    });
+
+    return customOptions as UseQueryOptions<
+        Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+        TError,
+        TData
+    > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAvviksvurderingForVilkarsgrunnlagQueryResult = NonNullable<
+    Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>
+>;
+export type GetAvviksvurderingForVilkarsgrunnlagQueryError = globalThis.Error & {
+    info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+    status?: number;
+};
+
+export function useGetAvviksvurderingForVilkarsgrunnlag<
+    TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+    TError = globalThis.Error & {
+        info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+        status?: number;
+    },
+>(
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options: {
+        query: Partial<
+            UseQueryOptions<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>, TError, TData>
+        > &
+            Pick<
+                DefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+                    TError,
+                    Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>
+                >,
+                'initialData'
+            >;
+        fetch?: RequestInit;
+    },
+    queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAvviksvurderingForVilkarsgrunnlag<
+    TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+    TError = globalThis.Error & {
+        info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+        status?: number;
+    },
+>(
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>, TError, TData>
+        > &
+            Pick<
+                UndefinedInitialDataOptions<
+                    Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+                    TError,
+                    Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>
+                >,
+                'initialData'
+            >;
+        fetch?: RequestInit;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAvviksvurderingForVilkarsgrunnlag<
+    TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+    TError = globalThis.Error & {
+        info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+        status?: number;
+    },
+>(
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>, TError, TData>
+        >;
+        fetch?: RequestInit;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetAvviksvurderingForVilkarsgrunnlag<
+    TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
+    TError = globalThis.Error & {
+        info?: ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
+        status?: number;
+    },
+>(
+    pseudoId: string,
+    vilkarsgrunnlagId: string,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>, TError, TData>
+        >;
+        fetch?: RequestInit;
+    },
+    queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+    const queryOptions = useGetAvviksvurderingForVilkarsgrunnlagQueryOptions(pseudoId, vilkarsgrunnlagId, options);
 
     const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
         queryKey: DataTag<QueryKey, TData, TError>;
