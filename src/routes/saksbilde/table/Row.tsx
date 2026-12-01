@@ -16,14 +16,15 @@ interface RowProps extends PropsWithChildren {
 }
 
 export const Row = ({ children, dag, erMarkert, erOverstyrt, overstyrer }: RowProps): ReactElement => {
+    const visSomAvvist = !erOverstyrt && (dag.erAvvist || dag.erForeldet);
     return (
         <Table.Row
             className={cn(
                 styles.row,
                 erMarkert && styles.markert,
                 erHelg(dag.dato) && styles.helg,
-                !erOverstyrt && (dag.erAvvist || dag.erForeldet) && styles.avvist,
-                (dag.erAGP || dag.erVentetid) && styles.agpEllerVentetid,
+                visSomAvvist && styles.avvist,
+                !visSomAvvist && (dag.erAGP || dag.erVentetid) && styles.agpEllerVentetid,
                 (dag.erNyDag ?? false) && styles.nydag,
                 overstyrer && styles.overstyrer,
             )}
