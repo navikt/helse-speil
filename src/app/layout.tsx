@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: Readonly<PropsWithChildre
 
     return (
         <html lang="no" suppressHydrationWarning>
-            {erUtvikling && (
+            {process.env.NEXT_INNBLIKK_CODE && (
                 <Script
                     defer
                     strategy="afterInteractive"
