@@ -2322,7 +2322,6 @@ export const ApiSykdomsdagtype = {
     ANDRE_YTELSER_SVANGERSKAPSPENGER: 'ANDRE_YTELSER_SVANGERSKAPSPENGER',
     MELDINGTILNAVDAG: 'MELDINGTILNAVDAG',
     AVSLATTMELDINGTILNAVDAG: 'AVSLATTMELDINGTILNAVDAG',
-    SYK_UTENFOR_EOS: 'SYK_UTENFOR_EOS',
     UKJENT: 'UKJENT',
 } as const;
 
@@ -2376,25 +2375,6 @@ export const ApiBegrunnelse = {
     UKJENT: 'UKJENT',
 } as const;
 
-export type ApiLøpendeVilkår = (typeof ApiLøpendeVilkår)[keyof typeof ApiLøpendeVilkår];
-
-export const ApiLøpendeVilkår = {
-    OPPHOLDSKRAV: 'OPPHOLDSKRAV',
-} as const;
-
-export type ApiUtfallAvLøpendeVilkår = (typeof ApiUtfallAvLøpendeVilkår)[keyof typeof ApiUtfallAvLøpendeVilkår];
-
-export const ApiUtfallAvLøpendeVilkår = {
-    OPPFYLT: 'OPPFYLT',
-    IKKE_OPPFYLT: 'IKKE_OPPFYLT',
-} as const;
-
-export interface ApiVurderingAvLøpendeVilkår {
-    vilkår: ApiLøpendeVilkår;
-    vurderingId: string;
-    utfall: ApiUtfallAvLøpendeVilkår;
-}
-
 export interface ApiDag {
     dato: string;
     /** @nullable */
@@ -2405,7 +2385,6 @@ export interface ApiDag {
     utbetalingsinfo?: null | ApiUtbetalingsinfo;
     /** @nullable */
     begrunnelser?: ApiBegrunnelse[] | null;
-    vurderingerAvLøpendeVilkår: ApiVurderingAvLøpendeVilkår[];
 }
 
 export type ApiPeriodetilstand = (typeof ApiPeriodetilstand)[keyof typeof ApiPeriodetilstand];

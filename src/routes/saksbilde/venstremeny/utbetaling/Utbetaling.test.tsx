@@ -8,7 +8,7 @@ import {
     ApiVilkårsvurderingerForPersonResponse,
     ApiVurderingskilde,
 } from '@io/rest/generated/medlemskap/medlemskap.schemas';
-import { ApiBeregnetPeriode, ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
+import { ApiBeregnetPeriode } from '@io/rest/generated/spesialist.schemas';
 import { Utbetaling } from '@saksbilde/venstremeny/utbetaling/Utbetaling';
 import { PersonStoreContext } from '@state/contexts/personStore';
 import { InntektsforholdReferanse, lagArbeidsgiverReferanse } from '@state/inntektsforhold/inntektsforhold';
@@ -232,12 +232,8 @@ describe('Utbetaling', () => {
             expect(screen.queryByText(forklaring)).not.toBeInTheDocument();
         });
 
-        it('kan godkjennes når perioden ikke har grunnlag, også med syk utenfor EØS i tidslinjen', () => {
-            renderUtbetaling(
-                enBeregnetPeriode({
-                    tidslinje: [enDag({ sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS })],
-                }).somErTilGodkjenning(),
-            );
+        it('kan godkjennes når perioden ikke har grunnlag', () => {
+            renderUtbetaling(enBeregnetPeriode({ tidslinje: [enDag()] }).somErTilGodkjenning());
 
             expect(screen.getByTestId('godkjenning-button')).toBeEnabled();
         });

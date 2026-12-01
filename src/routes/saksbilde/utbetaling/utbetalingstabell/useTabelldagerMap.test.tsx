@@ -22,7 +22,6 @@ const getDag = (dato: DateString, overrides?: Partial<ApiDag>): ApiDag => ({
     sykdomsdagtype: ApiSykdomsdagtype.SYKEDAG,
     utbetalingsdagtype: ApiUtbetalingsdagtype.NAVDAG,
     begrunnelser: null,
-    vurderingerAvLøpendeVilkår: [],
     grad: null,
     utbetalingsinfo: null,
     ...overrides,
@@ -204,16 +203,6 @@ describe('useTabelldagerMap', () => {
 
             expect(dag?.dag.speilDagtype).toEqual('Syk');
             expect(dag?.oppholdskravstatus).toBeUndefined();
-        });
-
-        it.each([
-            [ApiUtbetalingsdagtype.NAVDAG, mandag, 'Syk'],
-            [ApiUtbetalingsdagtype.NAVHELGDAG, lørdag, 'SykHelg'],
-        ])('viser Syk utenfor EØS uten grunnlag som syk (%s)', (utbetalingsdagtype, dato, speilDagtype) => {
-            expect(
-                tabelldag({ sykdomsdagtype: ApiSykdomsdagtype.SYK_UTENFOR_EOS, utbetalingsdagtype }, undefined, dato)
-                    ?.dag.speilDagtype,
-            ).toEqual(speilDagtype);
         });
     });
 });

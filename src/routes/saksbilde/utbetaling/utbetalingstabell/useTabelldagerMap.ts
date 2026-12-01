@@ -13,7 +13,7 @@ import {
 } from '@io/rest/generated/spesialist.schemas';
 import { DateString } from '@typer/shared';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
-import { erHelg, erIPeriode } from '@utils/date';
+import { erIPeriode } from '@utils/date';
 import { Oppholdskravstatus, oppholdskravstatus } from '@utils/oppholdskrav';
 
 import {
@@ -92,8 +92,6 @@ function getUtbetalingstabelldag(dag: ApiDag, status: Oppholdskravstatus | undef
 }
 
 function getSpeildagFraSpleis(dag: ApiDag): Speildag {
-    const sykdomsdagtype = sykdomsdagtypeSomSyk(dag);
-
     switch (dag.utbetalingsdagtype) {
         case ApiUtbetalingsdagtype.ARBEIDSDAG:
             return Arbeidsdag;
@@ -108,12 +106,12 @@ function getSpeildagFraSpleis(dag: ApiDag): Speildag {
             ) {
                 return AvslattMeldingTilNavdag;
             }
-            return AvvistEllerForeldetDag(sykdomsdagtype, dag.utbetalingsdagtype);
+            return AvvistEllerForeldetDag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
         case ApiUtbetalingsdagtype.FORELDET_DAG:
-            return AvvistEllerForeldetDag(sykdomsdagtype, dag.utbetalingsdagtype);
+            return AvvistEllerForeldetDag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
     }
 
-    return getSpeildag(sykdomsdagtype, dag.utbetalingsdagtype);
+    return getSpeildag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
 }
 
 export const createDagerMap = (
@@ -226,12 +224,6 @@ export const useTabelldagerMap = ({
 
         return dager;
     }, [gjenståendeDager, tidslinje, maksdato, overstyringer, grunnlagForLøpendeVilkår, arbeidsgiverperiode, ventetid]);
-
-// Syk utenfor EØS vises som syk. Om dagen må vurderes, avgjøres av grunnlaget for løpende vilkår. Fjernes i navikt/sas-issues#348.
-function sykdomsdagtypeSomSyk(dag: ApiDag): ApiSykdomsdagtype {
-    if (dag.sykdomsdagtype !== ApiSykdomsdagtype.SYK_UTENFOR_EOS) return dag.sykdomsdagtype;
-    return erHelg(dag.dato) ? ApiSykdomsdagtype.SYK_HELGEDAG : ApiSykdomsdagtype.SYKEDAG;
-}
 
 function erIEnAvPeriodene(dato: DateString, perioder: ApiDatoPeriode[]): boolean {
     return perioder.some((periode) => erIPeriode(dato, periode));

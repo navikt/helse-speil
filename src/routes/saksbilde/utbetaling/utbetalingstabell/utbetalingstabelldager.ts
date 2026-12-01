@@ -207,9 +207,6 @@ export const getSpeildag = (sykdomsdagtype: ApiSykdomsdagtype, utbetalingsdagtyp
             return Sykedag;
         case ApiSykdomsdagtype.SYK_HELGEDAG:
             return Navhelgedag;
-        // Fjernes i navikt/sas-issues#348
-        case ApiSykdomsdagtype.SYK_UTENFOR_EOS:
-            return utbetalingsdagtype === ApiUtbetalingsdagtype.NAVHELGDAG ? Navhelgedag : Sykedag;
         case ApiSykdomsdagtype.FRISK_HELGEDAG:
             return FriskHelgedag;
         case ApiSykdomsdagtype.AVSLATT:

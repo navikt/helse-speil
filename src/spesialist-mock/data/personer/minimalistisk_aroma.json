@@ -545,7 +545,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -564,7 +564,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -583,7 +583,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
                                         "utbetalingsdagtype": "NAVHELGDAG",
                                         "utbetalingsinfo": null,
                                         "begrunnelser": null
@@ -595,7 +595,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
                                         "utbetalingsdagtype": "NAVHELGDAG",
                                         "utbetalingsinfo": null,
                                         "begrunnelser": null
@@ -607,7 +607,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -626,7 +626,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,

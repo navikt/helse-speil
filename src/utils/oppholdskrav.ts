@@ -1,5 +1,9 @@
-import { ApiGrunnlagForLøpendeVilkårResponse, ApiUtfall } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
-import { ApiDag, ApiLøpendeVilkår, ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
+import {
+    ApiGrunnlagForLøpendeVilkårResponse,
+    ApiLøpendeVilkår,
+    ApiUtfall,
+} from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
+import { ApiDag, ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
 
 export const manglerVurderingAvOppholdskravTekst =
     'Du må vurdere oppholdskravet for dagene med utlandsopphold før du kan godkjenne.';
@@ -38,8 +42,6 @@ const sykedagtyper: ApiSykdomsdagtype[] = [
     ApiSykdomsdagtype.SYKEDAG_NAV,
     ApiSykdomsdagtype.ARBEIDSGIVERDAG,
     ApiSykdomsdagtype.FORELDET_SYKEDAG,
-    // Fjernes i navikt/sas-issues#348
-    ApiSykdomsdagtype.SYK_UTENFOR_EOS,
 ];
 
 function erSyk(dag: ApiDag): boolean {

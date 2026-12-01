@@ -25,7 +25,6 @@ describe('oppholdskravstatus fra grunnlaget for løpende vilkår', () => {
         ApiSykdomsdagtype.SYKEDAG_NAV,
         ApiSykdomsdagtype.ARBEIDSGIVERDAG,
         ApiSykdomsdagtype.FORELDET_SYKEDAG,
-        ApiSykdomsdagtype.SYK_UTENFOR_EOS,
     ])('%s i dagerTilVurdering er til vurdering', (sykdomsdagtype) => {
         const grunnlag = etGrunnlag({
             dagerTilVurdering: ['2020-01-02'],
