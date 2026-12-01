@@ -5,19 +5,6 @@
  * OpenAPI spec version: latest
  */
 import type {
-    ApiHttpProblemDetailsApiGetNotatVedtaksperiodeIderErrorCode,
-    ApiHttpProblemDetailsApiPatchNotatErrorCode,
-    ApiHttpProblemDetailsApiPostNotatErrorCode,
-    ApiHttpProblemDetailsGetNotatErrorCode,
-    ApiHttpProblemDetailsGetNotaterForVedtaksperiodeErrorCode,
-    ApiNotat,
-    ApiNotatRequest,
-    ApiNotatResponse,
-    ApiNotatVedtaksperiodeId,
-    ApiPatchNotatRequest,
-} from '../spesialist.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -32,6 +19,19 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
+
+import type {
+    ApiHttpProblemDetailsApiGetNotatVedtaksperiodeIderErrorCode,
+    ApiHttpProblemDetailsApiPatchNotatErrorCode,
+    ApiHttpProblemDetailsApiPostNotatErrorCode,
+    ApiHttpProblemDetailsGetNotatErrorCode,
+    ApiHttpProblemDetailsGetNotaterForVedtaksperiodeErrorCode,
+    ApiNotat,
+    ApiNotatRequest,
+    ApiNotatResponse,
+    ApiNotatVedtaksperiodeId,
+    ApiPatchNotatRequest,
+} from '../spesialist.schemas';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

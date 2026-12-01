@@ -5,16 +5,6 @@
  * OpenAPI spec version: latest
  */
 import type {
-    ApiHttpProblemDetailsApiGetTilkomneInntektskilderForPersonErrorCode,
-    ApiHttpProblemDetailsApiPatchTilkommenInntektErrorCode,
-    ApiHttpProblemDetailsApiPostTilkomneInntekterErrorCode,
-    ApiLeggTilTilkommenInntektRequest,
-    ApiLeggTilTilkommenInntektResponse,
-    ApiTilkommenInntektPatch,
-    ApiTilkommenInntektskilde,
-} from '../spesialist.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -29,6 +19,16 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
+
+import type {
+    ApiHttpProblemDetailsApiGetTilkomneInntektskilderForPersonErrorCode,
+    ApiHttpProblemDetailsApiPatchTilkommenInntektErrorCode,
+    ApiHttpProblemDetailsApiPostTilkomneInntekterErrorCode,
+    ApiLeggTilTilkommenInntektRequest,
+    ApiLeggTilTilkommenInntektResponse,
+    ApiTilkommenInntektPatch,
+    ApiTilkommenInntektskilde,
+} from '../spesialist.schemas';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

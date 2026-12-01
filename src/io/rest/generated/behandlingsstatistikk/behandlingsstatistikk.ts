@@ -5,11 +5,6 @@
  * OpenAPI spec version: latest
  */
 import type {
-    ApiBehandlingsstatistikkResponse,
-    ApiHttpProblemDetailsApiGetBehandlingsstatistikkErrorCode,
-} from '../spesialist.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -21,6 +16,11 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
+
+import type {
+    ApiBehandlingsstatistikkResponse,
+    ApiHttpProblemDetailsApiGetBehandlingsstatistikkErrorCode,
+} from '../spesialist.schemas';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

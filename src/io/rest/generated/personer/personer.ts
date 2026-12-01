@@ -5,6 +5,22 @@
  * OpenAPI spec version: latest
  */
 import type {
+    DataTag,
+    DefinedInitialDataOptions,
+    DefinedUseQueryResult,
+    MutationFunction,
+    QueryClient,
+    QueryFunction,
+    QueryKey,
+    UndefinedInitialDataOptions,
+    UseMutationOptions,
+    UseMutationResult,
+    UseQueryOptions,
+    UseQueryResult,
+} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+
+import type {
     ApiAktivOppgaveForPerson,
     ApiArbeidsforholdForPerson,
     ApiBehandlendeEnhet,
@@ -48,22 +64,6 @@ import type {
     ApiTotrinnsvurderingForPerson,
     ApiVeilederStans,
 } from '../spesialist.schemas';
-
-import type {
-    DataTag,
-    DefinedInitialDataOptions,
-    DefinedUseQueryResult,
-    MutationFunction,
-    QueryClient,
-    QueryFunction,
-    QueryKey,
-    UndefinedInitialDataOptions,
-    UseMutationOptions,
-    UseMutationResult,
-    UseQueryOptions,
-    UseQueryResult,
-} from '@tanstack/react-query';
-import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

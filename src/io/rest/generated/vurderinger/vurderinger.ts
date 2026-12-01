@@ -4,13 +4,13 @@
  * API
  * OpenAPI spec version: latest
  */
+import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+
 import type {
     ApiArbeidstidsvurderingRequest,
     ApiHttpProblemDetailsApiArbeidstidsvurderingErrorCode,
 } from '../spesialist.schemas';
-
-import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query';
 
 export const getPostArbeidstidsvurderingUrl = (pseudoId: string) => {
     return `/api/spesialist/personer/${pseudoId}/vurderinger/arbeidstid`;
