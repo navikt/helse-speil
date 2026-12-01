@@ -6,23 +6,48 @@ import {
     ApiGrunnlagForLøpendeVilkårResponse,
     ApiLøpendeVilkår,
     ApiOppholdskravvurderingRequest,
+    ApiPeriode,
     ApiUtfall,
 } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import { Handlingsvisning } from '@io/rest/handlingsvisning';
 import { PersonMock } from '@spesialist-mock/storage/person';
 import { MANUELT_VURDERT_OPPHOLDSKRAV_HANDLING_ID } from '@spesialist-mock/storage/saksbehandlerhandling';
+import { uuidV5 } from '@spesialist-mock/uuidV5';
 import { NORSK_DATOFORMAT } from '@utils/date';
+
+const GRUNNLAG_NAMESPACE = '6f1c2d4e-8a3b-4c5d-9e7f-1a2b3c4d5e6f';
 
 type Lagringsresultat = { type: 'OK'; vurderingId: string } | { type: 'FEIL'; tittel: string };
 
-export function lagreOppholdskravvurdering(request: ApiOppholdskravvurderingRequest): Lagringsresultat {
+export function lagreOppholdskravvurdering(
+    personPseudoId: string,
+    request: ApiOppholdskravvurderingRequest,
+): Lagringsresultat {
     const feil = valider(request);
     if (feil) return { type: 'FEIL', tittel: feil };
 
     const vurderingId = crypto.randomUUID();
     visninger.set(vurderingId, tilVisning(request));
-    vurderDager(request, vurderingId);
+    vurderDager(personPseudoId, request, vurderingId);
     return { type: 'OK', vurderingId };
+}
+
+// Spleis har et grunnlag for hver beregnede periode. Testpersoner uten grunnlag får et tomt, med stabil ID.
+export function sørgForGrunnlag(personPseudoId: string, behandlingId: string, periode: ApiPeriode): string {
+    const id = uuidV5(behandlingId, GRUNNLAG_NAMESPACE);
+    if (!grunnlag.has(id)) {
+        grunnlag.set(id, {
+            personPseudoId,
+            grunnlag: {
+                grunnlagForLøpendeVilkårId: id,
+                periode,
+                dagerMedOppgittUtlandsopphold: [],
+                dagerTilVurdering: [],
+                vurderteDager: [],
+            },
+        });
+    }
+    return id;
 }
 
 export function hentGrunnlag(
@@ -179,12 +204,16 @@ function minimalistiskAromaGrunnlag() {
     };
 }
 
-// Grunnlagene er uforanderlige. En vurdering gir et nytt grunnlag for hvert gjeldende grunnlag med de vurderte dagene.
-function vurderDager(request: ApiOppholdskravvurderingRequest, vurderingId: string) {
+// Grunnlagene er uforanderlige. En vurdering gir et nytt grunnlag for hvert gjeldende grunnlag for personen med de
+// vurderte dagene. Som i sp-avslagsdager gjelder vurderingen alle dagene i perioden, ikke bare dager med oppgitt opphold.
+function vurderDager(personPseudoId: string, request: ApiOppholdskravvurderingRequest, vurderingId: string) {
     const utfall = erOppfylt(request) ? ApiUtfall.Oppfylt : ApiUtfall.IkkeOppfylt;
-    const gjeldende = [...grunnlag.entries()].filter(([id]) => !erstattetAv.has(id));
-    for (const [id, { personPseudoId, grunnlag: forrige }] of gjeldende) {
-        const vurderte = forrige.dagerMedOppgittUtlandsopphold.filter(({ dato }) => request.dager.includes(dato));
+    const gjeldende = [...grunnlag.entries()].filter(
+        ([id, lagret]) => !erstattetAv.has(id) && lagret.personPseudoId === personPseudoId,
+    );
+    for (const [id, { grunnlag: forrige }] of gjeldende) {
+        const { fom, tom } = forrige.periode;
+        const vurderte = request.dager.filter((dato) => dato >= fom && dato <= tom);
         if (vurderte.length === 0) continue;
         const nyId = crypto.randomUUID();
         grunnlag.set(nyId, {
@@ -195,7 +224,7 @@ function vurderDager(request: ApiOppholdskravvurderingRequest, vurderingId: stri
                 dagerTilVurdering: forrige.dagerTilVurdering.filter(({ dato }) => !request.dager.includes(dato)),
                 vurderteDager: [
                     ...forrige.vurderteDager.filter(({ dato }) => !request.dager.includes(dato)),
-                    ...vurderte.map(({ dato }) => ({
+                    ...vurderte.map((dato) => ({
                         dato,
                         vilkår: ApiLøpendeVilkår.OPPHOLDSKRAV,
                         vurderingId,

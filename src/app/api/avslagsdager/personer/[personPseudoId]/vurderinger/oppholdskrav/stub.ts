@@ -13,7 +13,7 @@ export async function stub(request: Request, params: Promise<{ personPseudoId: s
         return problemDetails(404, null, 'Person ikke funnet');
 
     const body: ApiOppholdskravvurderingRequest = await request.json();
-    const resultat = lagreOppholdskravvurdering(body);
+    const resultat = lagreOppholdskravvurdering(personPseudoId, body);
     if (resultat.type === 'FEIL') return problemDetails(400, null, resultat.tittel);
 
     // sp-avslagsdager sender saksbehandlerhandlingen til spesialist via outbox, med vurderings-ID-en som handlingId

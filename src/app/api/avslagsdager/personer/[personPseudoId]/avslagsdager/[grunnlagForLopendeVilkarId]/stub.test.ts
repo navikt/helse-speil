@@ -14,6 +14,7 @@ import { stub } from './stub';
 
 const personPseudoId = PersonMock.findPersonPseudoId('2407074650987')!;
 const grunnlagForLopendeVilkarId = MINIMALISTISK_AROMA_GRUNNLAG_ID;
+const slappAppelsinPseudoId = PersonMock.findPersonPseudoId('2564094783926')!;
 
 describe('grunnlag-stub', () => {
     beforeEach(() => {
@@ -96,6 +97,51 @@ describe('grunnlag-stub', () => {
         expect(tidslinje.find((dag) => dag.dato === '2023-04-21')?.utbetalingsdagtype).not.toBe('AVVIST_DAG');
     });
 
+    it('saksbildet viser avslåtte dager uten oppgitt utlandsopphold som avviste', async () => {
+        await vurder({ dager: ['2023-04-10'], oppholdIGodkjentOmråde: false });
+
+        const tidslinje = (finnPerioden() as ApiBeregnetPeriode).tidslinje;
+
+        expect(tidslinje.find((dag) => dag.dato === '2023-04-10')).toMatchObject({
+            utbetalingsdagtype: 'AVVIST_DAG',
+            begrunnelser: ['OPPHOLDSKRAV'],
+        });
+    });
+
+    it('gir perioder uten grunnlag et tomt grunnlag', async () => {
+        const periode = finnPeriodeForSlappAppelsin();
+
+        expect(periode.grunnlagForLøpendeVilkårId).toBeDefined();
+        const grunnlag = await (await hent(slappAppelsinPseudoId, periode.grunnlagForLøpendeVilkårId!)).json();
+        expect(grunnlag).toMatchObject({
+            periode: { fom: '2022-08-01', tom: '2022-08-31' },
+            dagerMedOppgittUtlandsopphold: [],
+            dagerTilVurdering: [],
+            vurderteDager: [],
+        });
+    });
+
+    it('saksbildet viser avslåtte dager for en person som ikke hadde grunnlag som avviste', async () => {
+        finnPeriodeForSlappAppelsin();
+
+        await vurder({ dager: ['2022-08-15'], oppholdIGodkjentOmråde: false }, slappAppelsinPseudoId);
+
+        expect(finnPeriodeForSlappAppelsin().tidslinje.find((dag) => dag.dato === '2022-08-15')).toMatchObject({
+            utbetalingsdagtype: 'AVVIST_DAG',
+            begrunnelser: ['OPPHOLDSKRAV'],
+        });
+    });
+
+    it('endrer ikke grunnlagene til andre personer', async () => {
+        finnPeriodeForSlappAppelsin();
+
+        await vurder({ dager: ['2022-08-15'], oppholdIGodkjentOmråde: false });
+
+        expect(
+            finnPeriodeForSlappAppelsin().tidslinje.find((dag) => dag.dato === '2022-08-15')?.utbetalingsdagtype,
+        ).not.toBe('AVVIST_DAG');
+    });
+
     it('svarer 404 for ukjent grunnlag', async () => {
         const response = await hent(personPseudoId, crypto.randomUUID());
 
@@ -115,6 +161,10 @@ function finnPerioden() {
         .find((periode) => periode.behandlingId === 'c3864aee-7628-4d5d-9302-1a58910edff4');
 }
 
+function finnPeriodeForSlappAppelsin(): ApiBeregnetPeriode {
+    return hentSaksbilde(slappAppelsinPseudoId)!.arbeidsgivere[0]!.behandlinger[0]!.perioder[0] as ApiBeregnetPeriode;
+}
+
 function hent(id = personPseudoId, grunnlagId = grunnlagForLopendeVilkarId) {
     return stub(
         new Request('http://localhost/api/avslagsdager'),
@@ -122,7 +172,7 @@ function hent(id = personPseudoId, grunnlagId = grunnlagForLopendeVilkarId) {
     );
 }
 
-function vurder(overstyringer: Partial<ApiOppholdskravvurderingRequest>) {
+function vurder(overstyringer: Partial<ApiOppholdskravvurderingRequest>, id = personPseudoId) {
     const body: ApiOppholdskravvurderingRequest = {
         behandlingId: 'c3864aee-7628-4d5d-9302-1a58910edff4',
         dager: [],
@@ -136,6 +186,6 @@ function vurder(overstyringer: Partial<ApiOppholdskravvurderingRequest>) {
     };
     return vurderingStub(
         new Request('http://localhost/api/avslagsdager', { method: 'POST', body: JSON.stringify(body) }),
-        Promise.resolve({ personPseudoId }),
+        Promise.resolve({ personPseudoId: id }),
     );
 }
