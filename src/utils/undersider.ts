@@ -32,3 +32,19 @@ export function lagPeriodeUrl(
     const behandlingSegment = behandlingId ? `/behandling/${behandlingId}` : '';
     return `/person/${personPseudoId}/periode/${periodeId}${behandlingSegment}${tabAnker ? `#${tabAnker}` : ''}`;
 }
+
+export function lagSykefraværstilfelleUrl(
+    personPseudoId: string,
+    skjæringstidspunkt: string,
+    tabAnker?: string,
+): string {
+    return `/person/${personPseudoId}/sykefravaerstilfelle/${skjæringstidspunkt}${tabAnker ? `#${tabAnker}` : ''}`;
+}
+
+export function sykefraværstilfelleFraSti(pathname: string): string | null {
+    return pathname.match(/^\/person\/[^/]+\/sykefravaerstilfelle\/([^/]+)\/?$/)?.[1] ?? null;
+}
+
+export function erSkjæringstidspunkt(segment: string): boolean {
+    return /^\d{4}-\d{2}-\d{2}$/.test(segment);
+}

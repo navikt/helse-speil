@@ -19,8 +19,7 @@ import {
     tilDatoer,
     tilUkedager,
 } from '@utils/date';
-import { getAntallAGPDagerBruktFørPerioden } from '@utils/periode';
-import { isBeregnetPeriode, isSelvstendigNaering, isUberegnetPeriode } from '@utils/typeguards';
+import { isBeregnetPeriode, isUberegnetPeriode } from '@utils/typeguards';
 
 export function erGyldigFomForSykefraværstilfelle(
     fom: string,
@@ -127,17 +126,18 @@ export const tilDagtypeTabell = (periode: DatePeriod, alleInntektsforhold: Innte
                 if (isBeregnetPeriode(period)) {
                     return useTabelldagerMap({
                         tidslinje: period.tidslinje,
-                        erSelvstendigNæringsdrivende: isSelvstendigNaering(inntektsforhold),
                         gjenståendeDager: period.gjenstaendeSykedager,
                         overstyringer: dagoverstyringer,
                         maksdato: period.maksdato,
+                        arbeidsgiverperiode: period.arbeidsgiverperiode,
+                        ventetid: period.ventetid,
                     });
                 } else {
                     return useTabelldagerMap({
                         tidslinje: period.tidslinje,
-                        erSelvstendigNæringsdrivende: isSelvstendigNaering(inntektsforhold),
                         overstyringer: dagoverstyringer,
-                        antallAGPDagerBruktFørPerioden: getAntallAGPDagerBruktFørPerioden(inntektsforhold, period),
+                        arbeidsgiverperiode: period.arbeidsgiverperiode,
+                        ventetid: period.ventetid,
                     });
                 }
             });

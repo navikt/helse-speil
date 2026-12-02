@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event';
 import { fetchMock, jsonResponse } from '../../../../vitest.setup';
 import { VarselContainer } from './VarselContainer';
 import { useSkalViseMedlemskapsvarselSomFeil } from './useSkalViseMedlemskapsvarselSomFeil';
+import { useSkalViseOppholdskravvarselSomFeil } from './useSkalViseOppholdskravvarselSomFeil';
 
 vi.mock('@hooks/brukerrolleHooks', () => ({ useHarSkrivetilgang: vi.fn() }));
 vi.mock('@state/person', () => ({ useOppdaterPersonICache: () => vi.fn(), mapPerioder: vi.fn() }));
@@ -18,11 +19,13 @@ vi.mock('@saksbilde/varsler/useSkalViseUnder20Sykdomsgradsvarsel', () => ({
     useSkalViseUnder20SykdomsgradsvarselSomFeil: () => false,
 }));
 vi.mock('./useSkalViseMedlemskapsvarselSomFeil', () => ({ useSkalViseMedlemskapsvarselSomFeil: vi.fn() }));
+vi.mock('./useSkalViseOppholdskravvarselSomFeil', () => ({ useSkalViseOppholdskravvarselSomFeil: vi.fn() }));
 
 describe('VarselContainer', () => {
     beforeEach(() => {
         (useHarSkrivetilgang as Mock).mockReturnValue(true);
         (useSkalViseMedlemskapsvarselSomFeil as Mock).mockReturnValue({ skalViseSomFeil: false, henterStatus: false });
+        (useSkalViseOppholdskravvarselSomFeil as Mock).mockReturnValue(false);
     });
 
     it('er åpen fra start og viser antall varsler og oppsummeringen', () => {
@@ -48,6 +51,16 @@ describe('VarselContainer', () => {
 
         expect(kortknapp).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByRole('button', { name: 'Aktivt varsel' })).toBeVisible();
+    });
+
+    it('er fortsatt lukket når kortet vises på nytt, f.eks. i en annen fane', async () => {
+        const { rerender } = render(<VarselContainer key="sykepengegrunnlag" varsler={[aktivt]} />);
+        await userEvent.click(screen.getByRole('button', { expanded: true }));
+
+        rerender(<VarselContainer key="vedtaksperiode" varsler={[aktivt]} />);
+
+        expect(screen.getByRole('button', { expanded: false })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Aktivt varsel' })).not.toBeInTheDocument();
     });
 
     it.each([
@@ -89,12 +102,25 @@ describe('VarselContainer', () => {
         expect(screen.getAllByText('En forklaring')[0]!.closest('[aria-hidden="true"]')).toBeNull();
     });
 
-    it('viser forklaring, handling og når varselet ble opprettet', async () => {
+    it('viser forklaring og handling når varselet åpnes', async () => {
         render(<VarselContainer varsler={[aktivt]} />);
         await åpneVarselet();
 
         expect(screen.getByText('En forklaring')).toBeVisible();
         expect(screen.getByText('En handling')).toBeVisible();
+    });
+
+    it('viser når varselet ble opprettet uten at varselet er åpnet', () => {
+        render(<VarselContainer varsler={[aktivt]} />);
+
+        const opprettet = screen.getByText('Opprettet: 01.01.2020 kl. 12.00');
+        expect(opprettet).toBeVisible();
+        expect(opprettet.closest('[aria-hidden="true"]')).toBeNull();
+    });
+
+    it('viser når varselet ble opprettet på varsel som ikke kan åpnes', () => {
+        render(<VarselContainer varsler={[utenInnhold]} />);
+
         expect(screen.getByText('Opprettet: 01.01.2020 kl. 12.00')).toBeVisible();
     });
 
@@ -217,6 +243,22 @@ describe('VarselContainer', () => {
             expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
         });
 
+        it('har ingen avkrysning for RV_SØ_8 så lenge det finnes dager til vurdering', async () => {
+            (useSkalViseOppholdskravvarselSomFeil as Mock).mockReturnValue(true);
+            render(<VarselContainer varsler={[oppholdskravvarsel]} />);
+            await åpneVarselet();
+
+            expect(screen.getByRole('button', { name: 'Vurder oppholdskravet' })).toBeVisible();
+            expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+        });
+
+        it('kan krysse av RV_SØ_8 når alle dagene er vurdert', async () => {
+            render(<VarselContainer varsler={[oppholdskravvarsel]} />);
+            await åpneVarselet();
+
+            expect(screen.getByRole('checkbox')).toBeVisible();
+        });
+
         it('viser godkjente varsler som vurdert uten at vurderingen kan endres', async () => {
             render(<VarselContainer varsler={[godkjent]} />);
             await åpneVarselet();
@@ -308,6 +350,13 @@ const medlemskapsvarsel: ApiVarselDTO = {
     id: 'a1b2c3d4-0000-4000-8000-000000000001',
     kode: 'RV_MV_1',
     tittel: 'Vurder lovvalg og medlemskap',
+};
+
+const oppholdskravvarsel: ApiVarselDTO = {
+    ...varsel,
+    id: 'a1b2c3d4-0000-4000-8000-000000000003',
+    kode: 'RV_SØ_8',
+    tittel: 'Vurder oppholdskravet',
 };
 
 const utenInnhold: ApiVarselDTO = {

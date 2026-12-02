@@ -27,16 +27,10 @@ import { isBeregnetPeriode, isGhostPeriode, isUberegnetPeriode } from '@utils/ty
 interface PeriodPopoverProps {
     element: TidslinjeElement;
     person: ApiSaksbildePerson;
-    erSelvstendigNæring?: boolean;
     visVedtaksperiodeId?: boolean;
 }
 
-export function PeriodPopover({
-    element,
-    person,
-    erSelvstendigNæring = false,
-    visVedtaksperiodeId = false,
-}: PeriodPopoverProps): ReactElement {
+export function PeriodPopover({ element, person, visVedtaksperiodeId = false }: PeriodPopoverProps): ReactElement {
     const period = element.periode ?? element.ghostPeriode;
     const fom = somNorskDato(element.fom) ?? '-';
     const tom = somNorskDato(element.tom) ?? '-';
@@ -49,14 +43,7 @@ export function PeriodPopover({
     return (
         <HGrid columns={2} gap="space-4 space-24">
             {isBeregnetPeriode(period) ? (
-                <BeregnetPopover
-                    period={period}
-                    state={state}
-                    fom={fom}
-                    tom={tom}
-                    person={person}
-                    erSelvstendigNæringsdrivende={erSelvstendigNæring}
-                />
+                <BeregnetPopover period={period} state={state} fom={fom} tom={tom} person={person} />
             ) : isGhostPeriode(period) ? (
                 <GhostPopover fom={fom} tom={tom} />
             ) : (
@@ -121,17 +108,9 @@ interface SpleisPopoverProps extends DatePeriod {
     period: ApiBeregnetPeriode;
     state: PeriodState;
     person: ApiSaksbildePerson;
-    erSelvstendigNæringsdrivende: boolean;
 }
 
-function BeregnetPopover({
-    period,
-    state,
-    fom,
-    tom,
-    person,
-    erSelvstendigNæringsdrivende,
-}: SpleisPopoverProps): ReactElement {
+function BeregnetPopover({ period, state, fom, tom, person }: SpleisPopoverProps): ReactElement {
     const dayTypes = groupDayTypes(period);
 
     const arbeidsgiverperiode = getDayTypesRender(ApiUtbetalingsdagtype.ARBEIDSGIVERPERIODEDAG, dayTypes);
@@ -139,12 +118,9 @@ function BeregnetPopover({
     const avslåttperiode = getDayTypesRender(ApiUtbetalingsdagtype.AVVIST_DAG, dayTypes);
     const harGenereltNotat = useHarGenereltNotat(period);
 
-    const { personTotalbeløp, arbeidsgiverTotalbeløp, totalbeløp } = useTotalbeløp(
-        erSelvstendigNæringsdrivende,
-        period.tidslinje,
-    );
+    const { personTotalbeløp, arbeidsgiverTotalbeløp, totalbeløp } = useTotalbeløp(period.tidslinje);
     const forrigePeriode = useForrigeBehandlingPeriodeMedPeriode(period, person);
-    const { totalbeløp: gammeltTotalbeløp } = useTotalbeløp(erSelvstendigNæringsdrivende, forrigePeriode?.tidslinje);
+    const { totalbeløp: gammeltTotalbeløp } = useTotalbeløp(forrigePeriode?.tidslinje);
 
     return (
         <>

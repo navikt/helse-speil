@@ -1,9 +1,11 @@
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 
+import { ApiGrunnlagForLøpendeVilkårResponse } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import {
     ApiDag,
     ApiDagoverstyring,
+    ApiDatoPeriode,
     ApiDagtype,
     ApiOverstyrtDag,
     ApiSykdomsdagtype,
@@ -11,8 +13,8 @@ import {
 } from '@io/rest/generated/spesialist.schemas';
 import { DateString } from '@typer/shared';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
-import { erHelg } from '@utils/date';
-import { harVurderingAvOppholdskrav } from '@utils/oppholdskrav';
+import { erIPeriode } from '@utils/date';
+import { Oppholdskravstatus, oppholdskravstatus } from '@utils/oppholdskrav';
 
 import {
     AAPdag,
@@ -36,7 +38,7 @@ import {
     Svangerskapspengerdag,
     Sykedag,
     SykedagNav,
-    UtenforEøsdag,
+    Utlandsoppholdsdag,
     getSpeildag,
 } from './utbetalingstabelldager';
 
@@ -81,12 +83,15 @@ const getUtbetalingstabelldagtypeFromOverstyrtDag = (dag: ApiOverstyrtDag): Spei
     }
 };
 
-const getUtbetalingstabelldag = (dag: ApiDag): Speildag => {
-    if (dag.sykdomsdagtype === ApiSykdomsdagtype.SYK_UTENFOR_EOS && !harVurderingAvOppholdskrav(dag)) {
-        return UtenforEøsdag;
-    }
-    const sykdomsdagtype = sykdomsdagtypeEtterVurdering(dag);
+function getUtbetalingstabelldag(dag: ApiDag, status: Oppholdskravstatus | undefined): Speildag {
+    if (status?.type === 'TIL_VURDERING') return Utlandsoppholdsdag;
+    const speildag = getSpeildagFraSpleis(dag);
+    if (status?.type === 'OPPGITT_OPPHOLD')
+        return { ...speildag, visningstekst: `${speildag.visningstekst} (Utlandsopphold)` };
+    return speildag;
+}
 
+function getSpeildagFraSpleis(dag: ApiDag): Speildag {
     switch (dag.utbetalingsdagtype) {
         case ApiUtbetalingsdagtype.ARBEIDSDAG:
             return Arbeidsdag;
@@ -101,49 +106,41 @@ const getUtbetalingstabelldag = (dag: ApiDag): Speildag => {
             ) {
                 return AvslattMeldingTilNavdag;
             }
-            return AvvistEllerForeldetDag(sykdomsdagtype, dag.utbetalingsdagtype);
+            return AvvistEllerForeldetDag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
         case ApiUtbetalingsdagtype.FORELDET_DAG:
-            return AvvistEllerForeldetDag(sykdomsdagtype, dag.utbetalingsdagtype);
+            return AvvistEllerForeldetDag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
     }
 
-    return getSpeildag(sykdomsdagtype, dag.utbetalingsdagtype);
-};
+    return getSpeildag(dag.sykdomsdagtype, dag.utbetalingsdagtype);
+}
 
 export const createDagerMap = (
     dager: ApiDag[],
-    erSelvstendigNæringsdrivende: boolean,
     totaltAntallDagerIgjen: number | null,
-    antallAGPDagerBruktFørPerioden?: number,
     maksdato?: DateString,
+    grunnlagForLøpendeVilkår?: ApiGrunnlagForLøpendeVilkårResponse,
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null,
+    ventetid?: ApiDatoPeriode[] | null,
 ): Map<DateString, Utbetalingstabelldag> => {
     const map = new Map<DateString, Utbetalingstabelldag>();
     let dagerIgjen = totaltAntallDagerIgjen;
-    let dagnummerAGP = antallAGPDagerBruktFørPerioden ?? 16;
 
     for (let i = 0; i < dager.length; i++) {
         const currentDag = dager[i];
         if (!currentDag) break;
 
+        const status = oppholdskravstatus(grunnlagForLøpendeVilkår, currentDag);
+
         if (typeof dagerIgjen === 'number') {
             dagerIgjen = currentDag.utbetalingsdagtype === 'NAVDAG' ? dagerIgjen - 1 : dagerIgjen;
         }
 
-        let erAGP = currentDag.utbetalingsdagtype === 'ARBEIDSGIVERPERIODEDAG';
-        if (
-            !erSelvstendigNæringsdrivende &&
-            dagnummerAGP < 16 &&
-            ['SYKEDAG', 'SYK_HELGEDAG'].includes(currentDag.sykdomsdagtype) &&
-            currentDag.utbetalingsdagtype === ApiUtbetalingsdagtype.UKJENT_DAG
-        ) {
-            erAGP = true;
-            dagnummerAGP++;
-        }
         map.set(currentDag.dato, {
             dato: currentDag.dato,
             kilde: currentDag.kilde,
-            dag: getUtbetalingstabelldag(currentDag),
-            erAGP: erAGP,
-            erVentetid: currentDag.utbetalingsdagtype === 'VENTETIDSDAG',
+            dag: getUtbetalingstabelldag(currentDag, status),
+            erAGP: erIEnAvPeriodene(currentDag.dato, arbeidsgiverperiode ?? []),
+            erVentetid: erIEnAvPeriodene(currentDag.dato, ventetid ?? []),
             erAvvist: currentDag.utbetalingsdagtype === 'AVVIST_DAG',
             erForeldet: currentDag.utbetalingsdagtype === 'FORELDET_DAG',
             erMaksdato: typeof maksdato === 'string' && dayjs(maksdato).isSame(currentDag.dato, 'day'),
@@ -153,7 +150,7 @@ export const createDagerMap = (
             arbeidsgiverbeløp: currentDag.utbetalingsinfo?.arbeidsgiverbelop,
             personbeløp: currentDag.utbetalingsinfo?.personbelop,
             begrunnelser: currentDag.begrunnelser,
-            vurderingerAvLøpendeVilkår: currentDag.vurderingerAvLøpendeVilkår,
+            oppholdskravstatus: status,
         });
     }
 
@@ -171,8 +168,9 @@ type UseTabelldagerMapOptions = {
     overstyringer?: ApiDagoverstyring[];
     maksdato?: DateString;
     skjæringstidspunkt?: DateString;
-    antallAGPDagerBruktFørPerioden?: number;
-    erSelvstendigNæringsdrivende: boolean;
+    grunnlagForLøpendeVilkår?: ApiGrunnlagForLøpendeVilkårResponse;
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null;
+    ventetid?: ApiDatoPeriode[] | null;
 };
 
 export const useTabelldagerMap = ({
@@ -180,8 +178,9 @@ export const useTabelldagerMap = ({
     gjenståendeDager,
     overstyringer = [],
     maksdato,
-    antallAGPDagerBruktFørPerioden,
-    erSelvstendigNæringsdrivende,
+    grunnlagForLøpendeVilkår,
+    arbeidsgiverperiode,
+    ventetid,
 }: UseTabelldagerMapOptions): Map<string, Utbetalingstabelldag> =>
     useMemo(() => {
         const antallDagerIgjen: number | null =
@@ -191,9 +190,11 @@ export const useTabelldagerMap = ({
 
         const dager: Map<DateString, Utbetalingstabelldag> = createDagerMap(
             tidslinje,
-            erSelvstendigNæringsdrivende,
             antallDagerIgjen,
-            antallAGPDagerBruktFørPerioden,
+            undefined,
+            grunnlagForLøpendeVilkår,
+            arbeidsgiverperiode,
+            ventetid,
         );
 
         for (const overstyring of overstyringer) {
@@ -222,16 +223,8 @@ export const useTabelldagerMap = ({
         }
 
         return dager;
-    }, [
-        gjenståendeDager,
-        tidslinje,
-        maksdato,
-        erSelvstendigNæringsdrivende,
-        antallAGPDagerBruktFørPerioden,
-        overstyringer,
-    ]);
+    }, [gjenståendeDager, tidslinje, maksdato, overstyringer, grunnlagForLøpendeVilkår, arbeidsgiverperiode, ventetid]);
 
-function sykdomsdagtypeEtterVurdering(dag: ApiDag): ApiSykdomsdagtype {
-    if (dag.sykdomsdagtype !== ApiSykdomsdagtype.SYK_UTENFOR_EOS) return dag.sykdomsdagtype;
-    return erHelg(dag.dato) ? ApiSykdomsdagtype.SYK_HELGEDAG : ApiSykdomsdagtype.SYKEDAG;
+function erIEnAvPeriodene(dato: DateString, perioder: ApiDatoPeriode[]): boolean {
+    return perioder.some((periode) => erIPeriode(dato, periode));
 }

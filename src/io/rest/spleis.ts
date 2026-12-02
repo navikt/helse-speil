@@ -3,9 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 
 import { withDefaultQueryOptions } from './defaultQueryOptions';
 
-export type SpleisVedtaksperiodeRequest = {
+export type SpleisPersonRequest = {
     fødselsnummer: string;
 };
+
+export type SpleisVedtaksperiodeRequest = SpleisPersonRequest;
 
 // Responsen inneholder flere felter (behandlinger, gjeldende m.m.), men vi typer bare det vi bruker
 export type SpleisVedtaksperiode = {
@@ -53,6 +55,21 @@ export function useSpleisHendelseQuery(meldingsreferanse?: string) {
             queryFn: ({ signal }) =>
                 getJson<object>(`/api/spleis/hendelse-json/${encodeURIComponent(meldingsreferanse!)}`, { signal }),
             enabled: !!meldingsreferanse,
+        }),
+    );
+}
+
+export function useSpleisSerialisertPersonQuery(fødselsnummer?: string) {
+    return useQuery(
+        withDefaultQueryOptions({
+            queryKey: ['/api/spleis/serialisert-person', fødselsnummer] as const,
+            queryFn: ({ signal }) =>
+                postJson<object>(
+                    '/api/spleis/serialisert-person',
+                    { fødselsnummer: fødselsnummer! } satisfies SpleisPersonRequest,
+                    { signal },
+                ),
+            enabled: !!fødselsnummer,
         }),
     );
 }

@@ -101,9 +101,7 @@ const createLinks = (maybeFnr: string | null, maybeAktoerId: string | null): (Hr
     },
     {
         tekst: 'Modia Personoversikt',
-        href: maybeFnr
-            ? `https://app.adeo.no/modiapersonoversikt/person/${maybeFnr}`
-            : 'https://app.adeo.no/modiapersonoversikt',
+        action: () => hoppTilModia('https://app.adeo.no/modiapersonoversikt', maybeFnr),
         snarveibokstav: 'M',
     },
     {

@@ -4,18 +4,18 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { DagtypeCell } from './DagtypeCell';
-import { Feriedag, UtenforEøsdag } from './utbetalingstabelldager';
+import { Feriedag, Utlandsoppholdsdag } from './utbetalingstabelldager';
 
 describe('DagtypeCell', () => {
-    it('viser EU-stjernene for Utenfor EØS', () => {
+    it('viser EU-stjernene for Utlandsopphold', () => {
         render(
             <TestCellWrapper>
-                <DagtypeCell tabelldag={getUtbetalingstabellDag({ dag: UtenforEøsdag })} />
+                <DagtypeCell tabelldag={getUtbetalingstabellDag({ dag: Utlandsoppholdsdag })} />
             </TestCellWrapper>,
         );
 
-        expect(screen.getByText('Utenfor EØS')).toBeVisible();
-        expect(screen.getByTestId('utenfor-eøs-ikon')).toBeInTheDocument();
+        expect(screen.getByText('Utlandsopphold')).toBeVisible();
+        expect(screen.getByTestId('utlandsopphold-ikon')).toBeInTheDocument();
     });
 
     it('rendrer tekst for dagtype', () => {

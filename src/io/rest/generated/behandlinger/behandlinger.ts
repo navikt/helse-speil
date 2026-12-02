@@ -4,15 +4,15 @@
  * API
  * OpenAPI spec version: latest
  */
+import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+
 import type {
     ApiForkastingRequest,
     ApiHttpProblemDetailsApiPostForkastingErrorCode,
     ApiHttpProblemDetailsApiPostVedtakErrorCode,
     ApiVedtakRequest,
 } from '../spesialist.schemas';
-
-import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query';
 
 export const getPostVedtakUrl = (behandlingId: string) => {
     return `/api/spesialist/behandlinger/${behandlingId}/vedtak`;

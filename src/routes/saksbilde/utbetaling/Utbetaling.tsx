@@ -8,6 +8,7 @@ import { useActivePeriodHasLatestSkjæringstidspunkt } from '@hooks/revurdering'
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { ApiBeregnetPeriode, ApiSaksbildePerson, ApiUberegnetPeriode } from '@io/rest/generated/spesialist.schemas';
 import { useGraderteAndreYtelserForPeriode } from '@state/graderteAndreYtelser';
+import { useGrunnlagForLøpendeVilkår } from '@state/grunnlagForLøpendeVilkår';
 import {
     Inntektsforhold,
     tilReferanse,
@@ -22,8 +23,7 @@ import { useHarBeslutteroppgaveForSkjæringstidspunkt, useTotrinnsvurderingForPe
 import { DateString } from '@typer/shared';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { kanOverstyreRevurdering, kanOverstyres, kanRevurderes } from '@utils/overstyring';
-import { getAntallAGPDagerBruktFørPerioden } from '@utils/periode';
-import { isBeregnetPeriode, isPerson, isSelvstendigNaering, isUberegnetPeriode } from '@utils/typeguards';
+import { isBeregnetPeriode, isPerson, isUberegnetPeriode } from '@utils/typeguards';
 
 import { OverstyrbarUtbetaling } from './OverstyrbarUtbetaling';
 import { Utbetalingstabell } from './utbetalingstabell/Utbetalingstabell';
@@ -117,13 +117,16 @@ const UtbetalingBeregnetPeriode = ({
     const dagoverstyringer = useDagoverstyringer(period.fom, period.tom, inntektsforhold);
     const readOnly = useIsReadOnlyOppgave(person);
     const erAktivPeriodeLikEllerFørPeriodeTilGodkjenning = useErAktivPeriodeLikEllerFørPeriodeTilGodkjenning(person);
+    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkår(period);
 
     const dager: Map<string, Utbetalingstabelldag> = useTabelldagerMap({
         tidslinje: period.tidslinje,
-        erSelvstendigNæringsdrivende: isSelvstendigNaering(inntektsforhold),
         gjenståendeDager: period.gjenstaendeSykedager,
         overstyringer: dagoverstyringer,
         maksdato: period.maksdato,
+        grunnlagForLøpendeVilkår,
+        arbeidsgiverperiode: period.arbeidsgiverperiode,
+        ventetid: period.ventetid,
     });
 
     const kanEndres = overstyringIsEnabled.value || revurderingIsEnabled.value || overstyrRevurderingIsEnabled.value;
@@ -156,12 +159,11 @@ const UtbetalingUberegnetPeriode = ({
     inntektsforhold,
 }: UtbetalingUberegnetPeriodeProps): ReactElement | null => {
     const dagoverstyringer = useDagoverstyringer(periode.fom, periode.tom, inntektsforhold);
-    const antallAGPDagerBruktFørPerioden = getAntallAGPDagerBruktFørPerioden(inntektsforhold, periode);
     const dager: Map<string, Utbetalingstabelldag> = useTabelldagerMap({
         tidslinje: periode.tidslinje,
-        erSelvstendigNæringsdrivende: isSelvstendigNaering(inntektsforhold),
         overstyringer: dagoverstyringer,
-        antallAGPDagerBruktFørPerioden: antallAGPDagerBruktFørPerioden,
+        arbeidsgiverperiode: periode.arbeidsgiverperiode,
+        ventetid: periode.ventetid,
     });
     const skjæringstidspunktHarPeriodeTilBeslutter = useHarBeslutteroppgaveForSkjæringstidspunkt(
         periode.skjaeringstidspunkt,

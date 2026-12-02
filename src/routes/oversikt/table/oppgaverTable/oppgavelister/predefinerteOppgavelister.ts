@@ -49,7 +49,7 @@ const ekskluder_varsler_nks = varsler(
 export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
     {
         id: 'nks-arbeidsgiver-en-ag',
-        navn: 'NKS - En arbeidsgiver',
+        navn: 'NKS - Én arbeidsgiver',
         params: {
             erTildelt: false,
             minstEnAvEgenskapene: enAv(
@@ -159,14 +159,50 @@ export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
         },
     },
     {
-        id: 'nks-brukerutbetaling',
-        navn: 'NKS - Brukerutbetaling',
+        id: 'nks-brukerutbetaling-en-ag',
+        navn: 'NKS - Brukerutbetaling én arbeidsgiver',
         params: {
             erTildelt: false,
             minstEnAvEgenskapene: enAv(
                 [ApiEgenskap.SOKNAD],
                 [ApiEgenskap.FORSTEGANGSBEHANDLING, ApiEgenskap.FORLENGELSE],
                 [ApiEgenskap.UTBETALING_TIL_SYKMELDT, ApiEgenskap.DELVIS_REFUSJON, ApiEgenskap.INGEN_UTBETALING],
+                [ApiEgenskap.EN_ARBEIDSGIVER],
+            ),
+            ingenAvEgenskapene: ingen(
+                ApiEgenskap.PA_VENT,
+                ApiEgenskap.BESLUTTER,
+                ApiEgenskap.RETUR,
+                ApiEgenskap.HASTER,
+                ApiEgenskap.VERGEMAL,
+                ApiEgenskap.UTLAND,
+                ApiEgenskap.EGEN_ANSATT,
+                ApiEgenskap.STIKKPROVE,
+                ApiEgenskap.RISK_QA,
+                ApiEgenskap.FORTROLIG_ADRESSE,
+                ApiEgenskap.TILBAKEDATERT,
+                ApiEgenskap.MANGLER_IM,
+                ApiEgenskap.MEDLEMSKAP,
+                ApiEgenskap.SKJONNSFASTSETTELSE,
+                ApiEgenskap.GRUNNBELOPSREGULERING,
+                ApiEgenskap.REVURDERING,
+                ApiEgenskap.SELVSTENDIG_NAERINGSDRIVENDE,
+            ),
+            sorteringsfelt: ApiOppgaveSorteringsfelt.behandlingOpprettetTidspunkt,
+            sorteringsrekkefoelge: ApiSorteringsrekkefølge.STIGENDE,
+            ekskluderVarsler: ekskluder_varsler_nks,
+        },
+    },
+    {
+        id: 'nks-brukerutbetaling-flere-ag',
+        navn: 'NKS - Brukerutbetaling flere arbeidsgivere',
+        params: {
+            erTildelt: false,
+            minstEnAvEgenskapene: enAv(
+                [ApiEgenskap.SOKNAD],
+                [ApiEgenskap.FORSTEGANGSBEHANDLING, ApiEgenskap.FORLENGELSE],
+                [ApiEgenskap.UTBETALING_TIL_SYKMELDT, ApiEgenskap.DELVIS_REFUSJON, ApiEgenskap.INGEN_UTBETALING],
+                [ApiEgenskap.FLERE_ARBEIDSGIVERE],
             ),
             ingenAvEgenskapene: ingen(
                 ApiEgenskap.PA_VENT,
@@ -277,6 +313,39 @@ export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
                 ApiEgenskap.UTBETALING_TIL_SYKMELDT,
                 ApiEgenskap.DELVIS_REFUSJON,
                 ApiEgenskap.INGEN_UTBETALING,
+                ApiEgenskap.HASTER,
+                ApiEgenskap.VERGEMAL,
+                ApiEgenskap.UTLAND,
+                ApiEgenskap.EGEN_ANSATT,
+                ApiEgenskap.STIKKPROVE,
+                ApiEgenskap.RISK_QA,
+                ApiEgenskap.FORTROLIG_ADRESSE,
+                ApiEgenskap.TILBAKEDATERT,
+                ApiEgenskap.MANGLER_IM,
+                ApiEgenskap.MEDLEMSKAP,
+                ApiEgenskap.GRUNNBELOPSREGULERING,
+                ApiEgenskap.REVURDERING,
+                ApiEgenskap.SELVSTENDIG_NAERINGSDRIVENDE,
+            ),
+
+            sorteringsfelt: ApiOppgaveSorteringsfelt.behandlingOpprettetTidspunkt,
+            sorteringsrekkefoelge: ApiSorteringsrekkefølge.STIGENDE,
+            tillatteVarsler: varsler('RV_IV_3'),
+        },
+    },
+    {
+        id: 'frilans-brukerutbetaling',
+        navn: 'Frilans - brukerutbetaling',
+        params: {
+            erTildelt: false,
+            minstEnAvEgenskapene: enAv(
+                [ApiEgenskap.SOKNAD],
+                [ApiEgenskap.UTBETALING_TIL_SYKMELDT, ApiEgenskap.DELVIS_REFUSJON, ApiEgenskap.INGEN_UTBETALING],
+            ),
+            ingenAvEgenskapene: ingen(
+                ApiEgenskap.PA_VENT,
+                ApiEgenskap.BESLUTTER,
+                ApiEgenskap.RETUR,
                 ApiEgenskap.HASTER,
                 ApiEgenskap.VERGEMAL,
                 ApiEgenskap.UTLAND,
@@ -460,6 +529,18 @@ export const PREDEFINERTE_OPPGAVELISTER: [Oppgaveliste, ...Oppgaveliste[]] = [
                     'RV_AY_12',
                 ),
             ],
+        },
+    },
+    {
+        id: 'forlengelse-kun-gosys-varsel',
+        navn: 'Forlengelse med kun Gosys-varsel',
+        params: {
+            erTildelt: false,
+            minstEnAvEgenskapene: enAv([ApiEgenskap.FORLENGELSE]),
+            ingenAvEgenskapene: ingen(ApiEgenskap.BESLUTTER, ApiEgenskap.REVURDERING),
+            sorteringsfelt: ApiOppgaveSorteringsfelt.behandlingOpprettetTidspunkt,
+            sorteringsrekkefoelge: ApiSorteringsrekkefølge.STIGENDE,
+            tillatteVarsler: varsler('SB_EX_1'),
         },
     },
 ];

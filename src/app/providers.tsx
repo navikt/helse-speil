@@ -15,8 +15,9 @@ import { Bruker, BrukerContext } from '@auth/brukerContext';
 import { AnonymizationProvider } from '@components/anonymization/context';
 import { useLoadingToast } from '@hooks/useLoadingToast';
 import { prøvPåNyttVedForbigåendeFeil } from '@io/rest/retry';
+import { InnblikkScript } from '@observability/InnblikkScript';
 import { initInstrumentation } from '@observability/faro';
-import { installerInnblikkHook } from '@observability/innblikk';
+import { settInnblikkAnalyseId } from '@observability/innblikk';
 import { hydrateDialogmeldingFilters } from '@oversikt/table/state/dialogmeldingFilter';
 import { hydrateFilters } from '@oversikt/table/state/filter';
 import { useFetchPersonQuery } from '@state/person';
@@ -26,14 +27,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@utils/dayjs.setup';
 
 initInstrumentation();
-installerInnblikkHook();
 configureLogger({});
 
 type Props = {
     bruker: Bruker;
+    analyseId?: string;
+    innblikkKode?: string;
 };
 
-export const Providers = ({ children, bruker }: PropsWithChildren<Props>): ReactElement => {
+export const Providers = ({ children, bruker, analyseId, innblikkKode }: PropsWithChildren<Props>): ReactElement => {
+    settInnblikkAnalyseId(analyseId);
     const [queryClient] = useState(
         () => new QueryClient({ defaultOptions: { queries: { retry: prøvPåNyttVedForbigåendeFeil } } }),
     );
@@ -43,6 +46,7 @@ export const Providers = ({ children, bruker }: PropsWithChildren<Props>): React
     return (
         <ThemeProvider attribute="class" enableSystem={false} defaultTheme="light" disableTransitionOnChange={false}>
             <QueryClientProvider client={queryClient}>
+                <InnblikkScript nettstedId={innblikkKode} />
                 <Provider>
                     <AtomsHydrator atomValues={atomValues}>
                         <SyncAlerts>

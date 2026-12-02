@@ -72,6 +72,13 @@
                             {
                                 "fom": "2022-10-01",
                                 "tom": "2022-10-29",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2022-10-01",
+                                        "tom": "2022-10-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2023-01-02T10:07:13",

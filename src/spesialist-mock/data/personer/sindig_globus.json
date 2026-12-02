@@ -573,6 +573,8 @@
                                 "behandlingId": "94926180-4e95-4879-8975-0a63b5659831",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-31",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-09T15:17:28.840431893",
@@ -1291,6 +1293,13 @@
                                 "behandlingId": "10c776bd-c6ca-42ab-9ace-6d7f73deb833",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.926561026",
@@ -1881,6 +1890,8 @@
                                 "behandlingId": "b5ff942e-0a59-4060-8433-1104a6761dad",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-31",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-08T07:29:41.717913668",
@@ -2562,6 +2573,13 @@
                                 "behandlingId": "10c776bd-c6ca-42ab-9ace-6d7f73deb833",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.926561026",
@@ -3169,6 +3187,13 @@
                                 "behandlingId": "15f9200d-5343-4970-8aae-3c33f0666d54",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:53:44.651236072",
@@ -3847,6 +3872,8 @@
                                 "behandlingId": "a5051612-08a4-4034-aef3-68f2e421dc60",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-15",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-11-17T22:14:20.339481062",
@@ -4247,6 +4274,13 @@
                                 "behandlingId": "da135097-b47a-4bd5-a2ec-8355b3df51d6",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.922054973",
@@ -4891,6 +4925,8 @@
                                 "behandlingId": "5ad53b35-b3de-4ecc-a7a9-8e884795197c",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-15",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-09T15:23:54.844500789",
@@ -5306,6 +5342,13 @@
                                 "behandlingId": "da135097-b47a-4bd5-a2ec-8355b3df51d6",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.922054973",
@@ -5888,6 +5931,8 @@
                                 "behandlingId": "55166cfd-bbf9-4c31-b67b-1e23438b0f0f",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-15",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-09T15:17:28.844059138",
@@ -6272,6 +6317,13 @@
                                 "behandlingId": "da135097-b47a-4bd5-a2ec-8355b3df51d6",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.922054973",
@@ -6854,6 +6906,8 @@
                                 "behandlingId": "8e2b782f-0839-4605-aa95-9e847e4f3703",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-15",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-09T15:09:36.989165185",
@@ -7238,6 +7292,13 @@
                                 "behandlingId": "da135097-b47a-4bd5-a2ec-8355b3df51d6",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.922054973",
@@ -7861,6 +7922,8 @@
                                 "behandlingId": "094e5ca2-def7-4eb1-b8f2-3ed08be97b40",
                                 "fom": "2024-08-01",
                                 "tom": "2024-08-15",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T13:31:43.891567334",
@@ -8261,6 +8324,13 @@
                                 "behandlingId": "da135097-b47a-4bd5-a2ec-8355b3df51d6",
                                 "fom": "2024-07-01",
                                 "tom": "2024-07-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2024-07-01",
+                                        "tom": "2024-07-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "ENARBEIDSGIVER",
                                 "opprettet": "2024-10-07T12:56:38.922054973",

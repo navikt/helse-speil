@@ -1,6 +1,6 @@
 import React, { ReactElement } from 'react';
 
-import { StarsEuIcon } from '@navikt/aksel-icons';
+import { EarthIcon } from '@navikt/aksel-icons';
 import { BodyShort, Table } from '@navikt/ds-react';
 
 import { Endringstrekant } from '@components/Endringstrekant';
@@ -29,8 +29,8 @@ const getTypeIcon = (tabelldag?: Utbetalingstabelldag): ReactElement | null => {
         case 'Syk':
         case 'SykNav':
             return <IconSyk />;
-        case 'UtenforEøs':
-            return <StarsEuIcon aria-hidden fontSize="1.25rem" data-testid="utenfor-eøs-ikon" />;
+        case 'Utlandsopphold':
+            return <EarthIcon aria-hidden fontSize="1.25rem" data-testid="utlandsopphold-ikon" />;
         case 'Ferie':
             return <IconFerie />;
         case 'Egenmelding':

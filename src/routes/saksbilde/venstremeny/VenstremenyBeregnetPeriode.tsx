@@ -21,7 +21,6 @@ import { useAktivOppgaveForPeriode } from '@state/oppgave';
 import { getVilkårsgrunnlag } from '@state/utils';
 import { PeriodState } from '@typer/shared';
 import { getPeriodStateMedOppgave } from '@utils/mapping';
-import { isSelvstendigNaering } from '@utils/typeguards';
 
 import { SaksbildeBeskjed } from '../varsler/saksbildeBeskjeder';
 import { PeriodeCard } from './PeriodeCard';
@@ -43,20 +42,14 @@ export const VenstremenyBeregnetPeriode = ({
 }: VenstremenyBeregnetPeriodeProps): ReactElement => {
     const vilkårsgrunnlag = getVilkårsgrunnlag(currentPerson, activePeriod.vilkarsgrunnlagId);
 
-    const { personTotalbeløp, arbeidsgiverTotalbeløp } = useTotalbeløp(
-        isSelvstendigNaering(inntektsforhold),
-        activePeriod.tidslinje,
-    );
+    const { personTotalbeløp, arbeidsgiverTotalbeløp } = useTotalbeløp(activePeriod.tidslinje);
 
     const forrigeBehandlingPeriode: ApiPeriode | null | undefined = finnForrigeEllerNyesteBehandling(
         activePeriod,
         inntektsforhold,
     )?.perioder.find((periode) => periode.vedtaksperiodeId === activePeriod.vedtaksperiodeId);
 
-    const { totalbeløp: gammeltTotalbeløp } = useTotalbeløp(
-        isSelvstendigNaering(inntektsforhold),
-        forrigeBehandlingPeriode?.tidslinje,
-    );
+    const { totalbeløp: gammeltTotalbeløp } = useTotalbeløp(forrigeBehandlingPeriode?.tidslinje);
     const harAktivOppgave = useAktivOppgaveForPeriode(activePeriod) !== null;
     const periodState = getPeriodStateMedOppgave(activePeriod, harAktivOppgave);
     const utbetalingsbeskjeder = [utbetaling(periodState), tilstandinfo(periodState)].filter(

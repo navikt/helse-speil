@@ -61,3 +61,48 @@ export type ApiVisningsfelt = ApiVisningsfeltListe | ApiVisningsfeltTekst;
 export interface ApiSaksbehandlerhandlingVisningResponse {
     felter: ApiVisningsfelt[];
 }
+
+export interface ApiPeriode {
+    fom: string;
+    tom: string;
+}
+
+export interface ApiKilde {
+    søknadMeldingsreferanseId: string;
+    yrkesaktivitetstype: string;
+    /** @nullable */
+    organisasjonsnummer?: string | null;
+}
+
+export interface ApiDagMedKilder {
+    dato: string;
+    kilder: ApiKilde[];
+}
+
+export type ApiLøpendeVilkår = (typeof ApiLøpendeVilkår)[keyof typeof ApiLøpendeVilkår];
+
+export const ApiLøpendeVilkår = {
+    OPPHOLDSKRAV: 'OPPHOLDSKRAV',
+} as const;
+
+export type ApiUtfall = (typeof ApiUtfall)[keyof typeof ApiUtfall];
+
+export const ApiUtfall = {
+    Oppfylt: 'Oppfylt',
+    IkkeOppfylt: 'IkkeOppfylt',
+} as const;
+
+export interface ApiVurdertDag {
+    dato: string;
+    vilkår: ApiLøpendeVilkår;
+    vurderingId: string;
+    utfall: ApiUtfall;
+}
+
+export interface ApiGrunnlagForLøpendeVilkårResponse {
+    grunnlagForLøpendeVilkårId: string;
+    periode: ApiPeriode;
+    dagerMedOppgittUtlandsopphold: ApiDagMedKilder[];
+    dagerTilVurdering: ApiDagMedKilder[];
+    vurderteDager: ApiVurdertDag[];
+}

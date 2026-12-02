@@ -5,13 +5,6 @@
  * OpenAPI spec version: latest
  */
 import type {
-    ApiDokumentInntektsmelding,
-    ApiHttpProblemDetailsApiGetInntektsmeldingErrorCode,
-    ApiHttpProblemDetailsApiGetSoknadErrorCode,
-    ApiSoknad,
-} from '../spesialist.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -23,6 +16,13 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
+
+import type {
+    ApiDokumentInntektsmelding,
+    ApiHttpProblemDetailsApiGetInntektsmeldingErrorCode,
+    ApiHttpProblemDetailsApiGetSoknadErrorCode,
+    ApiSoknad,
+} from '../spesialist.schemas';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

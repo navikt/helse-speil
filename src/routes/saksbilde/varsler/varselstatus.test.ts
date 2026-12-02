@@ -46,11 +46,12 @@ describe('finnVarselstatus', () => {
         expect(finnVarselstatus(avviksvarsel, { ...ingenFeilregler, avviksvarsel: true })).toBe('feil');
     });
 
-    it.each(['RV_VV_4', 'RV_MV_1'])('viser %s som feil til det er godkjent', (kode) => {
+    it.each(['RV_VV_4', 'RV_MV_1', 'RV_SØ_8'])('viser %s som feil til det er godkjent', (kode) => {
         const regler: VisSomFeilRegler = {
             avviksvarsel: false,
             under20Sykdomsgradsvarsel: true,
             medlemskapsvarsel: true,
+            oppholdskravvarsel: true,
         };
         expect(finnVarselstatus({ ...varsel, kode }, regler)).toBe('feil');
         expect(finnVarselstatus({ ...medVurdering(ApiSaksbildeVarselstatus.VURDERT), kode }, regler)).toBe('feil');
@@ -61,6 +62,7 @@ describe('finnVarselstatus', () => {
 
     it('viser ikke varselet som feil når regelen ikke gjelder', () => {
         expect(finnVarselstatus({ ...varsel, kode: 'RV_MV_1' }, ingenFeilregler)).toBe('aktiv');
+        expect(finnVarselstatus({ ...varsel, kode: 'RV_SØ_8' }, ingenFeilregler)).toBe('aktiv');
     });
 
     it('viser ikke varsler uten forklaring og handling som feil', () => {
@@ -68,6 +70,7 @@ describe('finnVarselstatus', () => {
             avviksvarsel: true,
             under20Sykdomsgradsvarsel: true,
             medlemskapsvarsel: true,
+            oppholdskravvarsel: true,
         };
         expect(finnVarselstatus({ ...varsel, kode: 'RV_IV_2', forklaring: null, handling: null }, regler)).toBe(
             'aktiv',
@@ -79,6 +82,7 @@ const ingenFeilregler: VisSomFeilRegler = {
     avviksvarsel: false,
     under20Sykdomsgradsvarsel: false,
     medlemskapsvarsel: false,
+    oppholdskravvarsel: false,
 };
 
 const varsel: ApiVarselDTO = {

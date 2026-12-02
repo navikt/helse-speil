@@ -354,6 +354,7 @@ export const ApiPostSendTilGodkjenningErrorCode = {
     OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER: 'OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER',
     KREVER_TOTRINNSVURDERING_AV_ANNEN: 'KREVER_TOTRINNSVURDERING_AV_ANNEN',
     UVENTET_MODELLFEIL: 'UVENTET_MODELLFEIL',
+    DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV: 'DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV',
 } as const;
 
 export interface ApiHttpProblemDetailsApiPostSendTilGodkjenningErrorCode {
@@ -472,6 +473,46 @@ export interface ApiHttpProblemDetailsApiGetPaVentForPersonErrorCode {
     /** @nullable */
     detail?: string | null;
     code?: null | ApiGetPaVentForPersonErrorCode;
+}
+
+export interface ApiManedsinntektFraAOrdningen {
+    maned: string;
+    sum: string;
+}
+
+export interface ApiSammenligningsgrunnlagPerArbeidsgiver {
+    arbeidsgiver: string;
+    belop: string;
+    inntektFraAOrdningen: ApiManedsinntektFraAOrdningen[];
+}
+
+export interface ApiAvviksvurdering {
+    avviksprosent: string;
+    beregningsgrunnlag: string;
+    sammenligningsgrunnlag: string;
+    sammenligningsgrunnlagPerArbeidsgiver: ApiSammenligningsgrunnlagPerArbeidsgiver[];
+}
+
+export interface ApiAvviksvurderingForVilkarsgrunnlag {
+    avviksvurdering?: null | ApiAvviksvurdering;
+}
+
+export type ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode =
+    (typeof ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode)[keyof typeof ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode];
+
+export const ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode = {
+    PERSON_PSEUDO_ID_IKKE_FUNNET: 'PERSON_PSEUDO_ID_IKKE_FUNNET',
+    PERSON_IKKE_FUNNET: 'PERSON_IKKE_FUNNET',
+    MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
+} as const;
+
+export interface ApiHttpProblemDetailsApiGetAvviksvurderingForVilkarsgrunnlagErrorCode {
+    type: string;
+    status: number;
+    title: string;
+    /** @nullable */
+    detail?: string | null;
+    code?: null | ApiGetAvviksvurderingForVilkarsgrunnlagErrorCode;
 }
 
 export interface ApiArbeidsforholdForPerson {
@@ -773,6 +814,7 @@ export type ApiPutTildelingErrorCode = (typeof ApiPutTildelingErrorCode)[keyof t
 
 export const ApiPutTildelingErrorCode = {
     PERSON_PSEUDO_ID_IKKE_FUNNET: 'PERSON_PSEUDO_ID_IKKE_FUNNET',
+    OPPGAVE_IKKE_FUNNET: 'OPPGAVE_IKKE_FUNNET',
     MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
     MANGLER_TILGANG_TIL_OPPGAVE: 'MANGLER_TILGANG_TIL_OPPGAVE',
     OPPGAVE_TILDELT_ANNEN_SAKSBEHANDLER: 'OPPGAVE_TILDELT_ANNEN_SAKSBEHANDLER',
@@ -1752,6 +1794,7 @@ export type ApiOverstyrInntektOgRefusjonErrorCode =
 export const ApiOverstyrInntektOgRefusjonErrorCode = {
     VEDTAKSPERIODE_IKKE_FUNNET: 'VEDTAKSPERIODE_IKKE_FUNNET',
     MANGLER_TILGANG_TIL_PERSON: 'MANGLER_TILGANG_TIL_PERSON',
+    REFUSJONSOPPLYSNING_TOM_FØR_FOM: 'REFUSJONSOPPLYSNING_TOM_FØR_FOM',
 } as const;
 
 export interface ApiHttpProblemDetailsApiOverstyrInntektOgRefusjonErrorCode {
@@ -2279,7 +2322,6 @@ export const ApiSykdomsdagtype = {
     ANDRE_YTELSER_SVANGERSKAPSPENGER: 'ANDRE_YTELSER_SVANGERSKAPSPENGER',
     MELDINGTILNAVDAG: 'MELDINGTILNAVDAG',
     AVSLATTMELDINGTILNAVDAG: 'AVSLATTMELDINGTILNAVDAG',
-    SYK_UTENFOR_EOS: 'SYK_UTENFOR_EOS',
     UKJENT: 'UKJENT',
 } as const;
 
@@ -2343,26 +2385,6 @@ export interface ApiDag {
     utbetalingsinfo?: null | ApiUtbetalingsinfo;
     /** @nullable */
     begrunnelser?: ApiBegrunnelse[] | null;
-    vurderingerAvLøpendeVilkår: ApiVurderingAvLøpendeVilkår[];
-}
-
-export type ApiLøpendeVilkår = (typeof ApiLøpendeVilkår)[keyof typeof ApiLøpendeVilkår];
-
-export const ApiLøpendeVilkår = {
-    OPPHOLDSKRAV: 'OPPHOLDSKRAV',
-} as const;
-
-export type ApiUtfallAvLøpendeVilkår = (typeof ApiUtfallAvLøpendeVilkår)[keyof typeof ApiUtfallAvLøpendeVilkår];
-
-export const ApiUtfallAvLøpendeVilkår = {
-    OPPFYLT: 'OPPFYLT',
-    IKKE_OPPFYLT: 'IKKE_OPPFYLT',
-} as const;
-
-export interface ApiVurderingAvLøpendeVilkår {
-    vilkår: ApiLøpendeVilkår;
-    vurderingId: string;
-    utfall: ApiUtfallAvLøpendeVilkår;
 }
 
 export type ApiPeriodetilstand = (typeof ApiPeriodetilstand)[keyof typeof ApiPeriodetilstand];
@@ -2939,6 +2961,10 @@ export interface ApiBeregnetPeriode {
     erForkastet: boolean;
     fom: string;
     tom: string;
+    /** @nullable */
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null;
+    /** @nullable */
+    ventetid?: ApiDatoPeriode[] | null;
     id: string;
     inntektstype: ApiInntektstype;
     opprettet: string;
@@ -2968,6 +2994,8 @@ export interface ApiBeregnetPeriode {
     annulleringskandidater: ApiAnnulleringskandidat[];
     /** @nullable */
     graderteAndreYtelserVersjon?: string | null;
+    /** @nullable */
+    grunnlagForLøpendeVilkårId?: string | null;
     type: ApiBeregnetPeriodeType;
 }
 
@@ -2982,6 +3010,10 @@ export interface ApiUberegnetPeriode {
     erForkastet: boolean;
     fom: string;
     tom: string;
+    /** @nullable */
+    arbeidsgiverperiode?: ApiDatoPeriode[] | null;
+    /** @nullable */
+    ventetid?: ApiDatoPeriode[] | null;
     id: string;
     inntektstype: ApiInntektstype;
     opprettet: string;

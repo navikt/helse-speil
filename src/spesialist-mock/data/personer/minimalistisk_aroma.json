@@ -277,6 +277,13 @@
                             {
                                 "fom": "2023-04-01",
                                 "tom": "2023-04-30",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2023-04-01",
+                                        "tom": "2023-04-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "FLEREARBEIDSGIVERE",
                                 "opprettet": "2023-03-07T17:47:20",
@@ -538,7 +545,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -557,7 +564,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -576,7 +583,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
                                         "utbetalingsdagtype": "NAVHELGDAG",
                                         "utbetalingsinfo": null,
                                         "begrunnelser": null
@@ -588,7 +595,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
                                         "utbetalingsdagtype": "NAVHELGDAG",
                                         "utbetalingsinfo": null,
                                         "begrunnelser": null
@@ -600,7 +607,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -619,7 +626,7 @@
                                             "id": "296160d4-ced3-44b2-a253-5c5b8979ccac",
                                             "type": "SOKNAD"
                                         },
-                                        "sykdomsdagtype": "SYK_UTENFOR_EOS",
+                                        "sykdomsdagtype": "SYKEDAG",
                                         "utbetalingsdagtype": "NAVDAG",
                                         "utbetalingsinfo": {
                                             "arbeidsgiverbelop": 594,
@@ -716,6 +723,7 @@
                                 "vedtaksperiodeId": "546cb550-bcd0-4b95-abc0-d17bf6818bf7",
                                 "behandlingId": "c3864aee-7628-4d5d-9302-1a58910edff4",
                                 "periodetilstand": "TilGodkjenning",
+                                "grunnlagForLøpendeVilkårId": "a5b7f3d2-4c1e-4f6a-9b8d-2e3f4a5b6c7d",
                                 "skjaeringstidspunkt": "2023-02-01",
                                 "id": "ea24448f-e294-4acd-8191-e56f396f63c9",
                                 "aktivitetslogg": [
@@ -855,6 +863,17 @@
                                         "forklaring": "Medlemskapssjekken har ikke klart å entydig konkludere med at bruker er medlem",
                                         "handling": "Sjekk om personen er medlem i folketrygden – se i medlemskapsfanen i Gosys. Sjekk bostedsadressen og hvor arbeidet utføres. Hvis bokommune er 0393 eller 2101 skal saken avvises og behandles av NAV Utland. Kilder: Gosys og Aa-registeret.",
                                         "vurdering": null
+                                    },
+                                    {
+                                        "id": "8e3f1a27-6b4d-4c9e-a2f5-7d1c0b9e4a63",
+                                        "behandlingId": "c3864aee-7628-4d5d-9302-1a58910edff4",
+                                        "definisjonId": "3c9a7e52-1f84-4d6b-b0e3-5a2d8c6f9b14",
+                                        "opprettet": "2023-08-02T12:01:27",
+                                        "kode": "RV_SØ_8",
+                                        "tittel": "Oppholdskravet må vurderes for dager med utlandsopphold.",
+                                        "forklaring": "Det er oppgitt utlandsopphold i søknaden for dager som Spleis regner som sykedager.",
+                                        "handling": "Vurder oppholdskravet for dagene med utlandsopphold i fanen «Vurder oppholdskrav» i dagoversikten.",
+                                        "vurdering": null
                                     }
                                 ],
                                 "vilkarsgrunnlagId": "f7744e16-8569-4e94-8f61-c9996d3d8512",
@@ -873,6 +892,13 @@
                             {
                                 "fom": "2023-02-01",
                                 "tom": "2023-02-17",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2023-02-01",
+                                        "tom": "2023-02-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "FLEREARBEIDSGIVERE",
                                 "opprettet": "2023-03-07T15:15:36",
@@ -1229,6 +1255,13 @@
                             {
                                 "fom": "2023-02-01",
                                 "tom": "2023-02-17",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2023-02-01",
+                                        "tom": "2023-02-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "FLEREARBEIDSGIVERE",
                                 "opprettet": "2023-03-07T15:13:55",
@@ -1658,6 +1691,13 @@
                             {
                                 "fom": "2023-02-18",
                                 "tom": "2023-03-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2023-02-18",
+                                        "tom": "2023-03-05"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "FLEREARBEIDSGIVERE",
                                 "opprettet": "2023-03-07T15:17:13",

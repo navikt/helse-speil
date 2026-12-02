@@ -109,6 +109,13 @@
                             {
                                 "fom": "2022-08-01",
                                 "tom": "2022-08-31",
+                                "arbeidsgiverperiode": [
+                                    {
+                                        "fom": "2022-08-01",
+                                        "tom": "2022-08-16"
+                                    }
+                                ],
+                                "ventetid": null,
                                 "erForkastet": false,
                                 "inntektstype": "FLEREARBEIDSGIVERE",
                                 "opprettet": "2022-11-02T11:09:57",

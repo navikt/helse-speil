@@ -4,6 +4,12 @@ type InnblikkPayload = {
     [key: string]: unknown;
 };
 
+declare global {
+    interface Window {
+        innblikkBeforeSend?: (type: string, payload: InnblikkPayload) => InnblikkPayload;
+    }
+}
+
 type LagretPerson = {
     id: string;
     sistBrukt: number;
@@ -16,18 +22,28 @@ const lagringsnøkkel = 'innblikk.personer';
 const levetidMs = 7 * 24 * 60 * 60 * 1000;
 export const innblikkHookNavn = 'innblikkBeforeSend';
 
-export function installerInnblikkHook(): void {
+let analyseId: string | undefined;
+
+// Bare i nettleseren: på serveren deler alle forespørsler denne modulen.
+export function settInnblikkAnalyseId(id: string | undefined): void {
     if (typeof window === 'undefined') return;
-    Object.assign(window, { [innblikkHookNavn]: leggPåInnblikkPerson });
+    analyseId = id;
 }
 
+export function installerInnblikkHook(): void {
+    if (typeof window === 'undefined') return;
+    window.innblikkBeforeSend = leggPåInnblikkPerson;
+}
+
+// Å sette id på payloaden er det samme som sporing.identify() gjør, men da er id-en med fra første sidevisning.
 export function leggPåInnblikkPerson(type: string, payload: InnblikkPayload): InnblikkPayload {
-    if (type !== 'event' || payload.data?.person !== undefined) return payload;
+    const medAnalyseId = analyseId && payload.id === undefined ? { ...payload, id: analyseId } : payload;
+    if (type !== 'event' || medAnalyseId.data?.person !== undefined) return medAnalyseId;
 
     const personPseudoId = personPseudoIdFraUrl(window.location.pathname);
-    if (personPseudoId === null) return payload;
+    if (personPseudoId === null) return medAnalyseId;
 
-    return { ...payload, data: { ...payload.data, person: finnInnblikkPerson(personPseudoId) } };
+    return { ...medAnalyseId, data: { ...medAnalyseId.data, person: finnInnblikkPerson(personPseudoId) } };
 }
 
 export function finnInnblikkPerson(personPseudoId: string): string {

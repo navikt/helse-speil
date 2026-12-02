@@ -1,8 +1,15 @@
 import mockRouter from 'next-router-mock';
+import { Mock } from 'vitest';
 
+import { useNyttSaksbildeoppsett } from '@state/toggles';
 import { act, renderHook } from '@test-utils';
 
 import { ankerTilTab, useLagreTabFraAnker, useNullstillSaksbildeTab, useSaksbildeTab } from './tab';
+
+vi.mock('@state/toggles', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@state/toggles')>()),
+    useNyttSaksbildeoppsett: vi.fn(() => false),
+}));
 
 function useTabOgNullstill() {
     const [tab, setTab] = useSaksbildeTab();
@@ -144,5 +151,89 @@ describe('ankerTilTab', () => {
         expect(ankerTilTab('#inngangsvilk%C3%A5r')).toBe('inngangsvilkår');
         expect(ankerTilTab('#ukjent')).toBeNull();
         expect(ankerTilTab('')).toBeNull();
+    });
+});
+
+describe('saksbildetab med det nye saksbildeoppsettet', () => {
+    const sykefraværstilfelleUrl = '/person/person-a/sykefravaerstilfelle/2020-01-01';
+
+    function gåTil(url: string) {
+        mockRouter.setCurrentUrl(url);
+        window.history.replaceState(null, '', url);
+    }
+
+    beforeEach(() => {
+        sessionStorage.clear();
+        (useNyttSaksbildeoppsett as Mock).mockReturnValue(true);
+    });
+
+    afterEach(() => {
+        (useNyttSaksbildeoppsett as Mock).mockReturnValue(false);
+        window.history.replaceState(null, '', '/');
+    });
+
+    it('åpner på Sykepengegrunnlag i tabgruppen Sykefraværstilfellet uten lagret tab', () => {
+        gåTil(sykefraværstilfelleUrl);
+        const { result } = renderHook(() => useSaksbildeTab());
+
+        expect(result.current[0]).toBe('sykepengegrunnlag');
+    });
+
+    it('åpner ikke en tab fra den andre tabgruppen', () => {
+        gåTil('/person/person-a/periode/vedtaksperiode-1');
+        const { result, rerender } = renderHook(() => useSaksbildeTab());
+        act(() => result.current[1]('dagoversikt'));
+
+        act(() => gåTil(sykefraværstilfelleUrl));
+        rerender();
+        expect(result.current[0]).toBe('sykepengegrunnlag');
+
+        act(() => result.current[1]('inngangsvilkår'));
+        act(() => gåTil('/person/person-a/periode/vedtaksperiode-1'));
+        rerender();
+        expect(result.current[0]).toBe('dagoversikt');
+    });
+
+    it('husker den siste taben i hver tabgruppe for personen', () => {
+        gåTil('/person/person-a/periode/vedtaksperiode-1');
+        const { result, rerender } = renderHook(() => useSaksbildeTab());
+        act(() => result.current[1]('vurderingsmomenter'));
+
+        act(() => gåTil(sykefraværstilfelleUrl));
+        rerender();
+        act(() => result.current[1]('inngangsvilkår'));
+
+        act(() => gåTil('/person/person-a/periode/vedtaksperiode-1'));
+        rerender();
+        expect(result.current[0]).toBe('vurderingsmomenter');
+
+        act(() => gåTil(sykefraværstilfelleUrl));
+        rerender();
+        expect(result.current[0]).toBe('inngangsvilkår');
+    });
+
+    it('beholder en tab som er lagret før Speil husket taben i hver tabgruppe', () => {
+        sessionStorage.setItem(
+            'saksbildeTabPerPerson',
+            JSON.stringify({ personPseudoId: 'person-a', tab: 'inngangsvilkår' }),
+        );
+        gåTil('/person/person-a/periode/vedtaksperiode-1');
+        const { result, rerender } = renderHook(() => useSaksbildeTab());
+        act(() => result.current[1]('vurderingsmomenter'));
+
+        act(() => gåTil(sykefraværstilfelleUrl));
+        rerender();
+
+        expect(result.current[0]).toBe('inngangsvilkår');
+    });
+
+    it('leser og setter ankeret på siden for sykefraværstilfellet', () => {
+        gåTil(`${sykefraværstilfelleUrl}#inngangsvilkar`);
+        const { result } = renderHook(() => useSaksbildeTab());
+        expect(result.current[0]).toBe('inngangsvilkår');
+
+        act(() => result.current[1]('sykepengegrunnlag'));
+        expect(window.location.hash).toBe('#sykepengegrunnlag');
+        expect(result.current[0]).toBe('sykepengegrunnlag');
     });
 });

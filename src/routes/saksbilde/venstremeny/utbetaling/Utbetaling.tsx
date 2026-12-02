@@ -10,6 +10,7 @@ import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { harUvurderteVarslerPåEllerFør } from '@hooks/uvurderteVarsler';
 import { ApiBeregnetPeriode, ApiPeriodetilstand, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
 import { usePersonStore } from '@state/contexts/personStore';
+import { useGrunnlagForLøpendeVilkår } from '@state/grunnlagForLøpendeVilkår';
 import { InntektsforholdReferanse, finnAlleInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
 import { useAktivOppgaveForPeriode } from '@state/oppgave';
 import { useInntektOgRefusjon } from '@state/overstyring';
@@ -18,7 +19,7 @@ import { useTotrinnsvurderingForPeriode } from '@state/totrinnsvurdering';
 import { useVisningenOppdateresValue } from '@state/visningenOppdateres';
 import { ISO_DATOFORMAT } from '@utils/date';
 import { getPeriodState } from '@utils/mapping';
-import { dagerUtenVurderingAvOppholdskrav, manglerVurderingAvOppholdskravTekst } from '@utils/oppholdskrav';
+import { grunnlagForLøpendeVilkårFeiletTekst, harDagerTilVurdering } from '@utils/oppholdskrav';
 import { isBeregnetPeriode } from '@utils/typeguards';
 
 import { IndividuellBegrunnelse } from '../individuellBegrunnelse/IndividuellBegrunnelse';
@@ -53,6 +54,7 @@ export const Utbetaling = ({ period, person, inntektsforholdReferanse }: Utbetal
     const router = useRouter();
     const erBeslutteroppgaveOgHarTilgang = useErBeslutteroppgaveOgHarTilgang(person);
     const harUvurderteVarslerPåUtbetaling = harUvurderteVarslerPåEllerFør(period, finnAlleInntektsforhold(person));
+    const grunnlagForLøpendeVilkår = useGrunnlagForLøpendeVilkår(period);
     const visningenOppdateres = useVisningenOppdateresValue();
 
     const onGodkjennUtbetaling = () => {
@@ -91,12 +93,15 @@ export const Utbetaling = ({ period, person, inntektsforholdReferanse }: Utbetal
     const harArbeidsgiverutbetaling = period.utbetaling.arbeidsgiverNettoBelop !== 0;
     const harBrukerutbetaling = period.utbetaling.personNettoBelop !== 0;
     const skalSendesTilTotrinnsvurdering = totrinnsvurdering !== null && !totrinnsvurdering.erBeslutteroppgave;
-    const manglerVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav(period.tidslinje).length > 0;
+    const manglerVurderingAvOppholdskrav = harDagerTilVurdering(grunnlagForLøpendeVilkår.grunnlag);
+    // Spesialist nekter godkjenning når grunnlaget ikke kan hentes, så Speil sperrer til det er hentet
+    const oppholdskravErUkjent = grunnlagForLøpendeVilkår.henter || grunnlagForLøpendeVilkår.feilet;
     const godkjenningErSperret =
         visningenOppdateres ||
         periodenErSendt ||
         harUvurderteVarslerPåUtbetaling ||
         manglerVurderingAvOppholdskrav ||
+        oppholdskravErUkjent ||
         lokaleInntektoverstyringer.aktørId !== null ||
         manglerIndividuellBegrunnelse;
 
@@ -173,8 +178,8 @@ export const Utbetaling = ({ period, person, inntektsforholdReferanse }: Utbetal
                     )}
                 </HStack>
             )}
-            {manglerVurderingAvOppholdskrav && (
-                <BodyShort className={styles.infotekst}>{manglerVurderingAvOppholdskravTekst}</BodyShort>
+            {grunnlagForLøpendeVilkår.feilet && (
+                <BodyShort className={styles.infotekst}>{grunnlagForLøpendeVilkårFeiletTekst}</BodyShort>
             )}
             {periodenErSendt && (
                 <BodyShort className={styles.infotekst}>

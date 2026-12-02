@@ -11,6 +11,7 @@ export type ToggleState = {
     utviklersnacks: boolean;
     kanOverstyreAlleMedlemskapsstatuser: boolean;
     nyttVarseldesign: boolean;
+    nyttSaksbildeoppsett: boolean;
 };
 
 type SessionToggleState = Omit<ToggleState, 'utviklersnacks'>;
@@ -20,6 +21,7 @@ const defaultToggleState: SessionToggleState = {
     kanVurdereOppholdskrav: false,
     kanOverstyreAlleMedlemskapsstatuser: false,
     nyttVarseldesign: false,
+    nyttSaksbildeoppsett: false,
 };
 
 const toggleState = atomWithSessionStorage<SessionToggleState>('toggleState', defaultToggleState);
@@ -61,11 +63,6 @@ export const useToggle = (): { value: ToggleState; toggle: (property: keyof Togg
 
 export const useKanBeslutteEgneOppgaver = (): boolean => useAtomValue(toggleState).kanBeslutteEgne;
 
-// sp-medlemskap avviser overstyring i prod til den gjør vurderingen selv (steg 7 i innfasingen av vurderings-id)
-export function useKanOverstyreMedlemskap(): boolean {
-    return erUtvikling;
-}
-
 export const useKanOverstyreAlleMedlemskapsstatuser = (): boolean =>
     useAtomValue(toggleState).kanOverstyreAlleMedlemskapsstatuser && erUtvikling;
 
@@ -74,6 +71,10 @@ export const useKanVurdereOppholdskrav = (): boolean => useAtomValue(toggleState
 
 export function useNyttVarseldesign(): boolean {
     return useAtomValue(toggleState).nyttVarseldesign && erUtvikling;
+}
+
+export function useNyttSaksbildeoppsett(): boolean {
+    return useAtomValue(toggleState).nyttSaksbildeoppsett && erUtvikling;
 }
 
 export const useUtviklersnacks = (): boolean => useAtomValue(utviklersnacksState);

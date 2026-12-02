@@ -5,17 +5,6 @@
  * OpenAPI spec version: latest
  */
 import type {
-    ApiAnmodOmForkastingRequest,
-    ApiAnnulleringForVedtaksperiode,
-    ApiHttpProblemDetailsApiGetAnnulleringForVedtaksperiodeErrorCode,
-    ApiHttpProblemDetailsApiGetRisikovurderingForVedtaksperiodeErrorCode,
-    ApiHttpProblemDetailsApiPostAnmodOmForkastingErrorCode,
-    ApiHttpProblemDetailsApiPostVedtaksperiodeAnnullerErrorCode,
-    ApiRisikovurderingForVedtaksperiode,
-    ApiVedtaksperiodeAnnullerRequest,
-} from '../spesialist.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -30,6 +19,17 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
+
+import type {
+    ApiAnmodOmForkastingRequest,
+    ApiAnnulleringForVedtaksperiode,
+    ApiHttpProblemDetailsApiGetAnnulleringForVedtaksperiodeErrorCode,
+    ApiHttpProblemDetailsApiGetRisikovurderingForVedtaksperiodeErrorCode,
+    ApiHttpProblemDetailsApiPostAnmodOmForkastingErrorCode,
+    ApiHttpProblemDetailsApiPostVedtaksperiodeAnnullerErrorCode,
+    ApiRisikovurderingForVedtaksperiode,
+    ApiVedtaksperiodeAnnullerRequest,
+} from '../spesialist.schemas';
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 

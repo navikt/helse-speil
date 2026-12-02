@@ -4,6 +4,9 @@
  * API
  * OpenAPI spec version: latest
  */
+import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+
 import type {
     ApiHttpProblemDetailsApiOverstyrArbeidsforholdErrorCode,
     ApiHttpProblemDetailsApiOverstyrInntektOgRefusjonErrorCode,
@@ -12,9 +15,6 @@ import type {
     ApiOverstyrInntektOgRefusjonRequest,
     ApiOverstyrTidslinjeRequest,
 } from '../spesialist.schemas';
-
-import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query';
 
 export const getPostOverstyrTidslinjeUrl = (vedtaksperiodeId: string) => {
     return `/api/spesialist/vedtaksperioder/${vedtaksperiodeId}/overstyringer/tidslinje`;

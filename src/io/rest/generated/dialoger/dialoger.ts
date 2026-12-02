@@ -4,6 +4,9 @@
  * API
  * OpenAPI spec version: latest
  */
+import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
+
 import type {
     ApiHttpProblemDetailsApiPatchKommentarErrorCode,
     ApiHttpProblemDetailsApiPostKommentarErrorCode,
@@ -11,9 +14,6 @@ import type {
     ApiKommentarResponse,
     ApiPatchKommentarRequest,
 } from '../spesialist.schemas';
-
-import type { MutationFunction, QueryClient, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import { useMutation } from '@tanstack/react-query';
 
 export const getPostKommentarUrl = (dialogId: number) => {
     return `/api/spesialist/dialoger/${dialogId}/kommentarer`;

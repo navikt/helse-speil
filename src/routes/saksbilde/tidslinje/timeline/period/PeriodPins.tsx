@@ -26,7 +26,7 @@ export function PeriodPins({ pins }: { pins: PeriodPinsType[] }): ReactElement |
 const TopPin = ({ type }: { type: 'info' | 'notat' }) => (
     <div
         className={cn(
-            'pointer-events-none absolute -top-1.5 left-1/2 h-1.5 w-0.5 -translate-x-1/2 bg-ax-bg-accent-strong',
+            'pointer-events-none absolute -top-1.5 left-1/2 z-4 h-1.5 w-0.5 -translate-x-1/2 bg-ax-bg-accent-strong',
             "before:absolute before:-top-2.5 before:-left-1 before:size-2.5 before:rounded-full before:bg-ax-bg-accent-strong before:content-['']",
             type === 'notat' && [
                 '-top-1.75',
@@ -39,7 +39,7 @@ const TopPin = ({ type }: { type: 'info' | 'notat' }) => (
 
 const WarningPin = () => (
     <svg
-        className="pointer-events-none absolute top-3.5 left-1/2 -translate-x-1/2"
+        className="pointer-events-none absolute top-3.5 left-1/2 z-4 -translate-x-1/2"
         width="15"
         height="14"
         viewBox="0 0 15 14"

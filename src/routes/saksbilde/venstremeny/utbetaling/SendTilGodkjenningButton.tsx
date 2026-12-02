@@ -11,6 +11,7 @@ import { InntektsforholdReferanse } from '@state/inntektsforhold/inntektsforhold
 import { useInvaliderOppgaver } from '@state/oppgaver';
 import { useAddToast } from '@state/toasts';
 import { generateId } from '@utils/generateId';
+import { manglerVurderingAvOppholdskravTekst } from '@utils/oppholdskrav';
 
 import { BackendFeil, UtbetalingDialog } from './UtbetalingDialog';
 
@@ -151,6 +152,10 @@ const somRestBackendfeil = (error: PostSendTilGodkjenningMutationError): Backend
         case 'MANGLER_VURDERING_AV_VARSLER':
             return {
                 message: 'Mangler vurdering av varsler',
+            };
+        case 'DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV':
+            return {
+                message: manglerVurderingAvOppholdskravTekst,
             };
         case 'OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER':
             return {

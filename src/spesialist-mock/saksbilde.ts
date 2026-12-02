@@ -1,8 +1,15 @@
 import {
+    avslåtteDager,
+    gjeldendeGrunnlagForLøpendeVilkårId,
+    sørgForGrunnlag,
+} from '@app/api/avslagsdager/avslagsdagerMock';
+import {
+    ApiBegrunnelse,
     ApiBeregnetPeriode,
     ApiEgenskap,
     ApiHistorikkinnslag,
     ApiSaksbildePerson,
+    ApiUtbetalingsdagtype,
 } from '@io/rest/generated/spesialist.schemas';
 import { leggPåDagoverstyringer } from '@spesialist-mock/dagoverstyring';
 import { finnAktivOppgave, finnOppgaveFraTestperson } from '@spesialist-mock/storage/aktivOppgave';
@@ -36,6 +43,7 @@ const leggTilLagretData = (person: ApiSaksbildePerson): void => {
 
             periode.historikkinnslag = HistorikkinnslagMock.getHistorikkinnslag(periode.vedtaksperiodeId);
             periode.varsler = VarselMock.getVarslerForPeriode(periode.varsler);
+            leggPåGjeldendeGrunnlagForLøpendeVilkår(periode, person.fodselsnummer);
         }
     }
 
@@ -124,3 +132,22 @@ const puttHistorikkinnslagFraTestpersonerIMock = (): void => {
         });
     });
 };
+
+// Spleis revurderer etter vurderingen og avslår dagene som ikke oppfyller oppholdskravet
+function leggPåGjeldendeGrunnlagForLøpendeVilkår(periode: ApiBeregnetPeriode, fødselsnummer: string): void {
+    if (periode.type !== 'ApiBeregnetPeriode') return;
+    if (!periode.grunnlagForLøpendeVilkårId) {
+        const personPseudoId = PersonMock.findPersonPseudoId(fødselsnummer);
+        if (!personPseudoId) return;
+        periode.grunnlagForLøpendeVilkårId = sørgForGrunnlag(personPseudoId, periode.behandlingId, {
+            fom: periode.fom,
+            tom: periode.tom,
+        });
+    }
+    periode.grunnlagForLøpendeVilkårId = gjeldendeGrunnlagForLøpendeVilkårId(periode.grunnlagForLøpendeVilkårId);
+    const avslåtte = avslåtteDager(periode.grunnlagForLøpendeVilkårId);
+    for (const dag of periode.tidslinje.filter(({ dato }) => avslåtte.includes(dato))) {
+        dag.utbetalingsdagtype = ApiUtbetalingsdagtype.AVVIST_DAG;
+        dag.begrunnelser = [ApiBegrunnelse.OPPHOLDSKRAV];
+    }
+}
