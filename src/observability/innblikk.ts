@@ -4,6 +4,12 @@ type InnblikkPayload = {
     [key: string]: unknown;
 };
 
+declare global {
+    interface Window {
+        innblikkBeforeSend?: (type: string, payload: InnblikkPayload) => InnblikkPayload;
+    }
+}
+
 type LagretPerson = {
     id: string;
     sistBrukt: number;
@@ -26,7 +32,7 @@ export function settInnblikkAnalyseId(id: string | undefined): void {
 
 export function installerInnblikkHook(): void {
     if (typeof window === 'undefined') return;
-    Object.assign(window, { [innblikkHookNavn]: leggPåInnblikkPerson });
+    window.innblikkBeforeSend = leggPåInnblikkPerson;
 }
 
 // Å sette id på payloaden er det samme som sporing.identify() gjør, men da er id-en med fra første sidevisning.

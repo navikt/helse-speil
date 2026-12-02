@@ -1,10 +1,9 @@
 import './globals.css';
 
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { PropsWithChildren, ReactElement } from 'react';
 
-import { backend, erDev, erUtvikling } from '@/env';
+import { backend, erDev } from '@/env';
 import { Preload } from '@app/preload';
 import { Providers } from '@app/providers';
 import { getTokenPayload } from '@auth/token';
@@ -13,7 +12,6 @@ import { Varsler } from '@components/Varsler';
 import { Driftsmeldinger } from '@components/driftsmeldinger/Driftsmeldinger';
 import { Header } from '@components/header/Header';
 import { hentAnalyseId } from '@observability/analyseId';
-import { innblikkHookNavn } from '@observability/innblikk';
 
 export const metadata: Metadata = {
     title: `Speil ${backend !== 'deployed' ? ' - localhost' : erDev ? ' - dev' : ''}`,
@@ -27,15 +25,6 @@ export default async function RootLayout({ children }: Readonly<PropsWithChildre
 
     return (
         <html lang="no" suppressHydrationWarning>
-            {process.env.NEXT_INNBLIKK_CODE && (
-                <Script
-                    defer
-                    strategy="afterInteractive"
-                    src={`https://cdn.nav.no/team-researchops/sporing/sporing${erUtvikling ? '-dev' : ''}.js`}
-                    data-website-id={process.env.NEXT_INNBLIKK_CODE}
-                    data-before-send={innblikkHookNavn}
-                />
-            )}
             <Preload />
             <body>
                 <Providers
@@ -46,6 +35,7 @@ export default async function RootLayout({ children }: Readonly<PropsWithChildre
                         ident: payload.NAVident,
                     }}
                     analyseId={process.env.NEXT_INNBLIKK_CODE ? hentAnalyseId(payload.NAVident) : undefined}
+                    innblikkKode={process.env.NEXT_INNBLIKK_CODE}
                 >
                     <Driftsmeldinger />
                     <Header />
