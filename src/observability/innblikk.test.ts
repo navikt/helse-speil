@@ -1,4 +1,4 @@
-import { leggPåInnblikkPerson } from '@observability/innblikk';
+import { leggPåInnblikkPerson, settInnblikkAnalyseId } from '@observability/innblikk';
 
 const gåTil = (path: string) => window.history.pushState({}, '', path);
 
@@ -54,5 +54,22 @@ describe('leggPåInnblikkPerson', () => {
     it('endrer ikke identify-kall', () => {
         gåTil('/person/person-a/dagoversikt');
         expect(person('identify')).toBeUndefined();
+    });
+});
+
+describe('analyse-id på hendelsene', () => {
+    afterEach(() => {
+        settInnblikkAnalyseId(undefined);
+    });
+
+    it('legger analyse-id-en på alle hendelser, også den første sidevisningen', () => {
+        settInnblikkAnalyseId('abcdefghijklmnop');
+
+        expect(leggPåInnblikkPerson('event', { url: '/' }).id).toBe('abcdefghijklmnop');
+        expect(leggPåInnblikkPerson('identify', { data: {} }).id).toBe('abcdefghijklmnop');
+    });
+
+    it('lar hendelsene være uten id når serveren ikke har laget noen analyse-id', () => {
+        expect(leggPåInnblikkPerson('event', { url: '/' })).not.toHaveProperty('id');
     });
 });

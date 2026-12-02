@@ -16,7 +16,7 @@ import { AnonymizationProvider } from '@components/anonymization/context';
 import { useLoadingToast } from '@hooks/useLoadingToast';
 import { prøvPåNyttVedForbigåendeFeil } from '@io/rest/retry';
 import { initInstrumentation } from '@observability/faro';
-import { installerInnblikkHook } from '@observability/innblikk';
+import { installerInnblikkHook, settInnblikkAnalyseId } from '@observability/innblikk';
 import { hydrateDialogmeldingFilters } from '@oversikt/table/state/dialogmeldingFilter';
 import { hydrateFilters } from '@oversikt/table/state/filter';
 import { useFetchPersonQuery } from '@state/person';
@@ -31,9 +31,11 @@ configureLogger({});
 
 type Props = {
     bruker: Bruker;
+    analyseId?: string;
 };
 
-export const Providers = ({ children, bruker }: PropsWithChildren<Props>): ReactElement => {
+export const Providers = ({ children, bruker, analyseId }: PropsWithChildren<Props>): ReactElement => {
+    settInnblikkAnalyseId(analyseId);
     const [queryClient] = useState(
         () => new QueryClient({ defaultOptions: { queries: { retry: prøvPåNyttVedForbigåendeFeil } } }),
     );

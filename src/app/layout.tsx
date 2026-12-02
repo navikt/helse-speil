@@ -12,6 +12,7 @@ import { Toasts } from '@components/Toasts';
 import { Varsler } from '@components/Varsler';
 import { Driftsmeldinger } from '@components/driftsmeldinger/Driftsmeldinger';
 import { Header } from '@components/header/Header';
+import { hentAnalyseId } from '@observability/analyseId';
 import { innblikkHookNavn } from '@observability/innblikk';
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: Readonly<PropsWithChildre
                         navn: payload.name,
                         ident: payload.NAVident,
                     }}
+                    analyseId={process.env.NEXT_INNBLIKK_CODE ? hentAnalyseId(payload.NAVident) : undefined}
                 >
                     <Driftsmeldinger />
                     <Header />

@@ -99,6 +99,7 @@ spec:
   envFrom:
     - secret: speil
     - secret: sanity-read-datasets-token
+    - secret: speil-innblikk-navident-salt
   env:
     - name: LOG_LEVEL
       value: debug
