@@ -155,7 +155,6 @@ export function useGetSoknad<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetSoknad<
     TData = Awaited<ReturnType<typeof getSoknad>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetSoknadErrorCode; status?: number },
@@ -295,7 +294,6 @@ export function useGetInntektsmelding<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetInntektsmelding<
     TData = Awaited<ReturnType<typeof getInntektsmelding>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetInntektsmeldingErrorCode; status?: number },

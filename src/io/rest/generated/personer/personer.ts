@@ -69,6 +69,33 @@ import type {
 
 import { withDefaultQueryOptions } from '../../defaultQueryOptions';
 
+const getHeaders = (
+    ...sources: (
+        | RequestInit['headers']
+        | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+    )[]
+) => {
+    const seen = new Set<string>();
+    const layers: [string, string | readonly string[]][][] = [];
+    for (const source of sources.reverse()) {
+        if (!source) continue;
+        const entries =
+            source instanceof Headers
+                ? source.entries()
+                : Symbol.iterator in source
+                  ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+                  : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+        const layer: [string, string | readonly string[]][] = [];
+        for (const [name, value] of entries) {
+            if (value !== undefined && !seen.has(name.toLowerCase()))
+                layer.push([name, typeof value === 'object' ? value : String(value)]);
+        }
+        for (const [name] of layer) seen.add(name.toLowerCase());
+        layers.push(layer);
+    }
+    return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
     const result = { queryKey } as T & { queryKey: K };
     for (const key of Object.keys(query)) {
@@ -158,6 +185,7 @@ export type GetApiSpesialistPersonerPersonPseudoIdSseQueryError = globalThis.Err
     status?: number;
 };
 
+/** Operasjon for Server Sent Events. NB: Gir en strøm av elementer. Ikke ment for bruk som normal GET-operasjon med f. eks. autogenerert Tanstack Query-hook! */
 export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     TData = Awaited<ReturnType<typeof getApiSpesialistPersonerPersonPseudoIdSse>>,
     TError = globalThis.Error & { info?: ApiServerSentEvent; status?: number },
@@ -179,6 +207,7 @@ export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     },
     queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Operasjon for Server Sent Events. NB: Gir en strøm av elementer. Ikke ment for bruk som normal GET-operasjon med f. eks. autogenerert Tanstack Query-hook! */
 export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     TData = Awaited<ReturnType<typeof getApiSpesialistPersonerPersonPseudoIdSse>>,
     TError = globalThis.Error & { info?: ApiServerSentEvent; status?: number },
@@ -200,6 +229,7 @@ export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Operasjon for Server Sent Events. NB: Gir en strøm av elementer. Ikke ment for bruk som normal GET-operasjon med f. eks. autogenerert Tanstack Query-hook! */
 export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     TData = Awaited<ReturnType<typeof getApiSpesialistPersonerPersonPseudoIdSse>>,
     TError = globalThis.Error & { info?: ApiServerSentEvent; status?: number },
@@ -213,7 +243,7 @@ export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Operasjon for Server Sent Events. NB: Gir en strøm av elementer. Ikke ment for bruk som normal GET-operasjon med f. eks. autogenerert Tanstack Query-hook! */
 export function useGetApiSpesialistPersonerPersonPseudoIdSse<
     TData = Awaited<ReturnType<typeof getApiSpesialistPersonerPersonPseudoIdSse>>,
     TError = globalThis.Error & { info?: ApiServerSentEvent; status?: number },
@@ -349,7 +379,6 @@ export function useGetAktivOppgaveForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetAktivOppgaveForPerson<
     TData = Awaited<ReturnType<typeof getAktivOppgaveForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetAktivOppgaveForPersonErrorCode; status?: number },
@@ -500,7 +529,6 @@ export function useGetTotrinnsvurderingForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetTotrinnsvurderingForPerson<
     TData = Awaited<ReturnType<typeof getTotrinnsvurderingForPerson>>,
     TError = globalThis.Error & {
@@ -634,7 +662,6 @@ export function useGetPaVentForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetPaVentForPerson<
     TData = Awaited<ReturnType<typeof getPaVentForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetPaVentForPersonErrorCode; status?: number },
@@ -803,7 +830,6 @@ export function useGetAvviksvurderingForVilkarsgrunnlag<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetAvviksvurderingForVilkarsgrunnlag<
     TData = Awaited<ReturnType<typeof getAvviksvurderingForVilkarsgrunnlag>>,
     TError = globalThis.Error & {
@@ -943,7 +969,6 @@ export function useGetArbeidsforholdForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetArbeidsforholdForPerson<
     TData = Awaited<ReturnType<typeof getArbeidsforholdForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetArbeidsforholdForPersonErrorCode; status?: number },
@@ -1096,7 +1121,6 @@ export function useGetInntekterFraAordningenForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetInntekterFraAordningenForPerson<
     TData = Awaited<ReturnType<typeof getInntekterFraAordningenForPerson>>,
     TError = globalThis.Error & {
@@ -1233,7 +1257,6 @@ export function useGetOverstyringerForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetOverstyringerForPerson<
     TData = Awaited<ReturnType<typeof getOverstyringerForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetOverstyringerForPersonErrorCode; status?: number },
@@ -1367,7 +1390,6 @@ export function useGetTildelingForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetTildelingForPerson<
     TData = Awaited<ReturnType<typeof getTildelingForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetTildelingForPersonErrorCode; status?: number },
@@ -1397,24 +1419,10 @@ export const putTildeling = async (
     apiTildelingRequest?: ApiTildelingRequest,
     options?: RequestInit,
 ): Promise<void> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPutTildelingUrl(pseudoId), {
         ...options,
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiTildelingRequest),
     });
 
@@ -1690,7 +1698,6 @@ export function useGetSaksbehandlerStans<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetSaksbehandlerStans<
     TData = Awaited<ReturnType<typeof getSaksbehandlerStans>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetBehandlerdlerStansErrorCode; status?: number },
@@ -1720,24 +1727,10 @@ export const patchSaksbehandlerStans = async (
     apiStansRequest?: ApiStansRequest,
     options?: RequestInit,
 ): Promise<void> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPatchSaksbehandlerStansUrl(pseudoId), {
         ...options,
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiStansRequest),
     });
 
@@ -1958,7 +1951,6 @@ export function useGetSaksbehandlerhandlingerForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetSaksbehandlerhandlingerForPerson<
     TData = Awaited<ReturnType<typeof getSaksbehandlerhandlingerForPerson>>,
     TError = globalThis.Error & {
@@ -2094,7 +2086,6 @@ export function useGetVeilederStans<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetVeilederStans<
     TData = Awaited<ReturnType<typeof getVeilederStans>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetVeilederStansErrorCode; status?: number },
@@ -2124,24 +2115,10 @@ export const patchVeilederStans = async (
     apiStansRequest?: ApiStansRequest,
     options?: RequestInit,
 ): Promise<void> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPatchVeilederStansUrl(pseudoId), {
         ...options,
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiStansRequest),
     });
 
@@ -2235,24 +2212,10 @@ export const postSykepengegrunnlag = async (
     apiSykepengegrunnlagRequest?: ApiSykepengegrunnlagRequest,
     options?: RequestInit,
 ): Promise<void> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPostSykepengegrunnlagUrl(pseudoId, skjaeringstidspunkt), {
         ...options,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiSykepengegrunnlagRequest),
     });
 
@@ -2348,24 +2311,10 @@ export const postPersonSok = async (
     apiPersonSokRequest?: ApiPersonSokRequest,
     options?: RequestInit,
 ): Promise<ApiPersonSokResponse> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPostPersonSokUrl(), {
         ...options,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiPersonSokRequest),
     });
 
@@ -2567,7 +2516,6 @@ export function useGetKrrRegistrertStatusForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetKrrRegistrertStatusForPerson<
     TData = Awaited<ReturnType<typeof getKrrRegistrertStatusForPerson>>,
     TError = globalThis.Error & {
@@ -2718,7 +2666,6 @@ export function useGetBehandlendeEnhetForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetBehandlendeEnhetForPerson<
     TData = Awaited<ReturnType<typeof getBehandlendeEnhetForPerson>>,
     TError = globalThis.Error & {
@@ -2852,7 +2799,6 @@ export function useGetPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetPerson<
     TData = Awaited<ReturnType<typeof getPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetPersonErrorCode; status?: number },
@@ -2983,7 +2929,6 @@ export function useGetSaksbildeForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetSaksbildeForPerson<
     TData = Awaited<ReturnType<typeof getSaksbildeForPerson>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetSaksbildeForPersonErrorCode; status?: number },
@@ -3133,7 +3078,6 @@ export function useGetInfotrygdperioderForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetInfotrygdperioderForPerson<
     TData = Awaited<ReturnType<typeof getInfotrygdperioderForPerson>>,
     TError = globalThis.Error & {

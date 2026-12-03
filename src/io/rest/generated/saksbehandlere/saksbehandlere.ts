@@ -140,7 +140,6 @@ export function useGetAktiveSaksbehandlere<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetAktiveSaksbehandlere<
     TData = Awaited<ReturnType<typeof getAktiveSaksbehandlere>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetAktiveSaksbehandlereErrorCode; status?: number },
@@ -259,7 +258,6 @@ export function useGetBruker<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetBruker<
     TData = Awaited<ReturnType<typeof getBruker>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsGetBrukerErrorCode; status?: number },

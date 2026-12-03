@@ -178,7 +178,6 @@ export function useGetForsikringsvurderingForPerson<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetForsikringsvurderingForPerson<
     TData = Awaited<ReturnType<typeof getForsikringsvurderingForPerson>>,
     TError = globalThis.Error & {

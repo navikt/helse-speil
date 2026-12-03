@@ -139,7 +139,6 @@ export function useGetBehandlingsstatistikk<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetBehandlingsstatistikk<
     TData = Awaited<ReturnType<typeof getBehandlingsstatistikk>>,
     TError = globalThis.Error & { info?: ApiHttpProblemDetailsApiGetBehandlingsstatistikkErrorCode; status?: number },
