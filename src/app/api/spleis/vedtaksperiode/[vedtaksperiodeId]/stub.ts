@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 
+import { ApiPeriodetilstand } from '@io/rest/generated/spesialist.schemas';
 import { SpleisVedtaksperiode, SpleisVedtaksperiodeRequest } from '@io/rest/spleis';
+import { finnTestpersonfil } from '@spesialist-mock/storage/person';
 
 export async function stub(request: NextRequest, params: Promise<{ vedtaksperiodeId: string }>) {
     const { vedtaksperiodeId } = await params;
@@ -8,11 +10,16 @@ export async function stub(request: NextRequest, params: Promise<{ vedtaksperiod
 
     if (fødselsnummer == null) return new Response(null, { status: 400 });
 
+    const testperiode = finnTestperiode(fødselsnummer, vedtaksperiodeId);
+
     const vedtaksperiode: SpleisVedtaksperiode = {
-        organisasjonsnummer: '987654321',
+        organisasjonsnummer: testperiode?.organisasjonsnummer ?? '987654321',
         yrkesaktivitetstype: 'ARBEIDSTAKER',
         id: vedtaksperiodeId,
-        tilstand: 'AVVENTER_GODKJENNING',
+        tilstand:
+            testperiode?.periodetilstand === ApiPeriodetilstand.AvventerInntektsopplysninger
+                ? 'AVVENTER_INNTEKTSMELDING'
+                : 'AVVENTER_GODKJENNING',
         skjæringstidspunkt: '2026-01-01',
         fom: '2026-01-01',
         tom: '2026-01-31',
@@ -24,4 +31,14 @@ export async function stub(request: NextRequest, params: Promise<{ vedtaksperiod
     };
 
     return Response.json(vedtaksperiode, { status: 200 });
+}
+
+function finnTestperiode(fødselsnummer: string, vedtaksperiodeId: string) {
+    for (const arbeidsgiver of finnTestpersonfil(fødselsnummer)?.saksbilde.arbeidsgivere ?? []) {
+        for (const behandling of arbeidsgiver.behandlinger) {
+            const periode = behandling.perioder.find((it) => it.vedtaksperiodeId === vedtaksperiodeId);
+            if (periode) return { organisasjonsnummer: arbeidsgiver.organisasjonsnummer, ...periode };
+        }
+    }
+    return undefined;
 }

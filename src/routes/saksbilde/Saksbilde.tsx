@@ -382,6 +382,7 @@ export const Saksbilde = () => {
                                             vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
                                             fødselsnummer={person.fodselsnummer}
                                             personPseudoId={personPseudoId}
+                                            hendelser={aktivPeriode.hendelser}
                                         />
                                     </Tabs.Panel>
                                 </>
@@ -428,6 +429,7 @@ export const Saksbilde = () => {
                                             vedtaksperiodeId={aktivPeriode.vedtaksperiodeId}
                                             fødselsnummer={person.fodselsnummer}
                                             personPseudoId={personPseudoId}
+                                            hendelser={aktivPeriode.hendelser}
                                         />
                                     </Tabs.Panel>
                                 </>
