@@ -2992,6 +2992,7 @@ export interface ApiBeregnetPeriode {
     vedtakBegrunnelser: ApiVedtakBegrunnelse[];
     pensjonsgivendeInntekter: ApiPensjonsgivendeInntekt[];
     annulleringskandidater: ApiAnnulleringskandidat[];
+    kanAnnulleres: boolean;
     /** @nullable */
     graderteAndreYtelserVersjon?: string | null;
     /** @nullable */

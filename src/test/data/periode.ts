@@ -87,6 +87,7 @@ export const enBeregnetPeriode: OverridableConstructor<ApiBeregnetPeriode, Exten
     vilkarsgrunnlagId: generateId(),
     avslag: [],
     vedtakBegrunnelser: [],
+    kanAnnulleres: false,
     ...overrides,
     medVarsler(varseler: ApiVarselDTO[]) {
         this.varsler = varseler;

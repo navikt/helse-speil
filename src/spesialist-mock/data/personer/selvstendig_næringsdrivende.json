@@ -123,6 +123,7 @@
                                 }
                             ],
                             "grunnbelopsjustertGjennomsnitt": "796000.0",
+                            "kanAnnulleres": false,
                             "annulleringskandidater": [
                                 {
                                     "fom": "2025-06-01",

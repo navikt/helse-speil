@@ -126,6 +126,7 @@
                                     "inntektsar": 2022
                                 }
                             ],
+                            "kanAnnulleres": false,
                             "annulleringskandidater": [],
                             "behandlingId": "1f47c7fc-002d-4063-a9a5-b0bd9b0bc2ef",
                             "fom": "2025-09-01",

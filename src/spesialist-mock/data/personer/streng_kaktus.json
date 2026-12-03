@@ -702,6 +702,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             }

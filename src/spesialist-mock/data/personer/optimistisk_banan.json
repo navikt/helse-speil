@@ -598,6 +598,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -1039,6 +1040,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -1475,6 +1477,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -2104,6 +2107,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -2607,6 +2611,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -3245,6 +3250,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -3727,6 +3733,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -4213,6 +4220,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -4842,6 +4850,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -5434,6 +5443,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -5828,6 +5838,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -6241,6 +6252,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -6779,6 +6791,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -7349,6 +7362,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -7800,6 +7814,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -8175,6 +8190,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -8606,6 +8622,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             }
@@ -9167,6 +9184,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -9714,6 +9732,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -10150,6 +10169,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -10779,6 +10799,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -11282,6 +11303,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -11920,6 +11942,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -12402,6 +12425,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -12888,6 +12912,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -13517,6 +13542,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -14109,6 +14135,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -14503,6 +14530,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -14916,6 +14944,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -15454,6 +15483,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -16024,6 +16054,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -16491,6 +16522,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -16866,6 +16898,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -17297,6 +17330,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             }
@@ -17811,6 +17845,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -18311,6 +18346,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -18746,6 +18782,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -19375,6 +19412,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -19878,6 +19916,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -20516,6 +20555,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -20998,6 +21038,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -21484,6 +21525,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -22113,6 +22155,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -22705,6 +22748,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -23099,6 +23143,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -23512,6 +23557,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -24050,6 +24096,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -24620,6 +24667,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -25087,6 +25135,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -25462,6 +25511,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             },
@@ -25893,6 +25943,7 @@
                                 "avslag": [],
                                 "vedtakBegrunnelser": [],
                                 "pensjonsgivendeInntekter": [],
+                                "kanAnnulleres": true,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
                             }

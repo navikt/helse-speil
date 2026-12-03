@@ -8,6 +8,7 @@ import {
     ApiBeregnetPeriode,
     ApiEgenskap,
     ApiHistorikkinnslag,
+    ApiPeriodetilstand,
     ApiSaksbildePerson,
     ApiUtbetalingsdagtype,
 } from '@io/rest/generated/spesialist.schemas';
@@ -46,6 +47,7 @@ const leggTilLagretData = (person: ApiSaksbildePerson): void => {
             leggPåGjeldendeGrunnlagForLøpendeVilkår(periode, person.fodselsnummer);
         }
     }
+    oppdaterKanAnnulleres(person);
 
     for (const arbeidsgiver of person.arbeidsgivere) {
         // Seedede overstyringer er allerede med i tidslinja i testdataene
@@ -149,5 +151,23 @@ function leggPåGjeldendeGrunnlagForLøpendeVilkår(periode: ApiBeregnetPeriode,
     for (const dag of periode.tidslinje.filter(({ dato }) => avslåtte.includes(dato))) {
         dag.utbetalingsdagtype = ApiUtbetalingsdagtype.AVVIST_DAG;
         dag.begrunnelser = [ApiBegrunnelse.OPPHOLDSKRAV];
+    }
+}
+
+// Spleis sender kanAnnulleres per vedtaksperiode, så når mocken endrer tilstanden, gjelder det alle behandlingene
+function oppdaterKanAnnulleres(person: ApiSaksbildePerson): void {
+    const perioder = alleBehandlinger(person)
+        .flatMap((behandling) => behandling.perioder)
+        .filter((periode): periode is ApiBeregnetPeriode => periode.type === 'ApiBeregnetPeriode');
+    const nyestePerioder = new Map<string, ApiBeregnetPeriode>();
+    for (const periode of perioder) {
+        if (!nyestePerioder.has(periode.vedtaksperiodeId)) nyestePerioder.set(periode.vedtaksperiodeId, periode);
+    }
+    for (const periode of perioder) {
+        const nyeste = nyestePerioder.get(periode.vedtaksperiodeId) ?? periode;
+        if (!BehandlingMock.getEndring(nyeste.behandlingId)?.periodetilstand) continue;
+        periode.kanAnnulleres =
+            nyeste.periodetilstand === ApiPeriodetilstand.Utbetalt ||
+            nyeste.periodetilstand === ApiPeriodetilstand.IngenUtbetaling;
     }
 }

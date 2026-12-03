@@ -9,14 +9,13 @@ import { ActionMenuItemKreverSkrivetilgang } from '@components/skrivetilgang/Act
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { useDeletePåVent } from '@io/rest/generated/oppgaver/oppgaver';
 import { useGetPerson, useGetSaksbehandlerStans } from '@io/rest/generated/personer/personer';
-import { ApiPeriodetilstand, ApiPersonnavn, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
+import { ApiPersonnavn, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
 import { sporHendelse } from '@observability/hendelser';
 import { AnnulleringsDialogInnhold } from '@saksbilde/annullering/AnnulleringsDialogInnhold';
 import { OpphevStansAutomatiskBehandlingDialogInnhold } from '@saksbilde/saksbildeMenu/dropdown/stansAutomatiskBehandling/OpphevStansAutomatiskBehandlingDialogInnhold';
 import { StansAutomatiskBehandlingDialogInnhold } from '@saksbilde/saksbildeMenu/dropdown/stansAutomatiskBehandling/StansAutomatiskBehandlingDialogInnhold';
 import { useInnloggetSaksbehandler } from '@state/authentication';
 import {
-    finnAlleInntektsforhold,
     finnPeriodeTilGodkjenning,
     tilReferanse,
     useAktivtInntektsforhold,
@@ -80,13 +79,7 @@ function SaksbildeDropdownMenuContent({
 
     const automatiskBehandlingStansetAvSaksbehandler = saksbehandlerStans?.erStanset;
 
-    const behandlingHarAnnullering = harAnnulleringForPeriode(person, activePeriod);
-
-    const kanAnnulleres =
-        isBeregnetPeriode(activePeriod) &&
-        (activePeriod.periodetilstand === ApiPeriodetilstand.IngenUtbetaling ||
-            activePeriod.periodetilstand === ApiPeriodetilstand.Utbetalt) &&
-        !behandlingHarAnnullering;
+    const kanAnnulleres = isBeregnetPeriode(activePeriod) && activePeriod.kanAnnulleres;
 
     const navn: ApiPersonnavn | undefined = apiPerson && {
         fornavn: apiPerson.fornavn,
@@ -193,11 +186,7 @@ function SaksbildeDropdownMenuContent({
                             </ActionMenu.Item>
                         )}
                         {isBeregnetPeriode(activePeriod) && kanAnnulleres && inntektsforhold !== undefined && (
-                            <AnnullerButton
-                                periode={activePeriod}
-                                inntektsforhold={inntektsforhold}
-                                showModal={() => setShowAnnulleringModal(true)}
-                            />
+                            <AnnullerButton periode={activePeriod} showModal={() => setShowAnnulleringModal(true)} />
                         )}
                     </ActionMenu.Group>
                 </ActionMenu.Content>
@@ -244,21 +233,5 @@ function SaksbildeDropdownMenuContent({
                 </Dialog>
             )}
         </>
-    );
-}
-
-function harAnnulleringForPeriode(person: ApiSaksbildePerson, activePeriod?: ActivePeriod): boolean {
-    if (!isBeregnetPeriode(activePeriod)) return false;
-
-    return finnAlleInntektsforhold(person).some((ag) =>
-        ag.behandlinger.some((behandling) =>
-            behandling.perioder.some(
-                (periode) =>
-                    periode.vedtaksperiodeId === activePeriod.vedtaksperiodeId &&
-                    (periode.periodetilstand === ApiPeriodetilstand.Annullert ||
-                        periode.periodetilstand === ApiPeriodetilstand.TilAnnullering ||
-                        periode.periodetilstand === ApiPeriodetilstand.AvventerAnnullering),
-            ),
-        ),
     );
 }

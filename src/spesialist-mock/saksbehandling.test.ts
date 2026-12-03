@@ -24,6 +24,7 @@ import { stub as manuellOpptjeningStub } from '@app/api/vilkarsproving/personer/
 import { hentVilkårsvurderinger } from '@app/api/vilkarsproving/personer/[personPseudoId]/vilkarsvurderinger/vilkarsvurderingerMock';
 import { ApiManuellMedlemskapsstatus } from '@io/rest/generated/medlemskap/medlemskap.schemas';
 import {
+    ApiBeregnetPeriode,
     ApiDag,
     ApiEgenskap,
     ApiKildetype,
@@ -44,7 +45,7 @@ import { BehandlingMock } from '@spesialist-mock/storage/behandling';
 import { HistorikkinnslagMock } from '@spesialist-mock/storage/historikkinnslag';
 import { MedlemskapsvurderingMock } from '@spesialist-mock/storage/medlemskapsvurdering';
 import { OverstyringMock } from '@spesialist-mock/storage/overstyring';
-import { PersonMock, lesTestpersonfiler } from '@spesialist-mock/storage/person';
+import { PersonMock, alleBehandlinger, lesTestpersonfiler } from '@spesialist-mock/storage/person';
 import { PaVentMock } from '@spesialist-mock/storage/påvent';
 import { SaksbehandlerhandlingMock } from '@spesialist-mock/storage/saksbehandlerhandling';
 import { TildelingMock } from '@spesialist-mock/storage/tildeling';
@@ -218,6 +219,25 @@ describe('saksbehandlingsflyt i spesialist-mock', () => {
             ApiPeriodetilstand.Annullert,
         );
         await forventFeil(annuller(vedtaksperiodeId), 409, 'ALLEREDE_ANNULLERT');
+    });
+
+    it('slutter å tilby annullering på alle behandlingene av perioden når den annulleres', async () => {
+        const vedtaksperiodeId = finnUtbetaltVedtaksperiodeId();
+        expect(kanAnnulleresForBehandlingeneAv(vedtaksperiodeId)).toContain(true);
+
+        await annuller(vedtaksperiodeId);
+
+        expect(new Set(kanAnnulleresForBehandlingeneAv(vedtaksperiodeId))).toEqual(new Set([false]));
+    });
+
+    it('tilbyr annullering når vedtaket er fattet og perioden er utbetalt', async () => {
+        expect(periode(behandlingId).kanAnnulleres).toBe(false);
+
+        await fattVedtak(behandlingId);
+        expect(periode(behandlingId).kanAnnulleres).toBe(false);
+
+        vi.advanceTimersByTime(2000);
+        expect(periode(behandlingId).kanAnnulleres).toBe(true);
     });
     it('gir risikovurderingen til nyeste behandling av vedtaksperioden', async () => {
         const { vedtaksperiodeId } = periode(behandlingId);
@@ -528,6 +548,14 @@ function egenskaperForOppgave(): ApiEgenskap[] {
 
 function historikktyper(): ApiPeriodehistorikkType[] {
     return periode(behandlingId).historikkinnslag.map((innslag) => innslag.historikktype);
+}
+
+function kanAnnulleresForBehandlingeneAv(vedtaksperiodeId: string): boolean[] {
+    return Object.values(fetchPersondata())
+        .flatMap((person) => alleBehandlinger(person))
+        .flatMap((behandling) => behandling.perioder)
+        .filter((it) => it.vedtaksperiodeId === vedtaksperiodeId)
+        .map((it) => (it as ApiBeregnetPeriode).kanAnnulleres);
 }
 
 function finnUtbetaltVedtaksperiodeId(): string {
