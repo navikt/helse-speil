@@ -65,6 +65,7 @@ const getFetchedBeregnetPeriode = (fom: string, tom: string, varsel?: ApiVarselD
         vilkarsgrunnlagId: null,
         pensjonsgivendeInntekter: [],
         annulleringskandidater: [],
+        kanAnnulleres: false,
         grunnbelopsjustertGjennomsnitt: null,
     };
 };
