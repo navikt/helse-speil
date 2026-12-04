@@ -185,20 +185,20 @@ importers:
         specifier: ^7.0.9
         version: 7.0.9(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@navikt/aksel-icons':
-        specifier: ^8.23.1
-        version: 8.23.1
+        specifier: ^8.23.2
+        version: 8.23.2
       '@navikt/analytics-types':
         specifier: 0.0.13
         version: 0.0.13
       '@navikt/ds-css':
-        specifier: ^8.23.1
-        version: 8.23.1
+        specifier: ^8.23.2
+        version: 8.23.2
       '@navikt/ds-react':
-        specifier: ^8.23.1
-        version: 8.23.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^8.23.2
+        version: 8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@navikt/ds-tailwind':
-        specifier: ^8.23.1
-        version: 8.23.1
+        specifier: ^8.23.2
+        version: 8.23.2
       '@navikt/next-logger':
         specifier: ^5.0.2
         version: 5.0.2(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(pino@10.4.0)
@@ -206,8 +206,8 @@ importers:
         specifier: ^4.2.3
         version: 4.2.3
       '@portabletext/react':
-        specifier: ^8.0.1
-        version: 8.0.1(react@19.3.1)
+        specifier: ^8.0.2
+        version: 8.0.2(react@19.3.1)
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
@@ -882,28 +882,28 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@navikt/aksel-icons@8.23.1':
-    resolution: {integrity: sha512-c07DAdYtpt0DO/pfmLMXM31DPVI+m7mkA3qZ+zY/RuDCDgwlHpNsMFN23ddF1kbf/YXsTvMbxx0x42cBzCKqdQ==, tarball: https://npm.pkg.github.com/download/@navikt/aksel-icons/8.23.1/79d51d70ed84fed0c7193a47b634fc9752344214}
+  '@navikt/aksel-icons@8.23.2':
+    resolution: {integrity: sha512-xeDJGv3KirGHu81ia2SCQ3unA198f0JuOUgyYVD+XYP2L9e82GsTNmC10CUjksLjK6JZgcrdJmYY7yOTJIRx2g==, tarball: https://npm.pkg.github.com/download/@navikt/aksel-icons/8.23.2/5e08ff39bcc83b9c5da45941c483c4b2b485b0a2}
 
   '@navikt/analytics-types@0.0.13':
     resolution: {integrity: sha512-ovUm0R2Pe+Uj60FMy9dg0s6mYcB0jDQAXHdHGQHMe1GHU/15lqkoqyyXkdjlHn/hKjJNI56+xlspUTz3oJjevw==, tarball: https://npm.pkg.github.com/download/@navikt/analytics-types/0.0.13/c97e766c2653404ee362936bec5e14e867b0b909}
     engines: {node: '>=20.0.0', npm: '>=9.0.0'}
 
-  '@navikt/ds-css@8.23.1':
-    resolution: {integrity: sha512-8pHnprrJvpkXcT06K9GZ7qSlIVmdAwmhSrXesXw/ac+8J36PGUy3XPLE0RjARMVlhbgPfqxM9nynAh7ZdKFZ2A==, tarball: https://npm.pkg.github.com/download/@navikt/ds-css/8.23.1/6bde9b8856d4a733e02df5fca8d034fc0551e687}
+  '@navikt/ds-css@8.23.2':
+    resolution: {integrity: sha512-rpENJsItsRplriuvuipTQDPF/JKgp2Vmp1940nCUcnN+V/++DvQ9jFUXJ1YsQoysaJF6Fl8oMSI1rNn2eVZVZA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-css/8.23.2/33564fb91d614933a702d75f70301ef0139a1885}
 
-  '@navikt/ds-react@8.23.1':
-    resolution: {integrity: sha512-VjyBxOSKkvJfsewW/NL/O3PpwiAgcO3gil3S881UeQKpBqfw/eNZzQHpTk3DCm8/G45uhPtHWVRGdnMwnXnSlQ==, tarball: https://npm.pkg.github.com/download/@navikt/ds-react/8.23.1/3542d53cf505c65151bd2a89090b2d7200c73f0d}
+  '@navikt/ds-react@8.23.2':
+    resolution: {integrity: sha512-w0cYhoJRaBqaCN8mruQNAb6tR2bRbbCA+JhSUe0BK3Yj1xWoYVAGOo0gO9wApe30eU4q2qaq1Kons01BjbudmA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-react/8.23.2/7a0cf077cc0520434f86189286111d2c95e44555}
     peerDependencies:
       '@types/react': ^17.0.30 || ^18 || ^19
       react: ^17 || ^18 || ^19
       react-dom: ^17 || ^18 || ^19
 
-  '@navikt/ds-tailwind@8.23.1':
-    resolution: {integrity: sha512-CVUfa2MpCsvPmBi1PT2nMpP4flw1eSasZU+nTT8EnWdKqNDQiAjcJC6nBrdwszN7bcJDWVxTwgAJJUhcQsS0HQ==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tailwind/8.23.1/54ed1bdffd02575323869286ae61bfd7c55586e2}
+  '@navikt/ds-tailwind@8.23.2':
+    resolution: {integrity: sha512-WncPRTckQMH2Ls1fzaYAvHT1ocKmacVRKCrXElpvibnWSW7rbElslnx78kreKuXFTsKTDL2MptbtdPDbSuDDbA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tailwind/8.23.2/17c7c988c9c91cb17361af1b357f58c335e6f981}
 
-  '@navikt/ds-tokens@8.23.1':
-    resolution: {integrity: sha512-iGu3qUgsYnj22cMJWiTgKcFUfquZS9kKHLK3mW0BCToyetlCT9kWulVttW0/e1xjLK06DI7kaOIJuZryy9SwGw==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tokens/8.23.1/6521a0934c33893be932c2f0bfdaf2969f8b959c}
+  '@navikt/ds-tokens@8.23.2':
+    resolution: {integrity: sha512-ShgPiGRUOCyLEn0w7RpkAZJFUhZSKBDTOIhNJpRUO0zbVP0OzpFERsF2zMrcUv7Bk8DAqosxQeaXSHu+lX+Slg==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tokens/8.23.2/f81e8ca281eeb12b0ed253fb5b7ddd1683a902b5}
 
   '@navikt/next-logger@5.0.2':
     resolution: {integrity: sha512-5XIQ/n0J0BstgdCyGh0uNiNQKfbJLnd2z3UuJBwFWyUSSdJEQOXGv65aC6oeriReYu4cixiWxe9TVLC72wz2fQ==, tarball: https://npm.pkg.github.com/download/@navikt/next-logger/5.0.2/e0119897f7c5bb3eab51bebb182fcc9b09aef94f}
@@ -1641,18 +1641,18 @@ packages:
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
 
-  '@portabletext/react@8.0.1':
-    resolution: {integrity: sha512-Fy9UxVhppgEckEvczZytg4bBxiPcZIM49NrJ3sizEoz19aNzJWEYoUj7f3TI94907psEk0yfR145eoOgkedM2A==}
+  '@portabletext/react@8.0.2':
+    resolution: {integrity: sha512-D825eu342QAQ379bzUXcSR1XGfwRtORsVZaAA86JCKLlShKjELUedzyd0r2B+FBsD4iJsJELKLwTQFglGdL+tw==}
     engines: {node: '>=22.12'}
     peerDependencies:
       react: ^19
 
-  '@portabletext/toolkit@6.0.0':
-    resolution: {integrity: sha512-+qSqe0KnefuZfNLUhzQRTpbSKxslZof+3pNwxg0DC8dfZ1yLKyyBUw6iR7EpDL+SJlrnpiBfEcfmEuFitK1NSQ==}
+  '@portabletext/toolkit@6.1.1':
+    resolution: {integrity: sha512-W04MbBkgcbRVNW3/01rs6hKbpwiDgKw8w1AGouVwG/If4gW6yrPMeYVQ0K5UfOnZztMJ3DQJQZ5CUWZ+GsuOCQ==}
     engines: {node: '>=22.12'}
 
-  '@portabletext/types@4.0.2':
-    resolution: {integrity: sha512-djfIGU9n6DRrunlvj2nIDAp17URo/nA4jSXGvf+Gupx8NLLy9fmJBZ3GL8yhqn9lSVc+cKCharjOa3aOBnWbRw==}
+  '@portabletext/types@4.0.3':
+    resolution: {integrity: sha512-jSCKrutPWitTg6gC9uf4qBbVjPZflFvZl2rSzqtMlypmP7AChg5ZJ2u4sDf2C9d9YyeTotqfT3sHZOoX1LlZIg==}
     engines: {node: '>=20.19 <22 || >=22.12'}
 
   '@prometheus-io/client@0.16.1':
@@ -3651,27 +3651,27 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@navikt/aksel-icons@8.23.1': {}
+  '@navikt/aksel-icons@8.23.2': {}
 
   '@navikt/analytics-types@0.0.13': {}
 
-  '@navikt/ds-css@8.23.1': {}
+  '@navikt/ds-css@8.23.2': {}
 
-  '@navikt/ds-react@8.23.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@navikt/ds-react@8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@navikt/aksel-icons': 8.23.1
-      '@navikt/ds-tokens': 8.23.1
+      '@navikt/aksel-icons': 8.23.2
+      '@navikt/ds-tokens': 8.23.2
       '@types/react': 19.3.3
       date-fns: 4.4.0
       react: 19.3.1
       react-day-picker: 10.0.2(@types/react@19.3.3)(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
 
-  '@navikt/ds-tailwind@8.23.1': {}
+  '@navikt/ds-tailwind@8.23.2': {}
 
-  '@navikt/ds-tokens@8.23.1': {}
+  '@navikt/ds-tokens@8.23.2': {}
 
   '@navikt/next-logger@5.0.2(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(pino@10.4.0)':
     dependencies:
@@ -4183,17 +4183,17 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
-  '@portabletext/react@8.0.1(react@19.3.1)':
+  '@portabletext/react@8.0.2(react@19.3.1)':
     dependencies:
-      '@portabletext/toolkit': 6.0.0
-      '@portabletext/types': 4.0.2
+      '@portabletext/toolkit': 6.1.1
+      '@portabletext/types': 4.0.3
       react: 19.3.1
 
-  '@portabletext/toolkit@6.0.0':
+  '@portabletext/toolkit@6.1.1':
     dependencies:
-      '@portabletext/types': 4.0.2
+      '@portabletext/types': 4.0.3
 
-  '@portabletext/types@4.0.2': {}
+  '@portabletext/types@4.0.3': {}
 
   '@prometheus-io/client@0.16.1':
     dependencies:
