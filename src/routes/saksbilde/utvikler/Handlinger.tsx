@@ -2,7 +2,6 @@ import { ComponentType, useState } from 'react';
 
 import { Select, VStack } from '@navikt/ds-react';
 
-import { ApiHendelse } from '@io/rest/generated/spesialist.schemas';
 import { SpleisVedtaksperiode } from '@io/rest/spleis';
 import { AvstemPerson } from '@saksbilde/utvikler/AvstemPerson';
 import { ForkastVedtaksperiode } from '@saksbilde/utvikler/ForkastVedtaksperiode';
@@ -12,7 +11,7 @@ import { PåminnVedtaksperiode } from '@saksbilde/utvikler/PåminnVedtaksperiode
 interface HandlingProps {
     vedtaksperiode: SpleisVedtaksperiode;
     fødselsnummer: string;
-    hendelser: ApiHendelse[];
+    personPseudoId: string;
 }
 
 interface Handlingsvalg {
@@ -37,10 +36,10 @@ const handlinger: Record<Handling, Handlingsvalg> = {
 interface HandlingerProps {
     vedtaksperiode: SpleisVedtaksperiode;
     fødselsnummer: string;
-    hendelser?: ApiHendelse[];
+    personPseudoId: string;
 }
 
-export function Handlinger({ vedtaksperiode, fødselsnummer, hendelser = [] }: HandlingerProps) {
+export function Handlinger({ vedtaksperiode, fødselsnummer, personPseudoId }: HandlingerProps) {
     const [handling, setHandling] = useState<Handling>('påminnelse');
     const tilgjengelige = (Object.keys(handlinger) as Handling[]).filter(
         (it) => handlinger[it].vises?.(vedtaksperiode) ?? true,
@@ -67,7 +66,7 @@ export function Handlinger({ vedtaksperiode, fødselsnummer, hendelser = [] }: H
                 key={`${valgtHandling}-${vedtaksperiode.id}`}
                 vedtaksperiode={vedtaksperiode}
                 fødselsnummer={fødselsnummer}
-                hendelser={hendelser}
+                personPseudoId={personPseudoId}
             />
         </VStack>
     );

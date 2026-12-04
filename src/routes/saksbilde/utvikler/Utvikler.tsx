@@ -4,7 +4,6 @@ import { ExternalLinkIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Loader, Tabs } from '@navikt/ds-react';
 
 import { erProd } from '@/env';
-import { ApiHendelse } from '@io/rest/generated/spesialist.schemas';
 import { useSpleisVedtaksperiodeQuery } from '@io/rest/spleis';
 import { Handlinger } from '@saksbilde/utvikler/Handlinger';
 import { JsonVisning } from '@saksbilde/utvikler/JsonVisning';
@@ -17,10 +16,9 @@ interface UtviklerProps {
     vedtaksperiodeId: string;
     fødselsnummer: string;
     personPseudoId: string;
-    hendelser: ApiHendelse[];
 }
 
-export function Utvikler({ vedtaksperiodeId, fødselsnummer, personPseudoId, hendelser }: UtviklerProps) {
+export function Utvikler({ vedtaksperiodeId, fødselsnummer, personPseudoId }: UtviklerProps) {
     const { data, isPending, error } = useSpleisVedtaksperiodeQuery(vedtaksperiodeId, fødselsnummer);
     const [valgtTab, setValgtTab] = useState('spleisdata');
 
@@ -82,7 +80,11 @@ export function Utvikler({ vedtaksperiodeId, fødselsnummer, personPseudoId, hen
                     </Tabs.Panel>
                     <Tabs.Panel value="handlinger">
                         <Box paddingBlock="space-16">
-                            <Handlinger vedtaksperiode={data} fødselsnummer={fødselsnummer} hendelser={hendelser} />
+                            <Handlinger
+                                vedtaksperiode={data}
+                                fødselsnummer={fødselsnummer}
+                                personPseudoId={personPseudoId}
+                            />
                         </Box>
                     </Tabs.Panel>
                 </Tabs>

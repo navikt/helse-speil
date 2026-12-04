@@ -21,7 +21,9 @@ const vedtaksperiode: SpleisVedtaksperiode = {
 
 describe('Handlinger', () => {
     it('viser påminnelse som standard og bytter til forkasting når den velges', async () => {
-        render(<Handlinger vedtaksperiode={vedtaksperiode} fødselsnummer="12345678910" />);
+        render(
+            <Handlinger vedtaksperiode={vedtaksperiode} fødselsnummer="12345678910" personPseudoId="en-pseudo-id" />,
+        );
 
         expect(screen.getByRole('button', { name: 'Påminn vedtaksperiode' })).toBeInTheDocument();
 

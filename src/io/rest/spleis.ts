@@ -59,6 +59,39 @@ export function useSpleisHendelseQuery(meldingsreferanse?: string) {
     );
 }
 
+export type SpleisInntektsmelding = {
+    meldingsreferanseId: string;
+    mottattDato: string;
+    førsteFraværsdag: string | null;
+    arbeidsgiverperioder: { fom: string; tom: string }[];
+    inntektsdato: string | null;
+    beregnetInntekt: number;
+};
+
+export function useSpleisInntektsmeldingerQuery(
+    personPseudoId: string,
+    fom: string,
+    tom: string,
+    organisasjonsnummer: string,
+) {
+    return useQuery(
+        withDefaultQueryOptions({
+            queryKey: [
+                '/api/spleis/personer/{personPseudoId}/inntektsmeldinger',
+                personPseudoId,
+                fom,
+                tom,
+                organisasjonsnummer,
+            ] as const,
+            queryFn: ({ signal }) =>
+                getJson<SpleisInntektsmelding[]>(
+                    `/api/spleis/personer/${encodeURIComponent(personPseudoId)}/inntektsmeldinger?${new URLSearchParams({ fom, tom, organisasjonsnummer })}`,
+                    { signal },
+                ),
+        }),
+    );
+}
+
 export function useSpleisSerialisertPersonQuery(fødselsnummer?: string) {
     return useQuery(
         withDefaultQueryOptions({

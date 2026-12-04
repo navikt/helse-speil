@@ -1,5 +1,4 @@
-import { ApiHendelse, ApiHendelsetype, ApiInntektsmeldingType } from '@io/rest/generated/spesialist.schemas';
-import { SpleisVedtaksperiode } from '@io/rest/spleis';
+import { SpleisInntektsmelding, SpleisVedtaksperiode } from '@io/rest/spleis';
 import { render, screen } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 
@@ -22,52 +21,58 @@ const vedtaksperiode: SpleisVedtaksperiode = {
     vilkårsgrunnlag: null,
 };
 
-const inntektsmeldinger: ApiHendelse[] = [
+const inntektsmeldinger: SpleisInntektsmelding[] = [
     {
-        id: 'nyeste-inntektsmelding',
-        hendelsetype: ApiHendelsetype.INNTEKTSMELDING,
+        meldingsreferanseId: 'nyeste-inntektsmelding',
         mottattDato: '2026-02-02T12:00:00',
+        førsteFraværsdag: null,
+        arbeidsgiverperioder: [],
+        inntektsdato: null,
         beregnetInntekt: 35000,
-        type: ApiInntektsmeldingType.ApiInntektsmelding,
     },
     {
-        id: 'valgt-inntektsmelding',
-        hendelsetype: ApiHendelsetype.INNTEKTSMELDING,
+        meldingsreferanseId: 'valgt-inntektsmelding',
         mottattDato: '2026-02-01T12:00:00',
+        førsteFraværsdag: '2026-01-01',
+        arbeidsgiverperioder: [{ fom: '2026-01-01', tom: '2026-01-16' }],
+        inntektsdato: '2026-01-01',
         beregnetInntekt: 30000,
-        type: ApiInntektsmeldingType.ApiInntektsmelding,
     },
 ];
 
 const fødselsnummer = '12345678910';
+const personPseudoId = '0e4ec8b1-8fad-4003-b4a4-69d90be4eee0';
 
 describe('KnyttTilInntektsmelding', () => {
     beforeEach(() => {
-        fetchMock.mockImplementation((input) =>
-            Promise.resolve(
-                String(input).startsWith('/api/spleis/hendelse-json/')
-                    ? jsonResponse({ inntektsdato: '2026-01-01' })
-                    : jsonResponse({
-                          meldinger: [
-                              { id: 'en-melding-id', tidspunkt: '2026-10-09T12:00:00', melding: {}, metadata: {} },
-                          ],
-                      }),
-            ),
-        );
+        svarMed(inntektsmeldinger);
     });
 
-    it('viser inntektsdato fra den lagrede inntektsmeldingen', async () => {
+    it('henter inntektsmeldingene som overlapper perioden hos samme arbeidsgiver', async () => {
         render(
             <KnyttTilInntektsmelding
                 vedtaksperiode={vedtaksperiode}
                 fødselsnummer={fødselsnummer}
-                hendelser={inntektsmeldinger}
+                personPseudoId={personPseudoId}
             />,
         );
 
         expect(
-            await screen.findByRole('radio', { name: /Inntektsdato: 01\.01\.2026.*valgt-inntektsmelding/ }),
+            await screen.findByRole('radio', {
+                name: /Første fraværsdag: 01\.01\.2026 · Arbeidsgiverperiode: 01\.01\.2026–16\.01\.2026 · Inntektsdato: 01\.01\.2026.*valgt-inntektsmelding/,
+            }),
         ).toBeInTheDocument();
+        expect(
+            screen.getByRole('radio', { name: /Arbeidsgiverperiode: ikke oppgitt.*nyeste-inntektsmelding/ }),
+        ).toBeChecked();
+
+        const url = new URL(String(fetchMock.mock.calls[0]![0]), 'http://localhost');
+        expect(url.pathname).toBe(`/api/spleis/personer/${personPseudoId}/inntektsmeldinger`);
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+            fom: '2026-01-01',
+            tom: '2026-01-31',
+            organisasjonsnummer: '987654321',
+        });
     });
 
     it('sender valgt meldingsreferanse uten arbeidsgivernummer i meldingen', async () => {
@@ -75,11 +80,11 @@ describe('KnyttTilInntektsmelding', () => {
             <KnyttTilInntektsmelding
                 vedtaksperiode={vedtaksperiode}
                 fødselsnummer={fødselsnummer}
-                hendelser={inntektsmeldinger}
+                personPseudoId={personPseudoId}
             />,
         );
 
-        await userEvent.click(screen.getByRole('radio', { name: /Meldingsreferanse: valgt-inntektsmelding/ }));
+        await userEvent.click(await screen.findByRole('radio', { name: /Meldingsreferanse: valgt-inntektsmelding/ }));
         await userEvent.type(screen.getByLabelText('Begrunnelse'), 'Knytter riktig inntektsmelding til perioden');
         await userEvent.click(screen.getByRole('button', { name: 'Knytt til inntektsmelding' }));
 
@@ -99,12 +104,17 @@ describe('KnyttTilInntektsmelding', () => {
         });
     });
 
-    it('viser beskjed og ingen knapp når perioden ikke har inntektsmeldinger', async () => {
+    it('viser beskjed og ingen knapp når ingen inntektsmeldinger overlapper perioden', async () => {
+        svarMed([]);
         render(
-            <KnyttTilInntektsmelding vedtaksperiode={vedtaksperiode} fødselsnummer={fødselsnummer} hendelser={[]} />,
+            <KnyttTilInntektsmelding
+                vedtaksperiode={vedtaksperiode}
+                fødselsnummer={fødselsnummer}
+                personPseudoId={personPseudoId}
+            />,
         );
 
-        expect(await screen.findByText('Fant ingen inntektsmeldinger i hendelsene for perioden')).toBeInTheDocument();
+        expect(await screen.findByText('Fant ingen inntektsmeldinger som overlapper perioden')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Knytt til inntektsmelding' })).not.toBeInTheDocument();
     });
 
@@ -113,19 +123,35 @@ describe('KnyttTilInntektsmelding', () => {
             <Handlinger
                 vedtaksperiode={{ ...vedtaksperiode, tilstand: 'AVVENTER_GODKJENNING' }}
                 fødselsnummer={fødselsnummer}
-                hendelser={inntektsmeldinger}
+                personPseudoId={personPseudoId}
             />,
         );
 
         expect(screen.queryByRole('option', { name: 'Knytt til inntektsmelding' })).not.toBeInTheDocument();
 
         rerender(
-            <Handlinger vedtaksperiode={vedtaksperiode} fødselsnummer={fødselsnummer} hendelser={inntektsmeldinger} />,
+            <Handlinger
+                vedtaksperiode={vedtaksperiode}
+                fødselsnummer={fødselsnummer}
+                personPseudoId={personPseudoId}
+            />,
         );
 
         expect(screen.getByRole('option', { name: 'Knytt til inntektsmelding' })).toBeInTheDocument();
     });
 });
+
+function svarMed(svar: SpleisInntektsmelding[]) {
+    fetchMock.mockImplementation((input) =>
+        Promise.resolve(
+            String(input).startsWith('/api/spleis/personer/')
+                ? jsonResponse(svar)
+                : jsonResponse({
+                      meldinger: [{ id: 'en-melding-id', tidspunkt: '2026-10-09T12:00:00', melding: {}, metadata: {} }],
+                  }),
+        ),
+    );
+}
 
 function sendteMeldinger() {
     return fetchMock.mock.calls.filter(([input]) => String(input) === '/api/spout/melding').map(([, init]) => init!);

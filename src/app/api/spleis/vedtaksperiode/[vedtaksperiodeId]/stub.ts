@@ -20,11 +20,11 @@ export async function stub(request: NextRequest, params: Promise<{ vedtaksperiod
             testperiode?.periodetilstand === ApiPeriodetilstand.AvventerInntektsopplysninger
                 ? 'AVVENTER_INNTEKTSMELDING'
                 : 'AVVENTER_GODKJENNING',
-        skjæringstidspunkt: '2026-01-01',
-        fom: '2026-01-01',
-        tom: '2026-01-31',
-        sykmeldingFom: '2026-01-01',
-        sykmeldingTom: '2026-01-31',
+        skjæringstidspunkt: testperiode?.skjaeringstidspunkt ?? '2026-01-01',
+        fom: testperiode?.fom ?? '2026-01-01',
+        tom: testperiode?.tom ?? '2026-01-31',
+        sykmeldingFom: testperiode?.fom ?? '2026-01-01',
+        sykmeldingTom: testperiode?.tom ?? '2026-01-31',
         opprettet: '2026-02-01T10:00:00',
         oppdatert: '2026-02-01T12:00:00',
         vilkårsgrunnlag: { rettighetskategoriId: '5f0c1b2a-3d4e-4f60-8a7b-9c0d1e2f3a4b' },
