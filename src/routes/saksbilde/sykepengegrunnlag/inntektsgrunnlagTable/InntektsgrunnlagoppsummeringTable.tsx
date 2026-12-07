@@ -1,3 +1,5 @@
+import { ReactElement, ReactNode } from 'react';
+
 import { BodyShort, Table } from '@navikt/ds-react';
 
 import { somPenger } from '@utils/locale';
@@ -16,20 +18,42 @@ export const InntektsgrunnlagoppsummeringTable = ({
     omregnetÅrsinntekt,
     sammenligningsgrunnlag,
     avviksprosent,
-}: InntektsgrunnlagoppsummeringTableProps) => {
+}: InntektsgrunnlagoppsummeringTableProps) => (
+    <InntektsgrunnlagoppsummeringLayout
+        omregnetÅrsinntekt={<BodyShort>{somPenger(omregnetÅrsinntekt)}</BodyShort>}
+        sammenligningsgrunnlag={<BodyShort>{somPenger(sammenligningsgrunnlag)}</BodyShort>}
+        avvik={
+            <BodyShort weight="semibold">
+                {avviksprosent != undefined ? avviksprosentVisning(avviksprosent) : '-'}
+            </BodyShort>
+        }
+    />
+);
+
+interface InntektsgrunnlagoppsummeringLayoutProps {
+    omregnetÅrsinntekt: ReactNode;
+    sammenligningsgrunnlag: ReactNode;
+    avvik: ReactNode;
+}
+
+export function InntektsgrunnlagoppsummeringLayout({
+    omregnetÅrsinntekt,
+    sammenligningsgrunnlag,
+    avvik,
+}: InntektsgrunnlagoppsummeringLayoutProps): ReactElement {
     return (
         <Table className={cn(styles.Table, styles.inntektsgrunnlagoppsummeringTable)}>
             <Table.Body className={styles.InntektsgrunnlagTableBody}>
                 <Table.Row className={styles.oppsummeringRow}>
                     <TableCellText text="Total omregnet årsinntekt" />
                     <Table.DataCell align="right" className={styles.pengeCell}>
-                        <BodyShort>{somPenger(omregnetÅrsinntekt)}</BodyShort>
+                        {omregnetÅrsinntekt}
                     </Table.DataCell>
                 </Table.Row>
                 <Table.Row className={styles.oppsummeringRow}>
                     <TableCellText text="Total rapportert årsinntekt" />
                     <Table.DataCell align="right" className={styles.pengeCell}>
-                        <BodyShort>{somPenger(sammenligningsgrunnlag)}</BodyShort>
+                        {sammenligningsgrunnlag}
                     </Table.DataCell>
                 </Table.Row>
             </Table.Body>
@@ -37,15 +61,13 @@ export const InntektsgrunnlagoppsummeringTable = ({
                 <Table.Row>
                     <TableCellBold text="Utregnet avvik" />
                     <Table.DataCell align="right" className={styles.pengeCell}>
-                        <BodyShort weight="semibold">
-                            {avviksprosent != undefined ? avviksprosentVisning(avviksprosent) : '-'}
-                        </BodyShort>
+                        {avvik}
                     </Table.DataCell>
                 </Table.Row>
             </tfoot>
         </Table>
     );
-};
+}
 
 interface TableCellTextProps {
     text: string;

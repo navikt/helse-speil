@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, ReactElement, SetStateAction } from 'react';
 
 import { BodyShort, Detail, Table } from '@navikt/ds-react';
 
@@ -30,20 +30,7 @@ export const InntektsgrunnlagTable = ({
     skjønnsmessigFastsattÅrlig,
 }: InntektsgrunnlagTableProps) => (
     <Table className={styles.Table}>
-        <Table.Header>
-            <Table.Row>
-                <HeaderCellBold />
-                <HeaderCellBold text="Inntektsgrunnlag" />
-                <HeaderCellBold text="Sammenligningsgr." />
-                <HeaderCellBold text="Skjønnsfastsatt" />
-            </Table.Row>
-            <Table.Row>
-                <HeaderCellText text="Inntektskilde" />
-                <HeaderCellText text="Omregnet årsinntekt" />
-                <HeaderCellText text="Rapportert årsinntekt" />
-                <HeaderCellText text="Sykepengegrunnlag" />
-            </Table.Row>
-        </Table.Header>
+        <InntektsgrunnlagTableHeader />
         <Table.Body className={styles.InntektsgrunnlagTableBody}>
             {inntekter.map((inntekt, index) => (
                 <Inntektssammenligning
@@ -71,6 +58,25 @@ export const InntektsgrunnlagTable = ({
         </tfoot>
     </Table>
 );
+
+export function InntektsgrunnlagTableHeader(): ReactElement {
+    return (
+        <Table.Header>
+            <Table.Row>
+                <HeaderCellBold />
+                <HeaderCellBold text="Inntektsgrunnlag" />
+                <HeaderCellBold text="Sammenligningsgr." />
+                <HeaderCellBold text="Skjønnsfastsatt" />
+            </Table.Row>
+            <Table.Row>
+                <HeaderCellText text="Inntektskilde" />
+                <HeaderCellText text="Omregnet årsinntekt" />
+                <HeaderCellText text="Rapportert årsinntekt" />
+                <HeaderCellText text="Sykepengegrunnlag" />
+            </Table.Row>
+        </Table.Header>
+    );
+}
 
 interface HeaderCellBoldProps {
     text?: string;

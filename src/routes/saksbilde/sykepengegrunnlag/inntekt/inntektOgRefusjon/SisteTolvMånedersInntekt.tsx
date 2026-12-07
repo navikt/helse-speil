@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { ReactElement } from 'react';
 
 import { Detail, HStack } from '@navikt/ds-react';
 
@@ -60,12 +61,7 @@ export const SisteTolvMånedersInntekt = ({
 
     return (
         <>
-            <HStack gap="space-8" align="center">
-                <Detail as="h2" uppercase weight="semibold" textColor="subtle">
-                    RAPPORTERT SISTE {antallMåneder} MÅNEDER
-                </Detail>
-                <Kilde type={ApiInntektskilde.AORDNINGEN}>{kildeForkortelse(ApiInntektskilde.AORDNINGEN)}</Kilde>
-            </HStack>
+            <RapportertSisteMånederTittel antallMåneder={antallMåneder} />
             <SisteTolvMånederTabell
                 sisteXmåneder={sisteXmåneder}
                 harInntekterForSammenligningsgrunnlag={harInntekterForSammenligningsgrunnlag}
@@ -83,3 +79,14 @@ export const SisteTolvMånedersInntekt = ({
         </>
     );
 };
+
+export function RapportertSisteMånederTittel({ antallMåneder }: { antallMåneder: number }): ReactElement {
+    return (
+        <HStack gap="space-8" align="center">
+            <Detail as="h2" uppercase weight="semibold" textColor="subtle">
+                RAPPORTERT SISTE {antallMåneder} MÅNEDER
+            </Detail>
+            <Kilde type={ApiInntektskilde.AORDNINGEN}>{kildeForkortelse(ApiInntektskilde.AORDNINGEN)}</Kilde>
+        </HStack>
+    );
+}

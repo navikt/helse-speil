@@ -19,15 +19,7 @@ export const Refusjonsoversikt = ({ refusjon, lokaleRefusjonsopplysninger }: Ref
         <Box marginBlock="space-24">
             <Label size="small">Refusjon</Label>
             <Table className={styles.Table} size="small">
-                <Table.Header>
-                    <Table.Row>
-                        <Table.HeaderCell className={styles.nowrap}>Fra og med dato</Table.HeaderCell>
-                        <Table.HeaderCell className={styles.nowrap}>Til og med dato</Table.HeaderCell>
-                        <Table.HeaderCell align="right" className={styles.nowrap}>
-                            Refusjonsbeløp
-                        </Table.HeaderCell>
-                    </Table.Row>
-                </Table.Header>
+                <RefusjonTableHeader />
                 <Table.Body>
                     {refusjonIVisning.map((refusjonsopplysning, i) => (
                         <Refusjonslinje
@@ -47,3 +39,17 @@ export const Refusjonsoversikt = ({ refusjon, lokaleRefusjonsopplysninger }: Ref
         </Box>
     );
 };
+
+export function RefusjonTableHeader(): ReactElement {
+    return (
+        <Table.Header>
+            <Table.Row>
+                <Table.HeaderCell className={styles.nowrap}>Fra og med dato</Table.HeaderCell>
+                <Table.HeaderCell className={styles.nowrap}>Til og med dato</Table.HeaderCell>
+                <Table.HeaderCell align="right" className={styles.nowrap}>
+                    Refusjonsbeløp
+                </Table.HeaderCell>
+            </Table.Row>
+        </Table.Header>
+    );
+}

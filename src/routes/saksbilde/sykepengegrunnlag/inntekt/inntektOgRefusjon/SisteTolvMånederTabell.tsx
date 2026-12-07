@@ -41,17 +41,9 @@ export function SisteTolvMånederTabell({
     return (
         <VStack gap="space-8" align="start">
             <Table size="small" className={styles.table}>
-                <TableHeader>
-                    <TableRow>
-                        <TableHeaderCell />
-                        <TableHeaderCell className={styles.textRight}>§ 8-28</TableHeaderCell>
-                        {harInntekterForSammenligningsgrunnlag ? (
-                            <TableHeaderCell className={styles.textRight}>§ 8-30</TableHeaderCell>
-                        ) : (
-                            <TableHeaderCell />
-                        )}
-                    </TableRow>
-                </TableHeader>
+                <SisteTolvMånederTableHeader
+                    harInntekterForSammenligningsgrunnlag={harInntekterForSammenligningsgrunnlag}
+                />
                 <TableBody>
                     <TableRow className={styles.gjennomsnittRow}>
                         <TableDataCell className={styles.bold}>Gjennomsnitt siste 3 mnd</TableDataCell>
@@ -96,6 +88,26 @@ export function SisteTolvMånederTabell({
                 </Button>
             )}
         </VStack>
+    );
+}
+
+export function SisteTolvMånederTableHeader({
+    harInntekterForSammenligningsgrunnlag,
+}: {
+    harInntekterForSammenligningsgrunnlag: boolean;
+}): ReactElement {
+    return (
+        <TableHeader>
+            <TableRow>
+                <TableHeaderCell />
+                <TableHeaderCell className={styles.textRight}>§ 8-28</TableHeaderCell>
+                {harInntekterForSammenligningsgrunnlag ? (
+                    <TableHeaderCell className={styles.textRight}>§ 8-30</TableHeaderCell>
+                ) : (
+                    <TableHeaderCell />
+                )}
+            </TableRow>
+        </TableHeader>
     );
 }
 

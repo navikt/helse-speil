@@ -1,9 +1,10 @@
 import { ReactElement } from 'react';
 
-import { Alert, Skeleton } from '@navikt/ds-react';
+import { LocalAlert } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { ApiBeregnetPeriode, ApiGhostPeriode, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
+import { SykepengegrunnlagSkeleton } from '@saksbilde/sykepengegrunnlag/SykepengegrunnlagSkeleton';
 import { SykepengegrunnlagSelvstendig } from '@saksbilde/sykepengegrunnlag/sykepengegrunnlagvisninger/spleis/selvstendig/SykepengegrunnlagSelvstendig';
 import { useVilkårsgrunnlagISykefraværstilfellet } from '@saksbilde/sykepengegrunnlag/useVilkårsgrunnlagISykefraværstilfellet';
 import { useAktivtInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
@@ -26,7 +27,7 @@ const SykepengegrunnlagContainer = ({ person, periode }: SykepengegrunnlagProps)
     const inntektsforhold = useAktivtInntektsforhold(person);
 
     if (!inntektsforhold) return null;
-    if (isLoading) return <Skeleton variant="rectangle" height={400} />;
+    if (isLoading) return <SykepengegrunnlagSkeleton />;
     if (isError) return <SykepengegrunnlagError />;
 
     switch (vilkårsgrunnlag?.type) {
@@ -70,9 +71,9 @@ const SykepengegrunnlagContainer = ({ person, periode }: SykepengegrunnlagProps)
 };
 
 const SykepengegrunnlagError = (): ReactElement => (
-    <Alert variant="error" size="small">
+    <LocalAlert status="error" size="small">
         Noe gikk galt. Kan ikke vise sykepengegrunnlag for denne perioden.
-    </Alert>
+    </LocalAlert>
 );
 
 export const Sykepengegrunnlag = ({ person, periode }: SykepengegrunnlagProps): ReactElement => (
