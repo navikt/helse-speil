@@ -1,7 +1,7 @@
 import { ReactElement } from 'react';
 
 import { PersonPencilIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Button, Detail, HStack, Label, Skeleton, Table } from '@navikt/ds-react';
+import { BodyShort, Box, Button, Detail, HStack, Label, Skeleton, Table, VStack } from '@navikt/ds-react';
 
 import { Kilde } from '@components/Kilde';
 import { Arbeidsgiverikon } from '@components/ikoner/Arbeidsgiverikon';
@@ -14,7 +14,7 @@ import { InntektsgrunnlagTableHeader } from '@saksbilde/sykepengegrunnlag/inntek
 import { InntektsgrunnlagoppsummeringLayout } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/InntektsgrunnlagoppsummeringTable';
 import { InntektssammenligningLayout } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/Inntektssammenligning';
 import panelStyles from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/SykepengegrunnlagPanel.module.css';
-import { TableCellWrapper } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/TableCellWrapper';
+import { TableCell } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/TableCell';
 import grenseStyles from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/sykepengegrunnlagsgrenseView/SykepengegrunnlagsgrenseView.module.css';
 import { RefusjonTableHeader } from '@saksbilde/sykepengegrunnlag/refusjon/Refusjonsoversikt';
 import refusjonStyles from '@saksbilde/sykepengegrunnlag/refusjon/Refusjonsoversikt.module.css';
@@ -37,7 +37,7 @@ export function SykepengegrunnlagSkeleton(): ReactElement {
                             navn={<Plassholder tekst="Arbeidsgiver AS" />}
                             omregnetÅrsinntekt={<Plassholder tekst={BELØP} />}
                             sammenligningsgrunnlag={<Plassholder tekst={BELØP} />}
-                            skjønnsfastsatt={<Plassholder tekst={BELØP} />}
+                            skjønnsfastsatt={<BodyShort>-</BodyShort>}
                         />
                     </Table.Body>
                     <tfoot>
@@ -47,7 +47,7 @@ export function SykepengegrunnlagSkeleton(): ReactElement {
                             </Table.DataCell>
                             <BeløpCell semibold />
                             <BeløpCell semibold />
-                            <BeløpCell semibold />
+                            <TableCell content={<BodyShort weight="semibold">-</BodyShort>} />
                         </Table.Row>
                     </tfoot>
                 </Table>
@@ -56,20 +56,22 @@ export function SykepengegrunnlagSkeleton(): ReactElement {
                     sammenligningsgrunnlag={<Plassholder tekst={BELØP} />}
                     avvik={<Plassholder tekst="0,0 %" semibold />}
                 />
-                <div className={skjønnsfastsettingStyles.formWrapper}>
-                    <div className={skjønnsfastsettingHeaderStyles.header}>
-                        <BodyShort weight="semibold" className={skjønnsfastsettingHeaderStyles.label}>
-                            Sykepengegrunnlag
-                        </BodyShort>
-                        <div className={skjønnsfastsettingHeaderStyles.beløp}>
-                            <Plassholder tekst={BELØP} />
+                <VStack gap="space-8">
+                    <div className={skjønnsfastsettingStyles.formWrapper}>
+                        <div className={skjønnsfastsettingHeaderStyles.header}>
+                            <BodyShort weight="semibold" className={skjønnsfastsettingHeaderStyles.label}>
+                                Sykepengegrunnlag
+                            </BodyShort>
+                            <div className={skjønnsfastsettingHeaderStyles.beløp}>
+                                <Plassholder tekst={BELØP} />
+                            </div>
                         </div>
                     </div>
-                </div>
-                <Detail className={grenseStyles.Detail}>
-                    Grunnbeløp (G) ved skjæringstidspunkt:&nbsp;
-                    <Skeleton as="span">130 160 kr</Skeleton>
-                </Detail>
+                    <Detail className={grenseStyles.Detail}>
+                        Grunnbeløp (G) ved skjæringstidspunkt:&nbsp;
+                        <Skeleton as="span">130 160 kr</Skeleton>
+                    </Detail>
+                </VStack>
             </div>
             <span className={spleisStyles.strek} />
             <Box background="accent-soft" className={inntektStyles.inntekt}>
@@ -153,11 +155,7 @@ function Plassholder({ tekst, semibold = false }: { tekst: string; semibold?: bo
 }
 
 function BeløpCell({ semibold = false }: { semibold?: boolean }): ReactElement {
-    return (
-        <Table.DataCell>
-            <TableCellWrapper content={<Plassholder tekst={BELØP} semibold={semibold} />} />
-        </Table.DataCell>
-    );
+    return <TableCell content={<Plassholder tekst={BELØP} semibold={semibold} />} />;
 }
 
 function MånedRow(): ReactElement {
