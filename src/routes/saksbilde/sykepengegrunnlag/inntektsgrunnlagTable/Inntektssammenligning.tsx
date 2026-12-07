@@ -1,4 +1,4 @@
-import { BodyShort, HStack, Tooltip } from '@navikt/ds-react';
+import { BodyShort, HStack, Table, Tooltip } from '@navikt/ds-react';
 
 import { Inntektsforholdnavn } from '@components/Inntektsforholdnavn';
 import { Kilde } from '@components/Kilde';
@@ -54,8 +54,12 @@ export const Inntektssammenligning = ({
     const { inntektsendringer, arbeidsforholdendringer } = useEndringerForPeriode(endringer, person);
 
     return (
-        <tr className={cn(styles.arbeidsgiverRow, erGjeldende && styles.erGjeldende)} onClick={onSetAktivInntektskilde}>
-            <td>
+        <Table.Row
+            className={cn(styles.arbeidsgiverRow, erGjeldende && styles.erGjeldende)}
+            shadeOnHover={false}
+            onClick={onSetAktivInntektskilde}
+        >
+            <Table.DataCell>
                 <HStack
                     gap="space-12"
                     align="center"
@@ -77,7 +81,7 @@ export const Inntektssammenligning = ({
                         maxWidth="130px"
                     />
                 </HStack>
-            </td>
+            </Table.DataCell>
             <TableCell
                 content={
                     <OmregnetÅrsinntektContent
@@ -106,7 +110,7 @@ export const Inntektssammenligning = ({
                     />
                 }
             />
-        </tr>
+        </Table.Row>
     );
 };
 
