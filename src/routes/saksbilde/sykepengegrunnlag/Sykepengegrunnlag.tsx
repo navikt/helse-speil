@@ -1,16 +1,16 @@
 import { ReactElement } from 'react';
 
-import { Alert } from '@navikt/ds-react';
+import { Alert, Skeleton } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { ApiBeregnetPeriode, ApiGhostPeriode, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
 import { SykepengegrunnlagSelvstendig } from '@saksbilde/sykepengegrunnlag/sykepengegrunnlagvisninger/spleis/selvstendig/SykepengegrunnlagSelvstendig';
+import { useVilkårsgrunnlagISykefraværstilfellet } from '@saksbilde/sykepengegrunnlag/useVilkårsgrunnlagISykefraværstilfellet';
 import { useAktivtInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
 import { isArbeidsgiver, isBeregnetPeriode, isSelvstendigNaering } from '@utils/typeguards';
 
 import { SykepengegrunnlagFraInfogtrygd } from './sykepengegrunnlagvisninger/infotrygd/SykepengegrunnlagFraInfotrygd';
 import { SykepengegrunnlagFraSpleis } from './sykepengegrunnlagvisninger/spleis/SykepengegrunnlagFraSpleis';
-import { useVilkårsgrunnlag } from './useVilkårsgrunnlag';
 
 type SykepengegrunnlagProps = {
     person: ApiSaksbildePerson;
@@ -18,10 +18,16 @@ type SykepengegrunnlagProps = {
 };
 
 const SykepengegrunnlagContainer = ({ person, periode }: SykepengegrunnlagProps): ReactElement | null => {
-    const vilkårsgrunnlag = useVilkårsgrunnlag(person, periode);
+    const { vilkårsgrunnlag, isLoading, isError } = useVilkårsgrunnlagISykefraværstilfellet(
+        person,
+        periode.vilkarsgrunnlagId,
+        periode.skjaeringstidspunkt,
+    );
     const inntektsforhold = useAktivtInntektsforhold(person);
 
     if (!inntektsforhold) return null;
+    if (isLoading) return <Skeleton variant="rectangle" height={400} />;
+    if (isError) return <SykepengegrunnlagError />;
 
     switch (vilkårsgrunnlag?.type) {
         case 'ApiVilkårsgrunnlagSpleisV2':

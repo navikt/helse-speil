@@ -5,18 +5,17 @@ import {
     ApiInntektskilde,
     ApiOmregnetArsinntekt,
     ApiSaksbildePerson,
-    ApiVilkårsgrunnlagSpleisV2,
 } from '@io/rest/generated/spesialist.schemas';
 import { OmregnetÅrsinntekt } from '@saksbilde/sykepengegrunnlag/inntekt/inntektOgRefusjon/OmregetÅrsinntekt';
 import { OverstyrArbeidsforholdUtenSykdom } from '@saksbilde/sykepengegrunnlag/overstyring/OverstyrArbeidsforholdUtenSykdom';
 import { Refusjonsoversikt } from '@saksbilde/sykepengegrunnlag/refusjon/Refusjonsoversikt';
+import { useVilkårsgrunnlagISykefraværstilfellet } from '@saksbilde/sykepengegrunnlag/useVilkårsgrunnlagISykefraværstilfellet';
 import {
     harSykefraværMedSkjæringstidspunkt,
     useLokaleRefusjonsopplysninger,
     useLokaltMånedsbeløp,
 } from '@state/inntektsforhold/arbeidsgiver';
 import { useOverstyringerForInntektsforhold } from '@state/overstyringer';
-import { getVilkårsgrunnlag } from '@state/utils';
 import { Refusjonsopplysning } from '@typer/overstyring';
 import { DateString } from '@typer/shared';
 
@@ -63,11 +62,10 @@ export const InntektOgRefusjonVisning = ({
     const lokaltMånedsbeløp = useLokaltMånedsbeløp(organisasjonsnummer, skjæringstidspunkt);
     const utenSykefravær = !harSykefraværMedSkjæringstidspunkt(arbeidsgiver, skjæringstidspunkt);
     const erInntektskildeAordningen = omregnetÅrsinntekt?.kilde === ApiInntektskilde.AORDNINGEN;
+    const { vilkårsgrunnlag } = useVilkårsgrunnlagISykefraværstilfellet(person, vilkårsgrunnlagId, skjæringstidspunkt);
     const skalVise12mnd828 =
-        Number(
-            (getVilkårsgrunnlag(person, vilkårsgrunnlagId) as ApiVilkårsgrunnlagSpleisV2)?.avviksvurdering
-                ?.avviksprosent ?? 0,
-        ) > 25;
+        vilkårsgrunnlag?.type === 'ApiVilkårsgrunnlagSpleisV2' &&
+        Number(vilkårsgrunnlag.avviksvurdering?.avviksprosent ?? 0) > 25;
 
     function finnInntektFraAOrdningen(): ApiInntektFraAOrdningen[] | undefined {
         if (

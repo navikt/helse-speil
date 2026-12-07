@@ -21,11 +21,13 @@ import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
 import { enBeregnetPeriode, enUberegnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
+import { etSpleisgrunnlag } from '@test-data/spleisVilkarsgrunnlag';
 import { enTotrinnsvurdering } from '@test-data/totrinnsvurdering';
 import { etVilkårsgrunnlagFraSpleis } from '@test-data/vilkårsgrunnlag';
-import { render, screen, within } from '@test-utils';
+import { render, screen, waitFor, within } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 
+import { fetchMock, jsonResponse } from '../../../../vitest.setup';
 import { Inngangsvilkår, InngangsvilkårWithContent } from './Inngangsvilkår';
 
 vi.mock('@state/periode');
@@ -394,29 +396,56 @@ describe('Inngangsvilkår', () => {
             medlemskapQuery.data = medlemskapssvar(ApiMedlemskapsstatus.UAVKLART_MED_BRUKERSPORSMAAL, automatiskKilde);
             (useGetPerson as Mock).mockReturnValue({ data: { fødselsdato: '1900-01-01' } });
             (useNyttSaksbildeoppsett as Mock).mockReturnValue(true);
+            fetchMock.mockImplementation((input) => {
+                const url = String(input);
+                if (url.endsWith('/avviksvurdering')) return Promise.resolve(jsonResponse({ avviksvurdering: null }));
+                if (url.endsWith('/refusjoner')) return Promise.resolve(jsonResponse([]));
+                if (url.endsWith(`/vilkarsgrunnlag/${vilkårsgrunnlag.id}`))
+                    return Promise.resolve(
+                        jsonResponse(etSpleisgrunnlag({ id: vilkårsgrunnlag.id, skjaeringstidspunkt: '2020-01-01' })),
+                    );
+                return Promise.resolve(jsonResponse({ status: 404 }, 404));
+            });
         });
 
-        it.each(valgbarePerioder)('vises når den valgte perioden er $periodetype', ({ valgtPeriode }) => {
+        it.each(valgbarePerioder)('vises når den valgte perioden er $periodetype', async ({ valgtPeriode }) => {
             (useActivePeriod as Mock).mockReturnValue(valgtPeriode);
             render(<Inngangsvilkår person={person} periode={periodeTilGodkjenning} />);
 
-            expect(vurderMedlemskapKnapp()).toBeInTheDocument();
+            expect(await vurderMedlemskapKnapp()).toBeInTheDocument();
         });
 
         it.each(valgbarePerioder)(
             'skjules når totrinnsvurderingen venter på beslutter og den valgte perioden er $periodetype',
-            ({ valgtPeriode }) => {
+            async ({ valgtPeriode }) => {
                 (useTotrinnsvurdering as Mock).mockReturnValue(enTotrinnsvurdering({ erBeslutteroppgave: true }));
                 (useActivePeriod as Mock).mockReturnValue(valgtPeriode);
                 render(<Inngangsvilkår person={person} periode={periodeTilGodkjenning} />);
 
-                expect(screen.getByRole('region', { name: 'Lovvalg og medlemskap' })).toBeInTheDocument();
-                expect(vurderMedlemskapKnapp()).not.toBeInTheDocument();
+                expect(await screen.findByRole('region', { name: 'Lovvalg og medlemskap' })).toBeInTheDocument();
+                expect(screen.queryByRole('button', { name: 'Vurder vilkår' })).not.toBeInTheDocument();
             },
         );
 
-        function vurderMedlemskapKnapp() {
-            return within(screen.getByRole('region', { name: 'Lovvalg og medlemskap' })).queryByRole('button', {
+        it('viser ingenting når grunnlaget i saksbildet ikke finnes hos spleis', async () => {
+            fetchMock.mockImplementation((input) =>
+                Promise.resolve(
+                    String(input).endsWith('/avviksvurdering')
+                        ? jsonResponse({ avviksvurdering: null })
+                        : jsonResponse({ status: 404 }, 404),
+                ),
+            );
+            (useActivePeriod as Mock).mockReturnValue(periodeTilGodkjenning);
+            const { container } = render(<Inngangsvilkår person={person} periode={periodeTilGodkjenning} />);
+
+            await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+            await waitFor(() => expect(container.querySelector('[class*="skeleton"]')).toBeNull());
+            expect(screen.queryByRole('region', { name: 'Lovvalg og medlemskap' })).not.toBeInTheDocument();
+            expect(screen.queryByText(/Noe gikk galt/)).not.toBeInTheDocument();
+        });
+
+        async function vurderMedlemskapKnapp() {
+            return within(await screen.findByRole('region', { name: 'Lovvalg og medlemskap' })).queryByRole('button', {
                 name: 'Vurder vilkår',
             });
         }

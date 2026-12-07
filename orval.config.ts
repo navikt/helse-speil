@@ -10,6 +10,7 @@ import {
     avslagsdagerOpenAPITransformer,
     medlemskapOpenAPITransformer,
     spesialistOpenAPITransformer,
+    spleisOpenAPITransformer,
     sporhundOpenAPITransformer,
     sykepengegrunnlagOpenAPITransformer,
     vilkarsprovingOpenAPITransformer,
@@ -136,6 +137,20 @@ export default defineConfig({
         output: {
             ...sharedOutput,
             target: 'src/io/rest/generated/sykepengegrunnlag/sykepengegrunnlag.ts',
+        },
+        hooks: sharedHooks,
+    },
+    spleis: {
+        input: {
+            // spleis-api kan ikke kjøres lokalt, så vi leser OpenAPI-snapshoten som testene i spleis holder oppdatert
+            target: 'https://raw.githubusercontent.com/navikt/helse-spleis/main/sykepenger-api/src/test/resources/openapi/spleis-api.json',
+            override: {
+                transformer: spleisOpenAPITransformer,
+            },
+        },
+        output: {
+            ...sharedOutput,
+            target: 'src/io/rest/generated/spleis/spleis.ts',
         },
         hooks: sharedHooks,
     },

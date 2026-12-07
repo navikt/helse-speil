@@ -17,7 +17,12 @@ import {
     useGetTildelingForPerson,
     useGetTotrinnsvurderingForPerson,
 } from '@io/rest/generated/personer/personer';
-import { ApiBehandling, ApiPeriode, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
+import {
+    ApiAvviksvurderingForVilkarsgrunnlag,
+    ApiBehandling,
+    ApiPeriode,
+    ApiSaksbildePerson,
+} from '@io/rest/generated/spesialist.schemas';
 import { QueryClient, QueryKey, hashKey, useQueryClient } from '@tanstack/react-query';
 
 const usePersonPseudoId = (): string | undefined => useParams<{ personPseudoId?: string }>().personPseudoId;
@@ -105,9 +110,31 @@ export const refetchPersondata = async (queryClient: QueryClient, personPseudoId
         getGetOverstyringerForPersonQueryKey(personPseudoId),
     ].map((nøkkel) => hashKey(nøkkel));
     await queryClient.refetchQueries({
-        predicate: (query) => nøkler.includes(query.queryHash) || erVedtaksperiodenøkkel(query.queryKey),
+        predicate: (query) =>
+            nøkler.includes(query.queryHash) ||
+            erVedtaksperiodenøkkel(query.queryKey) ||
+            erSykefraværstilfellenøkkel(query.queryKey, personPseudoId) ||
+            erManglendeAvviksvurdering(query.queryKey, query.state.data, personPseudoId),
     });
 };
+
+// Vilkårsgrunnlaget fra spleis endrer seg aldri, men refusjonene i sykefraværstilfellet kan endre seg
+function erSykefraværstilfellenøkkel(queryKey: QueryKey, personPseudoId: string): boolean {
+    return (
+        typeof queryKey[0] === 'string' &&
+        queryKey[0].startsWith(`/api/spleis/personer/${personPseudoId}/sykefravaerstilfeller/`)
+    );
+}
+
+// Avviksvurderingen kan komme etter at vilkårsgrunnlaget finnes, men endrer seg ikke når den først er gjort
+function erManglendeAvviksvurdering(queryKey: QueryKey, data: unknown, personPseudoId: string): boolean {
+    return (
+        typeof queryKey[0] === 'string' &&
+        queryKey[0].startsWith(`/api/spesialist/personer/${personPseudoId}/vilkarsgrunnlag/`) &&
+        queryKey[0].endsWith('/avviksvurdering') &&
+        (data as ApiAvviksvurderingForVilkarsgrunnlag | undefined)?.avviksvurdering == null
+    );
+}
 
 // Ressurser per vedtaksperiode lastes når de trengs, og alle som er i cachen refetches sammen med personen
 const vedtaksperioderessurs = /^\/api\/spesialist\/vedtaksperioder\/([^/]+)\/(risikovurdering|annullering)$/;

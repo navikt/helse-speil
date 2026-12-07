@@ -3,7 +3,7 @@ import { useParams } from 'next/navigation';
 import { PropsWithChildren, ReactElement, ReactNode, useEffect, useState } from 'react';
 
 import { Events } from '@navikt/analytics-types';
-import { Alert, BodyShort, Box, HStack, Heading, VStack } from '@navikt/ds-react';
+import { Alert, BodyShort, Box, HStack, Heading, Skeleton, VStack } from '@navikt/ds-react';
 
 import { ErrorBoundary } from '@components/ErrorBoundary';
 import { useRedigeringISykefraværstilfellet } from '@hooks/useRedigeringISykefraværstilfellet';
@@ -16,8 +16,8 @@ import {
     ApiVurdering,
 } from '@io/rest/generated/spesialist.schemas';
 import { sporHendelse } from '@observability/hendelser';
+import { useVilkårsgrunnlagISykefraværstilfellet } from '@saksbilde/sykepengegrunnlag/useVilkårsgrunnlagISykefraværstilfellet';
 import { useSerPåTidligereBehandling } from '@state/inntektsforhold/inntektsforhold';
-import { getRequiredVilkårsgrunnlag } from '@state/utils';
 import { DateString } from '@typer/shared';
 import { getFormattedDateString, getFormattedDatetimeString } from '@utils/date';
 
@@ -192,9 +192,15 @@ function InngangsvilkårContainer({ person, periode }: InngangsvilkårContainerP
     const serPåTidligereBehandling = redigering ? redigering.erEldreGrunnlag : serPåTidligereBehandlingAvPerioden;
     const { personPseudoId } = useParams<{ personPseudoId: string }>();
     const { data: apiPerson } = useGetPerson(personPseudoId);
-    const vilkårsgrunnlag = getRequiredVilkårsgrunnlag(person, periode.vilkarsgrunnlagId);
+    const { vilkårsgrunnlag, isLoading, isError } = useVilkårsgrunnlagISykefraværstilfellet(
+        person,
+        periode.vilkarsgrunnlagId,
+        periode.skjaeringstidspunkt,
+    );
 
-    if (!apiPerson) {
+    if (isLoading) return <Skeleton variant="rectangle" height={400} />;
+    if (isError) return <InngangsvilkårError />;
+    if (!apiPerson || !vilkårsgrunnlag) {
         return null;
     }
 
