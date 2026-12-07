@@ -5,7 +5,6 @@ import { BodyShort, Box, Button, Detail, HStack, Label, Skeleton, Table } from '
 
 import { Kilde } from '@components/Kilde';
 import { Arbeidsgiverikon } from '@components/ikoner/Arbeidsgiverikon';
-import { ApiInntektskilde } from '@io/rest/generated/spesialist.schemas';
 import inntektStyles from '@saksbilde/sykepengegrunnlag/inntekt/Inntekt.module.css';
 import readOnlyInntektStyles from '@saksbilde/sykepengegrunnlag/inntekt/inntektOgRefusjon/ReadOnlyInntekt.module.css';
 import { SisteTolvMånederTableHeader } from '@saksbilde/sykepengegrunnlag/inntekt/inntektOgRefusjon/SisteTolvMånederTabell';
@@ -13,7 +12,7 @@ import sisteTolvMånederStyles from '@saksbilde/sykepengegrunnlag/inntekt/inntek
 import { RapportertSisteMånederTittel } from '@saksbilde/sykepengegrunnlag/inntekt/inntektOgRefusjon/SisteTolvMånedersInntekt';
 import { InntektsgrunnlagTableHeader } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/InntektsgrunnlagTable';
 import { InntektsgrunnlagoppsummeringLayout } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/InntektsgrunnlagoppsummeringTable';
-import inntektssammenligningStyles from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/Inntektssammenligning.module.css';
+import { InntektssammenligningLayout } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/Inntektssammenligning';
 import panelStyles from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/SykepengegrunnlagPanel.module.css';
 import { TableCellWrapper } from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/TableCellWrapper';
 import grenseStyles from '@saksbilde/sykepengegrunnlag/inntektsgrunnlagTable/sykepengegrunnlagsgrenseView/SykepengegrunnlagsgrenseView.module.css';
@@ -22,7 +21,6 @@ import refusjonStyles from '@saksbilde/sykepengegrunnlag/refusjon/Refusjonsovers
 import skjønnsfastsettingHeaderStyles from '@saksbilde/sykepengegrunnlag/skjonnsfastsetting/SkjønnsfastsettingHeader.module.css';
 import skjønnsfastsettingStyles from '@saksbilde/sykepengegrunnlag/skjonnsfastsetting/SkjønnsfastsettingSykepengegrunnlag.module.css';
 import spleisStyles from '@saksbilde/sykepengegrunnlag/sykepengegrunnlagvisninger/spleis/SykepengegrunnlagFraSpleis.module.css';
-import { cn } from '@utils/tw';
 
 const BELØP = '600 000,00 kr';
 const MÅNEDSBELØP = '50 000,00 kr';
@@ -34,23 +32,13 @@ export function SykepengegrunnlagSkeleton(): ReactElement {
                 <Table className={panelStyles.Table}>
                     <InntektsgrunnlagTableHeader />
                     <Table.Body className={panelStyles.InntektsgrunnlagTableBody}>
-                        <Table.Row
-                            className={cn(
-                                inntektssammenligningStyles.arbeidsgiverRow,
-                                inntektssammenligningStyles.erGjeldende,
-                            )}
-                            shadeOnHover={false}
-                        >
-                            <Table.DataCell>
-                                <HStack gap="space-12" align="center" maxWidth="228px">
-                                    <Arbeidsgiverikon />
-                                    <Plassholder tekst="Arbeidsgiver AS" />
-                                </HStack>
-                            </Table.DataCell>
-                            <BeløpCell />
-                            <BeløpCell ikon={<Kilde type={ApiInntektskilde.AORDNINGEN}>AO</Kilde>} />
-                            <BeløpCell />
-                        </Table.Row>
+                        <InntektssammenligningLayout
+                            erGjeldende
+                            navn={<Plassholder tekst="Arbeidsgiver AS" />}
+                            omregnetÅrsinntekt={<Plassholder tekst={BELØP} />}
+                            sammenligningsgrunnlag={<Plassholder tekst={BELØP} />}
+                            skjønnsfastsatt={<Plassholder tekst={BELØP} />}
+                        />
                     </Table.Body>
                     <tfoot>
                         <Table.Row>
@@ -164,10 +152,10 @@ function Plassholder({ tekst, semibold = false }: { tekst: string; semibold?: bo
     );
 }
 
-function BeløpCell({ ikon, semibold = false }: { ikon?: ReactElement; semibold?: boolean }): ReactElement {
+function BeløpCell({ semibold = false }: { semibold?: boolean }): ReactElement {
     return (
         <Table.DataCell>
-            <TableCellWrapper content={<Plassholder tekst={BELØP} semibold={semibold} />} ikon={ikon} />
+            <TableCellWrapper content={<Plassholder tekst={BELØP} semibold={semibold} />} />
         </Table.DataCell>
     );
 }
