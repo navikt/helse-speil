@@ -1,3 +1,5 @@
+import { ReactElement, ReactNode } from 'react';
+
 import { BodyShort, HStack, Table, Tooltip } from '@navikt/ds-react';
 
 import { Inntektsforholdnavn } from '@components/Inntektsforholdnavn';
@@ -54,19 +56,77 @@ export const Inntektssammenligning = ({
     const { inntektsendringer, arbeidsforholdendringer } = useEndringerForPeriode(endringer, person);
 
     return (
+        <InntektssammenligningLayout
+            erGjeldende={erGjeldende}
+            arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert === true}
+            onClick={onSetAktivInntektskilde}
+            navn={
+                <Inntektsforholdnavn
+                    inntektsforholdReferanse={lagArbeidsgiverReferanse(organisasjonsnummer, arbeidsgivernavn)}
+                    visOrganisasjonsnummerITooltip={true}
+                    maxWidth="130px"
+                />
+            }
+            omregnetÅrsinntekt={
+                <OmregnetÅrsinntektContent
+                    arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
+                    beløp={omregnetÅrsinntekt?.belop}
+                />
+            }
+            omregnetÅrsinntektIkon={
+                <OmregnetÅrsinntektIkon
+                    endringer={[...inntektsendringer, ...arbeidsforholdendringer]}
+                    arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
+                    kilde={omregnetÅrsinntekt?.kilde}
+                />
+            }
+            sammenligningsgrunnlag={<BodyShort>{somPenger(sammenligningsgrunnlag?.belop)}</BodyShort>}
+            skjønnsfastsatt={
+                <SkjønnsfastsettingContent
+                    arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
+                    kilde={skjønnsmessigFastsatt?.kilde}
+                    beløp={skjønnsmessigFastsatt?.belop}
+                />
+            }
+        />
+    );
+};
+
+interface InntektssammenligningLayoutProps {
+    erGjeldende: boolean;
+    arbeidsforholdErDeaktivert?: boolean;
+    onClick?: () => void;
+    navn: ReactNode;
+    omregnetÅrsinntekt: ReactNode;
+    omregnetÅrsinntektIkon?: ReactNode;
+    sammenligningsgrunnlag: ReactNode;
+    skjønnsfastsatt: ReactNode;
+}
+
+export function InntektssammenligningLayout({
+    erGjeldende,
+    arbeidsforholdErDeaktivert = false,
+    onClick,
+    navn,
+    omregnetÅrsinntekt,
+    omregnetÅrsinntektIkon,
+    sammenligningsgrunnlag,
+    skjønnsfastsatt,
+}: InntektssammenligningLayoutProps): ReactElement {
+    return (
         <Table.Row
             className={cn(styles.arbeidsgiverRow, erGjeldende && styles.erGjeldende)}
             shadeOnHover={false}
-            onClick={onSetAktivInntektskilde}
+            onClick={onClick}
         >
             <Table.DataCell>
                 <HStack
                     gap="space-12"
                     align="center"
                     maxWidth="228px"
-                    className={cn(!!arbeidsforholdErDeaktivert && styles.arbeidsgivernavnDeaktivert)}
+                    className={cn(arbeidsforholdErDeaktivert && styles.arbeidsgivernavnDeaktivert)}
                 >
-                    {arbeidsforholdErDeaktivert === true ? (
+                    {arbeidsforholdErDeaktivert ? (
                         <Tooltip content="Arbeidsforhold er deaktivert">
                             <HStack role="img" align="center">
                                 <Errorikon />
@@ -75,44 +135,15 @@ export const Inntektssammenligning = ({
                     ) : (
                         <Arbeidsgiverikon />
                     )}
-                    <Inntektsforholdnavn
-                        inntektsforholdReferanse={lagArbeidsgiverReferanse(organisasjonsnummer, arbeidsgivernavn)}
-                        visOrganisasjonsnummerITooltip={true}
-                        maxWidth="130px"
-                    />
+                    {navn}
                 </HStack>
             </Table.DataCell>
-            <TableCell
-                content={
-                    <OmregnetÅrsinntektContent
-                        arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
-                        beløp={omregnetÅrsinntekt?.belop}
-                    />
-                }
-                ikon={
-                    <OmregnetÅrsinntektIkon
-                        endringer={[...inntektsendringer, ...arbeidsforholdendringer]}
-                        arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
-                        kilde={omregnetÅrsinntekt?.kilde}
-                    />
-                }
-            />
-            <TableCell
-                content={<BodyShort>{somPenger(sammenligningsgrunnlag?.belop)}</BodyShort>}
-                ikon={<Kilde type={ApiInntektskilde.AORDNINGEN}>AO</Kilde>}
-            />
-            <TableCell
-                content={
-                    <SkjønnsfastsettingContent
-                        arbeidsforholdErDeaktivert={arbeidsforholdErDeaktivert}
-                        kilde={skjønnsmessigFastsatt?.kilde}
-                        beløp={skjønnsmessigFastsatt?.belop}
-                    />
-                }
-            />
+            <TableCell content={omregnetÅrsinntekt} ikon={omregnetÅrsinntektIkon} />
+            <TableCell content={sammenligningsgrunnlag} ikon={<Kilde type={ApiInntektskilde.AORDNINGEN}>AO</Kilde>} />
+            <TableCell content={skjønnsfastsatt} />
         </Table.Row>
     );
-};
+}
 
 interface OmregnetÅrsinntektContentProps {
     arbeidsforholdErDeaktivert?: boolean | null;
