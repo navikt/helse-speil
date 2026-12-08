@@ -28,12 +28,12 @@ describe('VarselContainer', () => {
         (useSkalViseOppholdskravvarselSomFeil as Mock).mockReturnValue(false);
     });
 
-    it('er åpen fra start og viser antall varsler og oppsummeringen', () => {
+    it('er åpen fra start og viser hvor mange av varslene som er vurdert', () => {
         render(<VarselContainer varsler={[aktivt, vurdert, godkjent]} />);
 
         const kort = screen.getByRole('region', { name: 'Varsler' });
-        expect(kort).toHaveTextContent('Varsler (3)');
-        expect(kort).toHaveTextContent('1 må vurderes · 2 vurdert');
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Varsler (2 av 3 vurdert)');
+        expect(kort).not.toHaveTextContent('må vurderes');
         expect(screen.getByRole('button', { expanded: true })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Aktivt varsel' })).toBeVisible();
     });
@@ -175,8 +175,8 @@ describe('VarselContainer', () => {
             expect.stringMatching(/cannot be a descendant of/),
         );
         const kort = screen.getByRole('region', { name: 'Varsler' });
-        expect(kort).toHaveTextContent('Varsler (2)');
-        expect(kort).not.toHaveTextContent('må vurderes');
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Varsler \(2\)$/);
+        expect(kort).not.toHaveTextContent('vurdert');
         expect(kort).toHaveAttribute('data-color', 'neutral');
     });
 

@@ -7,7 +7,7 @@ import { ApiVarselDTO } from '@io/rest/generated/spesialist.schemas';
 
 import { VarselItem } from './VarselItem';
 import { useVisSomFeilRegler } from './useVisSomFeilRegler';
-import { finnVarselstatus, oppsummerVarsler, oppsummeringstekst, venterPåMedlemskapsstatus } from './varselstatus';
+import { finnVarselstatus, oppsummerVarsler, venterPåMedlemskapsstatus } from './varselstatus';
 
 // Delt mellom fanene, så kortet er like åpent eller lukket når saksbehandler bytter fane
 const varselkortÅpentState = atom(true);
@@ -31,19 +31,14 @@ export function VarselContainer({ varsler }: VarselContainerProps): ReactElement
                 onToggle={setÅpen}
                 size="small"
                 data-color={laster ? undefined : oppsummering.farge}
-                className="border-ax-border-neutral-subtleA shadow-none [--__axc-expansioncard-padding-block:var(--ax-space-2)]"
+                className="border-ax-border-subtle shadow-none [--__axc-expansioncard-padding-block:var(--ax-space-2)]"
             >
-                <ExpansionCard.Header className="[--ax-bg-moderate-hoverA:transparent] data-[open=true]:after:bg-ax-border-neutral-subtleA data-[open=true]:after:opacity-50">
+                <ExpansionCard.Header className="items-center [--ax-bg-moderate-hoverA:transparent] data-[open=true]:after:bg-ax-border-neutral-subtleA data-[open=true]:after:opacity-50">
                     <ExpansionCard.Title as="h2" size="small" className="mt-0 text-ax-medium">
-                        Varsler ({varsler.length})
+                        {laster
+                            ? `Varsler (${varsler.length})`
+                            : `Varsler (${oppsummering.vurdert} av ${varsler.length} vurdert)`}
                     </ExpansionCard.Title>
-                    <ExpansionCard.Description>
-                        {laster ? (
-                            <Skeleton as="span" variant="text" width="10rem" />
-                        ) : (
-                            oppsummeringstekst(oppsummering)
-                        )}
-                    </ExpansionCard.Description>
                 </ExpansionCard.Header>
                 <ExpansionCard.Content className="bg-ax-bg-raised [--__axc-expansioncard-padding-block:var(--ax-space-8)]">
                     {laster ? (

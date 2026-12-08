@@ -245,7 +245,7 @@ describe('SaksbildevarslerOgBeskjeder', () => {
             render(<SaksbildevarslerOgBeskjeder person={enPersonMedPeriode(periode)} periode={periode} />);
 
             const varslene = screen.getByRole('region', { name: 'Varsler' });
-            expect(varslene).toHaveTextContent('Varsler (2)');
+            expect(varslene).toHaveTextContent('Varsler (0 av 2 vurdert)');
             expect(
                 within(varslene)
                     .getAllByRole('heading', { level: 3 })
