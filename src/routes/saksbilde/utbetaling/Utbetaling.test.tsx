@@ -3,6 +3,7 @@ import { Mock, vi } from 'vitest';
 import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerrolleHooks';
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { ApiYrkesaktivitetstype } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
+import { ApiGrunnlagForLøpendeVilkårResponse } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import {
     ApiBeregnetPeriode,
     ApiInntektstype,
@@ -48,8 +49,18 @@ vi.mock('@hooks/brukerrolleHooks', () => ({
     useErCoachFagkoordinatorEllerSupersaksbehandler: vi.fn(),
 }));
 
+const grunnlagQuery = vi.hoisted(() => ({
+    data: undefined as ApiGrunnlagForLøpendeVilkårResponse | undefined,
+}));
+
+vi.mock('@io/rest/generated/avslagsdager/avslagsdager/avslagsdager', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@io/rest/generated/avslagsdager/avslagsdager/avslagsdager')>()),
+    useGetGrunnlagForLøpendeVilkårBehandler: () => ({ data: grunnlagQuery.data, isError: false }),
+}));
+
 describe('Utbetaling', () => {
     beforeEach(() => {
+        grunnlagQuery.data = undefined;
         (useAktivOppgaveForPeriode as Mock).mockImplementation((periode?: ApiBeregnetPeriode | null) =>
             periode ? enAktivOppgave({ id: '1234', vedtaksperiodeId: periode.vedtaksperiodeId }) : null,
         );
@@ -219,7 +230,46 @@ describe('Utbetaling', () => {
 
         expect(screen.getByRole('button', { name: 'Endre dagtype' })).toBeVisible();
     });
+
+    it('viser utlandsoppholdet i en AUU før vedtaksperioden med grunnlaget til forlengelsen', () => {
+        const auu = enUberegnetPeriode({
+            fom: '2020-01-01',
+            tom: '2020-01-16',
+            tidslinje: [
+                enDag({ dato: '2020-01-09', utbetalingsdagtype: ApiUtbetalingsdagtype.ARBEIDSGIVERPERIODEDAG }),
+                enDag({ dato: '2020-01-10', utbetalingsdagtype: ApiUtbetalingsdagtype.ARBEIDSGIVERPERIODEDAG }),
+            ],
+        });
+        const forlengelse = enBeregnetPeriode({
+            fom: '2020-01-17',
+            tom: '2020-01-31',
+            grunnlagForLøpendeVilkårId: 'grunnlag-forlengelse',
+        }).somErTilGodkjenning();
+        const person = enPerson().medArbeidsgivere([
+            enArbeidsgiver({ behandlinger: [enBehandling({ perioder: [forlengelse, auu] })] }),
+        ]);
+        grunnlagQuery.data = {
+            grunnlagForLøpendeVilkårId: 'grunnlag-forlengelse',
+            periode: { fom: '2020-01-01', tom: '2020-01-31' },
+            dagerMedOppgittUtlandsopphold: [{ dato: '2020-01-10', kilder: [] }],
+            dagerTilVurdering: [{ dato: '2020-01-10', kilder: [] }],
+            vurderteDager: [],
+        };
+        (useActivePeriod as Mock).mockReturnValue(auu);
+
+        render(<Utbetaling person={person} periode={auu} />);
+
+        const rader = screen.getAllByRole('row');
+        expect(within(radForDato(rader, '10.01.2020')).getByText('Utlandsopphold')).toBeVisible();
+        expect(within(radForDato(rader, '09.01.2020')).queryByText('Utlandsopphold')).not.toBeInTheDocument();
+    });
 });
+
+function radForDato(rader: HTMLElement[], dato: string): HTMLElement {
+    const rad = rader.find((it) => within(it).queryByText(dato) !== null);
+    if (!rad) throw new Error(`Fant ingen rad for ${dato}`);
+    return rad;
+}
 
 function personMedEldreBehandling() {
     const tidslinje = [enDag({ dato: '2024-01-01' })];
