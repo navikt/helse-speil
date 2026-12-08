@@ -208,3 +208,23 @@ body {
     --period-icon-bg: var(--ax-bg-default);
     --period-icon-fill: var(--ax-border-neutral);
 }
+
+[data-period-variant='forkastet'] {
+    --ax-bg-moderate: repeating-linear-gradient(
+        132deg,
+        var(--ax-bg-default),
+        var(--ax-bg-default) 6px,
+        var(--ax-bg-danger-moderate) 6px,
+        var(--ax-bg-danger-moderate) 7.5px
+    );
+    --ax-bg-moderate-hover: repeating-linear-gradient(
+        132deg,
+        var(--ax-bg-danger-soft),
+        var(--ax-bg-danger-soft) 6px,
+        var(--ax-bg-danger-moderate) 6px,
+        var(--ax-bg-danger-moderate) 7.5px
+    );
+    --ax-text-decoration: var(--ax-text-danger-decoration);
+    --ax-border-default: var(--ax-border-danger);
+    --ax-border-strong: var(--ax-border-danger-strong);
+}
