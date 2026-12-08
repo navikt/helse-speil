@@ -3,13 +3,20 @@ import { Mock, vi } from 'vitest';
 import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerrolleHooks';
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { ApiYrkesaktivitetstype } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
-import { ApiBeregnetPeriode, ApiInntektstype, ApiUtbetalingsdagtype } from '@io/rest/generated/spesialist.schemas';
+import {
+    ApiBeregnetPeriode,
+    ApiInntektstype,
+    ApiPeriode,
+    ApiPeriodetilstand,
+    ApiUtbetalingsdagtype,
+} from '@io/rest/generated/spesialist.schemas';
 import { useGraderteAndreYtelser, useGraderteAndreYtelserForPeriode } from '@state/graderteAndreYtelser';
 import { useAktivOppgaveForPeriode } from '@state/oppgave';
+import { useActivePeriod } from '@state/periode';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
 import { enAktivOppgave } from '@test-data/oppgave';
-import { enBeregnetPeriode, enDag } from '@test-data/periode';
+import { enBeregnetPeriode, enDag, enUberegnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
 import { enUtbetaling } from '@test-data/utbetaling';
 import { render } from '@test-utils';
@@ -28,6 +35,10 @@ vi.mock('@state/graderteAndreYtelser', async () => ({
     useGraderteAndreYtelser: vi.fn(),
     useGraderteAndreYtelserForPeriode: vi.fn(),
 }));
+vi.mock('@state/periode', async () => {
+    const faktisk = await vi.importActual<typeof import('@state/periode')>('@state/periode');
+    return { ...faktisk, useActivePeriod: vi.fn(faktisk.useActivePeriod) };
+});
 vi.mock('@hooks/useIsReadOnlyOppgave', () => ({
     useIsReadOnlyOppgave: vi.fn(),
 }));
@@ -183,6 +194,31 @@ describe('Utbetaling', () => {
         expect(screen.getByText('20 %')).toBeVisible();
         expect(screen.getByText('Omsorgspenger')).toBeVisible();
     });
+
+    it('kan ikke endre en periode avsluttet uten vedtak i en eldre behandling', () => {
+        const eldrePeriode = enUberegnetPeriode({ periodetilstand: ApiPeriodetilstand.IngenUtbetaling });
+        const gjeldendePeriode = enBeregnetPeriode({
+            vedtaksperiodeId: eldrePeriode.vedtaksperiodeId,
+        }).somErTilGodkjenning();
+        const { person } = personMedBehandlinger(gjeldendePeriode, eldrePeriode);
+        (useActivePeriod as Mock).mockReturnValue(eldrePeriode);
+
+        render(<Utbetaling person={person} periode={eldrePeriode} />);
+
+        expect(screen.getByRole('heading', { name: 'Dagoversikt' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Endre dagtype' })).not.toBeInTheDocument();
+    });
+
+    it('kan endre en uberegnet periode i den gjeldende behandlingen', () => {
+        const eldrePeriode = enUberegnetPeriode();
+        const gjeldendePeriode = enUberegnetPeriode({ vedtaksperiodeId: eldrePeriode.vedtaksperiodeId });
+        const { person } = personMedBehandlinger(gjeldendePeriode, eldrePeriode);
+        (useActivePeriod as Mock).mockReturnValue(gjeldendePeriode);
+
+        render(<Utbetaling person={person} periode={gjeldendePeriode} />);
+
+        expect(screen.getByRole('button', { name: 'Endre dagtype' })).toBeVisible();
+    });
 });
 
 function personMedEldreBehandling() {
@@ -198,11 +234,16 @@ function personMedEldreBehandling() {
         tidslinje,
         vedtaksperiodeId: eldrePeriode.vedtaksperiodeId,
     }).somErTilGodkjenning();
+    const { arbeidsgiver, person } = personMedBehandlinger(gjeldendePeriode, eldrePeriode);
+    return { arbeidsgiver, person, eldrePeriode };
+}
+
+function personMedBehandlinger(gjeldendePeriode: ApiPeriode, eldrePeriode: ApiPeriode) {
     const arbeidsgiver = enArbeidsgiver({
         behandlinger: [enBehandling({ perioder: [gjeldendePeriode] }), enBehandling({ perioder: [eldrePeriode] })],
     });
     const person = enPerson().medArbeidsgivere([arbeidsgiver]);
-    return { arbeidsgiver, person, eldrePeriode };
+    return { arbeidsgiver, person };
 }
 
 function graderteAndreYtelser(organisasjonsnummer: string, andreYtelserGrader: Record<string, number>) {

@@ -15,6 +15,7 @@ import {
     useAktivtInntektsforhold,
     useDagoverstyringer,
     useErAktivPeriodeLikEllerFørPeriodeTilGodkjenning,
+    useSerPåTidligereBehandling,
 } from '@state/inntektsforhold/inntektsforhold';
 import { useAktivOppgaveForPeriode } from '@state/oppgave';
 import { useActivePeriod } from '@state/periode';
@@ -168,9 +169,10 @@ const UtbetalingUberegnetPeriode = ({
     const skjæringstidspunktHarPeriodeTilBeslutter = useHarBeslutteroppgaveForSkjæringstidspunkt(
         periode.skjaeringstidspunkt,
     );
+    const serPåTidligereBehandling = useSerPåTidligereBehandling(person);
     if (!person) return null;
 
-    return !skjæringstidspunktHarPeriodeTilBeslutter ? (
+    return !skjæringstidspunktHarPeriodeTilBeslutter && !serPåTidligereBehandling ? (
         <OverstyrbarUtbetaling person={person} inntektsforhold={inntektsforhold} dager={dager} periode={periode} />
     ) : (
         <ReadonlyUtbetaling
