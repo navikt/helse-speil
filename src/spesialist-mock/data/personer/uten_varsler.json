@@ -609,6 +609,266 @@
                                 "kanAnnulleres": false,
                                 "annulleringskandidater": [],
                                 "type": "ApiBeregnetPeriode"
+                            },
+                            {
+                                "fom": "2022-09-01",
+                                "tom": "2022-09-20",
+                                "arbeidsgiverperiode": null,
+                                "ventetid": null,
+                                "erForkastet": true,
+                                "inntektstype": "ENARBEIDSGIVER",
+                                "opprettet": "2022-09-21T10:00:00",
+                                "periodetype": "FORSTEGANGSBEHANDLING",
+                                "tidslinje": [
+                                    {
+                                        "dato": "2022-09-01",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-02",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-03",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-04",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-05",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-06",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-07",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-08",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-09",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-10",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-11",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-12",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-13",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-14",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-15",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-16",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-17",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-18",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYK_HELGEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-19",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    },
+                                    {
+                                        "dato": "2022-09-20",
+                                        "grad": 100,
+                                        "kilde": {
+                                            "id": "b1f3c9a2-5d4e-4f6a-9b8c-1d2e3f4a5b6c",
+                                            "type": "SOKNAD"
+                                        },
+                                        "sykdomsdagtype": "SYKEDAG",
+                                        "utbetalingsdagtype": "UKJENT_DAG",
+                                        "utbetalingsinfo": null,
+                                        "begrunnelser": null
+                                    }
+                                ],
+                                "vedtaksperiodeId": "c7a1e2d3-4b5f-4c6d-8e7f-9a0b1c2d3e4f",
+                                "behandlingId": "d8b2f3e4-5c6a-4d7e-9f8a-0b1c2d3e4f5a",
+                                "periodetilstand": "Annullert",
+                                "skjaeringstidspunkt": "2022-09-01",
+                                "varsler": [],
+                                "hendelser": [],
+                                "id": "e9c3a4f5-6d7b-4e8f-a09b-1c2d3e4f5a6b",
+                                "type": "ApiUberegnetPeriode"
                             }
                         ]
                     }
