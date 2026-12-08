@@ -22,7 +22,8 @@ export type TimelineVariant =
     | 'tilkommen_fjernet'
     | 'historisk'
     | 'infotrygd'
-    | 'annullert';
+    | 'annullert'
+    | 'forkastet';
 
 export type PeriodPins = 'warning' | 'info' | 'notat';
 
@@ -79,6 +80,8 @@ export const TimelinePeriod: ComponentWithType<TimelinePeriodProps> = (): ReactE
                 className={cn(
                     'aksel-timeline__period--clickable aksel-timeline__period absolute h-[24px] rounded-full',
                     {
+                        '[--ax-bg-moderate-hover:repeating-linear-gradient(132deg,var(--ax-bg-default)_0px,var(--ax-bg-default)_6px,var(--ax-bg-danger-moderate)_6px,var(--ax-bg-danger-moderate)_7.5px)] [--ax-bg-moderate:repeating-linear-gradient(132deg,var(--ax-bg-default)_0px,var(--ax-bg-default)_6px,var(--ax-bg-danger-moderate)_6px,var(--ax-bg-danger-moderate)_7.5px)] [--ax-border-default:var(--ax-border-danger)] [--ax-border-strong:var(--ax-border-danger-strong)] [--ax-text-decoration:var(--ax-text-danger-decoration)]':
+                            variant === 'forkastet',
                         'rounded-l-none': cropLeft,
                         'rounded-r-none': cropRight,
                         'z-3 border border-ax-border-accent-strong ring-1 inset-ring-1 ring-ax-border-accent-strong inset-ring-ax-border-accent-strong':
@@ -92,7 +95,15 @@ export const TimelinePeriod: ComponentWithType<TimelinePeriodProps> = (): ReactE
                 onClick={() => onSelectPeriod?.()}
             >
                 {periodPins && <Pins pins={periodPins} />}
-                {showIcon && <span className={cn('aksel-timeline__period--inner')}>{icon}</span>}
+                {showIcon && (
+                    <span
+                        className={cn('aksel-timeline__period--inner', {
+                            '[&>svg]:size-4 [&>svg]:shrink-0': variant === 'forkastet',
+                        })}
+                    >
+                        {icon}
+                    </span>
+                )}
             </button>
             <Popover strategy="fixed" anchorEl={anchorEl} open={open} onClose={onClose}>
                 {/* Aksel Popover rendrer barna også når den er lukket, så innholdet monteres bare ved åpning */}
