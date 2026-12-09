@@ -10,8 +10,24 @@ interface PåminnVedtaksperiodeProps {
     fødselsnummer: string;
 }
 
+function lagFlagg(ønskerReberegning: boolean, forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere: boolean) {
+    const flagg = [] as string[];
+    if (ønskerReberegning) {
+        flagg.push('ønskerReberegning');
+    }
+    if (forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere) {
+        flagg.push('forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere');
+    }
+    return flagg;
+}
+
 // {{now}} og {{now+1h}} er Spout-templates som erstattes med tidspunktet Spout sender meldingen
-const lagPåminnelse = (vedtaksperiode: SpleisVedtaksperiode, fødselsnummer: string, ønskerReberegning: boolean) => ({
+const lagPåminnelse = (
+    vedtaksperiode: SpleisVedtaksperiode,
+    fødselsnummer: string,
+    ønskerReberegning: boolean,
+    forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere: boolean,
+) => ({
     '@event_name': 'påminnelse',
     fødselsnummer,
     organisasjonsnummer: vedtaksperiode.organisasjonsnummer,
@@ -22,11 +38,15 @@ const lagPåminnelse = (vedtaksperiode: SpleisVedtaksperiode, fødselsnummer: st
     nestePåminnelsestidspunkt: '{{now+1h}}',
     tilstandsendringstidspunkt: vedtaksperiode.oppdatert,
     antallGangerPåminnet: 1,
-    flagg: ønskerReberegning ? ['ønskerReberegning'] : [],
+    flagg: lagFlagg(ønskerReberegning, forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere),
 });
 
 export const PåminnVedtaksperiode = ({ vedtaksperiode, fødselsnummer }: PåminnVedtaksperiodeProps) => {
     const [ønskerReberegning, setØnskerReberegning] = useState(false);
+    const [
+        forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere,
+        setForkastOverlappendeSykmeldingsperioderAndreArbeidsgivere,
+    ] = useState(false);
 
     return (
         <SpoutHandling
@@ -35,7 +55,12 @@ export const PåminnVedtaksperiode = ({ vedtaksperiode, fødselsnummer }: Påmin
             knappetekst="Påminn vedtaksperiode"
             kvitteringstittel="Påminnelse sendt"
             feiltittel="Kunne ikke sende påminnelse"
-            melding={lagPåminnelse(vedtaksperiode, fødselsnummer, ønskerReberegning)}
+            melding={lagPåminnelse(
+                vedtaksperiode,
+                fødselsnummer,
+                ønskerReberegning,
+                forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere,
+            )}
             vedtaksperiodeId={vedtaksperiode.id}
             fødselsnummer={fødselsnummer}
         >
@@ -46,6 +71,14 @@ export const PåminnVedtaksperiode = ({ vedtaksperiode, fødselsnummer }: Påmin
                 description="Setter flagget ønskerReberegning på påminnelsen"
             >
                 Ønsker reberegning
+            </Checkbox>
+            <Checkbox
+                size="small"
+                checked={forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere}
+                onChange={(event) => setForkastOverlappendeSykmeldingsperioderAndreArbeidsgivere(event.target.checked)}
+                description="Setter flagget ønskerReberegning på påminnelsen"
+            >
+                Forkast overlappende sykmeldingsperioder andre arbeidsgivere
             </Checkbox>
         </SpoutHandling>
     );
