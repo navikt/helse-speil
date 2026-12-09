@@ -76,7 +76,7 @@ export const PåminnVedtaksperiode = ({ vedtaksperiode, fødselsnummer }: Påmin
                 size="small"
                 checked={forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere}
                 onChange={(event) => setForkastOverlappendeSykmeldingsperioderAndreArbeidsgivere(event.target.checked)}
-                description="Setter flagget ønskerReberegning på påminnelsen"
+                description="Setter flagget forkastOverlappendeSykmeldingsperioderAndreArbeidsgivere på påminnelsen"
             >
                 Forkast overlappende sykmeldingsperioder andre arbeidsgivere
             </Checkbox>
