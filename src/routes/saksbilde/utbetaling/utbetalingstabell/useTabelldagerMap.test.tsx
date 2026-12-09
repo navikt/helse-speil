@@ -239,6 +239,7 @@ function etGrunnlag({
         kilder: [
             { søknadMeldingsreferanseId: 'en-søknad', yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '1' },
         ],
+        yrkesaktiviteterTilVurdering: [{ yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '1' }],
     });
     return {
         grunnlagForLøpendeVilkårId: 'et-grunnlag',

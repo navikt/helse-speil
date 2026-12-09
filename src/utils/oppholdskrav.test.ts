@@ -7,7 +7,7 @@ import {
 } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import { ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
 import { enDag } from '@test-data/periode';
-import { harDagerTilVurdering, oppholdskravstatus } from '@utils/oppholdskrav';
+import { harDagerTilVurderingTilOgMed, oppholdskravstatus } from '@utils/oppholdskrav';
 
 describe('oppholdskravstatus fra grunnlaget for løpende vilkår', () => {
     it('sykedag i dagerTilVurdering er til vurdering', () => {
@@ -84,10 +84,13 @@ describe('oppholdskravstatus fra grunnlaget for løpende vilkår', () => {
         expect(oppholdskravstatus(undefined, enDag({ dato: '2020-01-02' }))).toBeUndefined();
     });
 
-    it('grunnlaget har dager til vurdering når listen ikke er tom', () => {
-        expect(harDagerTilVurdering(etGrunnlag({ dagerTilVurdering: ['2020-01-02'] }))).toBe(true);
-        expect(harDagerTilVurdering(etGrunnlag())).toBe(false);
-        expect(harDagerTilVurdering(undefined)).toBe(false);
+    it('grunnlaget har dager til vurdering til og med en dato når en dag til vurdering er på eller før datoen', () => {
+        const grunnlag = etGrunnlag({ dagerTilVurdering: ['2020-01-02'] });
+
+        expect(harDagerTilVurderingTilOgMed(grunnlag, '2020-01-02')).toBe(true);
+        expect(harDagerTilVurderingTilOgMed(grunnlag, '2020-01-01')).toBe(false);
+        expect(harDagerTilVurderingTilOgMed(etGrunnlag(), '2020-01-31')).toBe(false);
+        expect(harDagerTilVurderingTilOgMed(undefined, '2020-01-31')).toBe(false);
     });
 });
 
@@ -105,6 +108,7 @@ function etGrunnlag({
         kilder: [
             { søknadMeldingsreferanseId: 'en-søknad', yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '1' },
         ],
+        yrkesaktiviteterTilVurdering: [{ yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '1' }],
     });
     return {
         grunnlagForLøpendeVilkårId: 'et-grunnlag',

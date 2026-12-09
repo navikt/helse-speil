@@ -19,7 +19,7 @@ import { useTotrinnsvurderingForPeriode } from '@state/totrinnsvurdering';
 import { useVisningenOppdateresValue } from '@state/visningenOppdateres';
 import { ISO_DATOFORMAT } from '@utils/date';
 import { getPeriodState } from '@utils/mapping';
-import { grunnlagForLøpendeVilkårFeiletTekst, harDagerTilVurdering } from '@utils/oppholdskrav';
+import { grunnlagForLøpendeVilkårFeiletTekst, harDagerTilVurderingTilOgMed } from '@utils/oppholdskrav';
 import { isBeregnetPeriode } from '@utils/typeguards';
 
 import { IndividuellBegrunnelse } from '../individuellBegrunnelse/IndividuellBegrunnelse';
@@ -93,7 +93,7 @@ export const Utbetaling = ({ period, person, inntektsforholdReferanse }: Utbetal
     const harArbeidsgiverutbetaling = period.utbetaling.arbeidsgiverNettoBelop !== 0;
     const harBrukerutbetaling = period.utbetaling.personNettoBelop !== 0;
     const skalSendesTilTotrinnsvurdering = totrinnsvurdering !== null && !totrinnsvurdering.erBeslutteroppgave;
-    const manglerVurderingAvOppholdskrav = harDagerTilVurdering(grunnlagForLøpendeVilkår.grunnlag);
+    const manglerVurderingAvOppholdskrav = harDagerTilVurderingTilOgMed(grunnlagForLøpendeVilkår.grunnlag, period.tom);
     // Spesialist nekter godkjenning når grunnlaget ikke kan hentes, så Speil sperrer til det er hentet
     const oppholdskravErUkjent = grunnlagForLøpendeVilkår.henter || grunnlagForLøpendeVilkår.feilet;
     const godkjenningErSperret =

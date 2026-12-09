@@ -252,7 +252,7 @@ describe('Utbetaling', () => {
             grunnlagForLøpendeVilkårId: 'grunnlag-forlengelse',
             periode: { fom: '2020-01-01', tom: '2020-01-31' },
             dagerMedOppgittUtlandsopphold: [{ dato: '2020-01-10', kilder: [] }],
-            dagerTilVurdering: [{ dato: '2020-01-10', kilder: [] }],
+            dagerTilVurdering: [{ dato: '2020-01-10', kilder: [], yrkesaktiviteterTilVurdering: [] }],
             vurderteDager: [],
         };
         (useActivePeriod as Mock).mockReturnValue(auu);

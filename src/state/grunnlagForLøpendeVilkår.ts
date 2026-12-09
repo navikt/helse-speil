@@ -6,7 +6,7 @@ import { ApiBeregnetPeriode, ApiSaksbildePerson, ApiUberegnetPeriode } from '@io
 import { finnAlleInntektsforhold } from '@state/inntektsforhold/inntektsforhold';
 import { erAnnullertPeriode } from '@state/sykefraværstilfelle';
 import { ActivePeriod } from '@typer/shared';
-import { isBeregnetPeriode } from '@utils/typeguards';
+import { isBeregnetPeriode, isUberegnetPeriode } from '@utils/typeguards';
 
 interface GrunnlagForLøpendeVilkår {
     grunnlag: ApiGrunnlagForLøpendeVilkårResponse | undefined;
@@ -18,18 +18,22 @@ export function useGrunnlagForLøpendeVilkår(periode: ActivePeriod | null | und
     return useGrunnlagForLøpendeVilkårMedId(egenGrunnlagForLøpendeVilkårId(periode));
 }
 
-export function useGrunnlagForLøpendeVilkårForDagoversikt(
-    person: ApiSaksbildePerson,
-    periode: ApiBeregnetPeriode | ApiUberegnetPeriode,
+export function useGrunnlagForLøpendeVilkårITilfellet(
+    person: ApiSaksbildePerson | null,
+    periode: ActivePeriod | null | undefined,
 ): GrunnlagForLøpendeVilkår {
-    return useGrunnlagForLøpendeVilkårMedId(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, periode));
+    const id =
+        person && periode && (isBeregnetPeriode(periode) || isUberegnetPeriode(periode))
+            ? finnGrunnlagForLøpendeVilkårIdITilfellet(person, periode)
+            : null;
+    return useGrunnlagForLøpendeVilkårMedId(id);
 }
 
 /**
- * Dagoversikten viser dagene i perioden de hører til. Det nyeste grunnlaget i sykefraværstilfellet dekker også AUU-er og
- * tidligere perioder, som ellers ikke har noe grunnlag eller har et eldre et (ADR 0027).
+ * Dagoversikten og RV_SØ_8 viser dagene i perioden de hører til. Det nyeste grunnlaget i sykefraværstilfellet dekker også
+ * AUU-er og tidligere perioder, som ellers ikke har noe grunnlag eller har et eldre et (ADR 0027).
  */
-export function finnGrunnlagForLøpendeVilkårIdForDagoversikt(
+export function finnGrunnlagForLøpendeVilkårIdITilfellet(
     person: ApiSaksbildePerson,
     periode: ApiBeregnetPeriode | ApiUberegnetPeriode,
 ): string | null {

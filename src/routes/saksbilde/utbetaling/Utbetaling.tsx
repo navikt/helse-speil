@@ -8,7 +8,7 @@ import { useActivePeriodHasLatestSkjæringstidspunkt } from '@hooks/revurdering'
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
 import { ApiBeregnetPeriode, ApiSaksbildePerson, ApiUberegnetPeriode } from '@io/rest/generated/spesialist.schemas';
 import { useGraderteAndreYtelserForPeriode } from '@state/graderteAndreYtelser';
-import { useGrunnlagForLøpendeVilkårForDagoversikt } from '@state/grunnlagForLøpendeVilkår';
+import { useGrunnlagForLøpendeVilkårITilfellet } from '@state/grunnlagForLøpendeVilkår';
 import {
     Inntektsforhold,
     tilReferanse,
@@ -118,7 +118,7 @@ const UtbetalingBeregnetPeriode = ({
     const dagoverstyringer = useDagoverstyringer(period.fom, period.tom, inntektsforhold);
     const readOnly = useIsReadOnlyOppgave(person);
     const erAktivPeriodeLikEllerFørPeriodeTilGodkjenning = useErAktivPeriodeLikEllerFørPeriodeTilGodkjenning(person);
-    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkårForDagoversikt(person, period);
+    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkårITilfellet(person, period);
 
     const dager: Map<string, Utbetalingstabelldag> = useTabelldagerMap({
         tidslinje: period.tidslinje,
@@ -160,7 +160,7 @@ const UtbetalingUberegnetPeriode = ({
     inntektsforhold,
 }: UtbetalingUberegnetPeriodeProps): ReactElement | null => {
     const dagoverstyringer = useDagoverstyringer(periode.fom, periode.tom, inntektsforhold);
-    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkårForDagoversikt(person, periode);
+    const { grunnlag: grunnlagForLøpendeVilkår } = useGrunnlagForLøpendeVilkårITilfellet(person, periode);
     const dager: Map<string, Utbetalingstabelldag> = useTabelldagerMap({
         tidslinje: periode.tidslinje,
         overstyringer: dagoverstyringer,

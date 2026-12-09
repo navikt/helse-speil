@@ -79,6 +79,18 @@ export interface ApiDagMedKilder {
     kilder: ApiKilde[];
 }
 
+export interface ApiYrkesaktivitet {
+    yrkesaktivitetstype: string;
+    /** @nullable */
+    organisasjonsnummer?: string | null;
+}
+
+export interface ApiDagTilVurdering {
+    dato: string;
+    kilder: ApiKilde[];
+    yrkesaktiviteterTilVurdering: ApiYrkesaktivitet[];
+}
+
 export type ApiLøpendeVilkår = (typeof ApiLøpendeVilkår)[keyof typeof ApiLøpendeVilkår];
 
 export const ApiLøpendeVilkår = {
@@ -103,6 +115,6 @@ export interface ApiGrunnlagForLøpendeVilkårResponse {
     grunnlagForLøpendeVilkårId: string;
     periode: ApiPeriode;
     dagerMedOppgittUtlandsopphold: ApiDagMedKilder[];
-    dagerTilVurdering: ApiDagMedKilder[];
+    dagerTilVurdering: ApiDagTilVurdering[];
     vurderteDager: ApiVurdertDag[];
 }

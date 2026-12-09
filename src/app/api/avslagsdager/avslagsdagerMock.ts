@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 
 import { unntakAndreLeddLabels } from '@form-schemas/oppholdskravSkjema';
 import {
-    ApiDagMedKilder,
+    ApiDagTilVurdering,
     ApiGrunnlagForLøpendeVilkårResponse,
     ApiLøpendeVilkår,
     ApiOppholdskravvurderingRequest,
@@ -182,7 +182,7 @@ const grunnlag = new Map<string, { personPseudoId: string | null; grunnlag: ApiG
 const erstattetAv = new Map<string, string>();
 
 function minimalistiskAromaGrunnlag() {
-    const dager: ApiDagMedKilder[] = ['20', '21', '22', '23', '24', '25'].map((dag) => ({
+    const dager: ApiDagTilVurdering[] = ['20', '21', '22', '23', '24', '25'].map((dag) => ({
         dato: `2023-04-${dag}`,
         kilder: [
             {
@@ -191,6 +191,7 @@ function minimalistiskAromaGrunnlag() {
                 organisasjonsnummer: '972674818',
             },
         ],
+        yrkesaktiviteterTilVurdering: [{ yrkesaktivitetstype: 'ARBEIDSTAKER', organisasjonsnummer: '972674818' }],
     }));
     return {
         personPseudoId: PersonMock.findPersonPseudoId('2407074650987'),

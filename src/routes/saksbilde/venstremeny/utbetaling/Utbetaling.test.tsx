@@ -224,6 +224,32 @@ describe('Utbetaling', () => {
             expect(screen.getByText('Kunne ikke hente dagene med utlandsopphold. Prøv igjen senere.')).toBeVisible();
         });
 
+        it('kan godkjennes når grunnlaget bare har dager til vurdering etter perioden', () => {
+            grunnlagQuery.data = etGrunnlag(['2020-02-01']);
+            renderUtbetaling(
+                enBeregnetPeriode({
+                    fom: '2020-01-01',
+                    tom: '2020-01-31',
+                    grunnlagForLøpendeVilkårId: 'et-grunnlag',
+                }).somErTilGodkjenning(),
+            );
+
+            expect(screen.getByTestId('godkjenning-button')).toBeEnabled();
+        });
+
+        it('sperrer godkjenning når grunnlaget har dager til vurdering før perioden', () => {
+            grunnlagQuery.data = etGrunnlag(['2019-12-31']);
+            renderUtbetaling(
+                enBeregnetPeriode({
+                    fom: '2020-01-01',
+                    tom: '2020-01-31',
+                    grunnlagForLøpendeVilkårId: 'et-grunnlag',
+                }).somErTilGodkjenning(),
+            );
+
+            expect(screen.getByTestId('godkjenning-button')).toBeDisabled();
+        });
+
         it('kan godkjennes når grunnlaget ikke har dager til vurdering', () => {
             grunnlagQuery.data = etGrunnlag([]);
             renderUtbetaling(enBeregnetPeriode({ grunnlagForLøpendeVilkårId: 'et-grunnlag' }).somErTilGodkjenning());
@@ -367,7 +393,7 @@ function renderUtbetaling(periode: ApiBeregnetPeriode) {
 }
 
 function etGrunnlag(dagerTilVurdering: string[]): ApiGrunnlagForLøpendeVilkårResponse {
-    const dager = dagerTilVurdering.map((dato) => ({ dato, kilder: [] }));
+    const dager = dagerTilVurdering.map((dato) => ({ dato, kilder: [], yrkesaktiviteterTilVurdering: [] }));
     return {
         grunnlagForLøpendeVilkårId: 'et-grunnlag',
         periode: { fom: '2020-01-01', tom: '2020-01-31' },

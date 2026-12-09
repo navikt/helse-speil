@@ -4,9 +4,9 @@ import { enBehandling } from '@test-data/behandling';
 import { enBeregnetPeriode, enUberegnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
 
-import { finnGrunnlagForLøpendeVilkårIdForDagoversikt } from './grunnlagForLøpendeVilkår';
+import { finnGrunnlagForLøpendeVilkårIdITilfellet } from './grunnlagForLøpendeVilkår';
 
-describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
+describe('finnGrunnlagForLøpendeVilkårIdITilfellet', () => {
     it('gir en AUU grunnlaget til forlengelsen hos samme yrkesaktivitet', () => {
         const auu = enUberegnetPeriode({ fom: '2020-01-01', tom: '2020-01-16' });
         const forlengelse = beregnet('2020-01-17', '2020-01-31', 'grunnlag-forlengelse');
@@ -14,7 +14,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
             enArbeidsgiver({ behandlinger: [enBehandling({ perioder: [forlengelse, auu] })] }),
         ]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, auu)).toBe('grunnlag-forlengelse');
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, auu)).toBe('grunnlag-forlengelse');
     });
 
     it('gir en AUU hos en annen yrkesaktivitet grunnlaget til forlengelsen', () => {
@@ -25,7 +25,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
             enArbeidsgiver({ behandlinger: [enBehandling({ perioder: [auu] })] }),
         ]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, auu)).toBe('grunnlag-a1');
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, auu)).toBe('grunnlag-a1');
     });
 
     it('gir en tidligere beregnet periode grunnlaget til perioden med senest tom', () => {
@@ -33,7 +33,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
         const sist = beregnet('2020-02-01', '2020-02-29', 'grunnlag-februar');
         const person = enPerson().medArbeidsgivere([enArbeidsgiver().medPerioder([sist, først])]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, først)).toBe('grunnlag-februar');
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, først)).toBe('grunnlag-februar');
     });
 
     it('ser bort fra perioder med et annet skjæringstidspunkt', () => {
@@ -45,7 +45,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
             enArbeidsgiver({ behandlinger: [enBehandling({ perioder: [senereTilfelle, auu] })] }),
         ]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, auu)).toBeNull();
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, auu)).toBeNull();
     });
 
     it('ser bort fra forkastede og annullerte perioder', () => {
@@ -55,7 +55,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
         annullert.periodetilstand = ApiPeriodetilstand.Annullert;
         const person = enPerson().medArbeidsgivere([enArbeidsgiver().medPerioder([annullert, forkastet, januar])]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, januar)).toBe('grunnlag-januar');
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, januar)).toBe('grunnlag-januar');
     });
 
     it('gir en periode i en eldre behandling sitt eget grunnlag', () => {
@@ -67,7 +67,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
             }),
         ]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, gammel)).toBe('grunnlag-gammel');
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, gammel)).toBe('grunnlag-gammel');
     });
 
     it('gir ingen ID når ingen periode i tilfellet er beregnet', () => {
@@ -76,7 +76,7 @@ describe('finnGrunnlagForLøpendeVilkårIdForDagoversikt', () => {
             enArbeidsgiver({ behandlinger: [enBehandling({ perioder: [auu] })] }),
         ]);
 
-        expect(finnGrunnlagForLøpendeVilkårIdForDagoversikt(person, auu)).toBeNull();
+        expect(finnGrunnlagForLøpendeVilkårIdITilfellet(person, auu)).toBeNull();
     });
 });
 

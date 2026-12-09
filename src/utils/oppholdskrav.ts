@@ -2,8 +2,11 @@ import {
     ApiGrunnlagForLøpendeVilkårResponse,
     ApiLøpendeVilkår,
     ApiUtfall,
+    ApiYrkesaktivitet,
 } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import { ApiDag, ApiSykdomsdagtype } from '@io/rest/generated/spesialist.schemas';
+import { Inntektsforhold } from '@state/inntektsforhold/inntektsforhold';
+import { isArbeidsgiver } from '@utils/typeguards';
 
 export const manglerVurderingAvOppholdskravTekst =
     'Du må vurdere oppholdskravet for dagene med utlandsopphold før du kan godkjenne.';
@@ -32,8 +35,34 @@ export function oppholdskravstatus(
     return undefined;
 }
 
-export function harDagerTilVurdering(grunnlag: ApiGrunnlagForLøpendeVilkårResponse | undefined): boolean {
-    return (grunnlag?.dagerTilVurdering.length ?? 0) > 0;
+// Samme regel som sperren i Spesialist: senere dager sperrer perioden de hører til
+export function harDagerTilVurderingTilOgMed(
+    grunnlag: ApiGrunnlagForLøpendeVilkårResponse | undefined,
+    tom: string,
+): boolean {
+    return grunnlag?.dagerTilVurdering.some(({ dato }) => dato <= tom) ?? false;
+}
+
+// Samme regel som Spesialist bruker for å legge RV_SØ_8 på en periode
+export function harDagerTilVurderingIPerioden(
+    grunnlag: ApiGrunnlagForLøpendeVilkårResponse | undefined,
+    periode: { fom: string; tom: string },
+    inntektsforhold: Inntektsforhold,
+): boolean {
+    return (
+        grunnlag?.dagerTilVurdering.some(
+            ({ dato, yrkesaktiviteterTilVurdering }) =>
+                periode.fom <= dato &&
+                dato <= periode.tom &&
+                yrkesaktiviteterTilVurdering.some((yrkesaktivitet) => gjelder(yrkesaktivitet, inntektsforhold)),
+        ) ?? false
+    );
+}
+
+function gjelder(yrkesaktivitet: ApiYrkesaktivitet, inntektsforhold: Inntektsforhold): boolean {
+    return isArbeidsgiver(inntektsforhold)
+        ? yrkesaktivitet.organisasjonsnummer === inntektsforhold.organisasjonsnummer
+        : yrkesaktivitet.yrkesaktivitetstype === 'SELVSTENDIG';
 }
 
 const sykedagtyper: ApiSykdomsdagtype[] = [
