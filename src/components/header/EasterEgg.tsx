@@ -1,6 +1,8 @@
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import Image from 'next/image';
 import { ReactElement } from 'react';
+
+import { HStack } from '@navikt/ds-react';
 
 import fotballgurk from '@assets/topplinjebilder/fotballgurk.svg';
 import halloweenpynt from '@assets/topplinjebilder/halloweenpynt.svg';
@@ -8,19 +10,18 @@ import julegurken from '@assets/topplinjebilder/julegurken.svg';
 import nyttårsgurken from '@assets/topplinjebilder/nyttårsgurken.svg';
 import påskegurken from '@assets/topplinjebilder/påskegurken.svg';
 import sommergurken from '@assets/topplinjebilder/sommergurken.svg';
+import { HeaderTooltip } from '@components/header/HeaderTooltip';
 import { ISO_DATOFORMAT } from '@utils/date';
 
-import styles from './EasterEgg.module.css';
-
 export const EasterEgg = (): ReactElement => (
-    <div className={styles.container}>
+    <HStack wrap={false} className="ml-4 grow self-center">
         <Julepynt />
         <Nyttårspynt />
         <Påskepynt />
         <Sommergurken />
         <Fotballgurk />
         <Halloweenpynt />
-    </div>
+    </HStack>
 );
 
 const Påskepynt = (): ReactElement | null => {
@@ -32,10 +33,29 @@ const Påskepynt = (): ReactElement | null => {
     ) : null;
 };
 
-const Julepynt = (): ReactElement | null =>
-    dayjs().get('month') == 11 && dayjs().get('date') <= 30 ? (
-        <Image style={{ marginLeft: '1.5rem' }} priority={true} alt="Julepynt" src={julegurken} />
-    ) : null;
+function Julepynt(): ReactElement | null {
+    const iDag = dayjs();
+    if (!erJulepyntTid(iDag)) return null;
+    return (
+        <HeaderTooltip content={tekstTilJul(iDag)}>
+            <span role="img" className="ml-6 inline-flex">
+                <Image aria-hidden alt="" priority={true} src={julegurken} />
+            </span>
+        </HeaderTooltip>
+    );
+}
+
+function erJulepyntTid(dato: Dayjs): boolean {
+    return dato.month() === 11 && dato.date() <= 30;
+}
+
+function tekstTilJul(dato: Dayjs): string {
+    const dagerIgjen = 24 - dato.date();
+    if (dagerIgjen > 1) return `${dagerIgjen} dager til jul 🎄`;
+    if (dagerIgjen === 1) return '1 dag til jul 🎄';
+    if (dagerIgjen === 0) return 'God jul! 🎅';
+    return 'God romjul! ⛄';
+}
 
 const Nyttårspynt = (): ReactElement | null =>
     (dayjs().get('month') === 11 && dayjs().get('date') === 31) ||
