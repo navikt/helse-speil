@@ -119,7 +119,7 @@ describe('useOverstyrDager', () => {
                 body: jsonBody({
                     yrkesaktivitet: 'ARBEIDSTAKER',
                     organisasjonsnummer: ORGNUMMER,
-                    versjon: 1,
+                    versjonsnummer: 1,
                     vedtaksperiodeId: VEDTAKSPERIODE_ID,
                     endringer: [
                         {
@@ -405,7 +405,6 @@ function mockBackend(
                     {
                         yrkesaktivitet: 'ARBEIDSTAKER',
                         organisasjonsnummer: ORGNUMMER,
-                        versjon: `versjon-${versjonsnummer}`,
                         versjonsnummer,
                         versjonId: `versjon-${versjonsnummer}`,
                         dager: lagredeDager,
@@ -502,7 +501,7 @@ const lagretFordeling: ApiGraderteAndreYtelserDag = {
 const fjerningsrequest = {
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: ORGNUMMER,
-    versjon: 1,
+    versjonsnummer: 1,
     vedtaksperiodeId: VEDTAKSPERIODE_ID,
     endringer: [{ datoer: ['2020-01-03'], ytelsesfordeling: null, begrunnelse: BEGRUNNELSE }],
 };

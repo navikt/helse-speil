@@ -83,7 +83,6 @@ function graderteAndreYtelser(organisasjonsnummer: string): ApiGraderteAndreYtel
     return {
         yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
         organisasjonsnummer,
-        versjon: generateId(),
         versjonsnummer: 1,
         versjonId: generateId(),
         dager: [],

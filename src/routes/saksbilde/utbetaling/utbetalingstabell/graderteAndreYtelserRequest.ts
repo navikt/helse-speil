@@ -38,7 +38,7 @@ export function tilGraderteAndreYtelserRequest({
     });
     return {
         ...tilYrkesaktivitet(inntektsforhold),
-        versjon: lagrede?.versjonsnummer ?? null,
+        versjonsnummer: lagrede?.versjonsnummer ?? null,
         vedtaksperiodeId,
         endringer: [...endringer.values()],
     };

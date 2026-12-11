@@ -35,7 +35,7 @@ const lagRequest = (
 ): ApiEndreGraderteAndreYtelserRequest => ({
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: '967170232',
-    versjon: null,
+    versjonsnummer: null,
     vedtaksperiodeId,
     endringer: [lagEndring()],
     ...overstyringer,
@@ -72,7 +72,6 @@ describe('graderte andre ytelser-stub', () => {
             yrkesaktivitet: 'ARBEIDSTAKER',
             organisasjonsnummer: '967170232',
             versjonsnummer: 1,
-            versjon: graderteAndreYtelser.versjonId,
             dager: [{ dato: '2024-07-01', ...lagFordeling(), begrunnelse: 'En begrunnelse' }],
         });
         expect(graderteAndreYtelser.events).toHaveLength(1);
@@ -101,7 +100,7 @@ describe('graderte andre ytelser-stub', () => {
 
         const graderteAndreYtelser = await lagre(
             lagRequest({
-                versjon: 1,
+                versjonsnummer: 1,
                 endringer: [
                     lagEndring(),
                     lagEndring({
@@ -140,7 +139,7 @@ describe('graderte andre ytelser-stub', () => {
 
         const graderteAndreYtelser = await lagre(
             lagRequest({
-                versjon: 1,
+                versjonsnummer: 1,
                 endringer: [lagEndring({ datoer: ['2024-07-02'], ytelsesfordeling: null, begrunnelse: 'Fjernet' })],
             }),
         );
@@ -167,7 +166,7 @@ describe('graderte andre ytelser-stub', () => {
 
         const response = await post(
             lagRequest({
-                versjon: 1,
+                versjonsnummer: 1,
                 endringer: [lagEndring(), lagEndring({ datoer: ['2024-07-02'], ytelsesfordeling: null })],
             }),
         );
@@ -203,13 +202,13 @@ describe('graderte andre ytelser-stub', () => {
     it('svarer 409 UTDATERT_TILSTAND når versjonsnummeret ikke er det nyeste', async () => {
         await lagre(lagRequest());
 
-        const response = await post(lagRequest({ versjon: 2 }));
+        const response = await post(lagRequest({ versjonsnummer: 2 }));
 
         expect(response.status).toBe(409);
         expect(await response.json()).toMatchObject({ status: 409, code: 'UTDATERT_TILSTAND' });
     });
 
-    it('svarer 409 UTDATERT_TILSTAND når forespørselen mangler versjon og fordelingen finnes', async () => {
+    it('svarer 409 UTDATERT_TILSTAND når forespørselen mangler versjonsnummer og fordelingen finnes', async () => {
         await lagre(lagRequest());
 
         expect((await post(lagRequest())).status).toBe(409);

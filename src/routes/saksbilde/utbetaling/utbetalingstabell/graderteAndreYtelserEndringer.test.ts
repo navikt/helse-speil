@@ -37,7 +37,6 @@ function enGraderteAndreYtelser(events: ApiGraderteAndreYtelserEvent[]): ApiGrad
     return {
         yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
         organisasjonsnummer: '123456789',
-        versjon: 'v2',
         versjonsnummer: 2,
         versjonId: 'v2',
         dager: [],
@@ -46,15 +45,14 @@ function enGraderteAndreYtelser(events: ApiGraderteAndreYtelserEvent[]): ApiGrad
 }
 
 function enEvent(
-    versjon: string,
+    versjonId: string,
     ident: string,
     dager: ApiGraderteAndreYtelserEndretDag[],
 ): ApiGraderteAndreYtelserEvent {
     return {
-        versjon,
         versjonsnummer: 1,
-        versjonId: versjon,
-        tidspunkt: `${versjon}-tidspunkt`,
+        versjonId,
+        tidspunkt: `${versjonId}-tidspunkt`,
         utfortAvSaksbehandlerIdent: ident,
         dager,
     };

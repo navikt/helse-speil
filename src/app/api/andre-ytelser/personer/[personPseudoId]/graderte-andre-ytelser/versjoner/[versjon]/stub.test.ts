@@ -21,11 +21,11 @@ function lagDag(overstyringer: Partial<ApiGraderteAndreYtelserDag> = {}): ApiGra
     };
 }
 
-function lagreVersjon(versjon: number | null, dager: ApiGraderteAndreYtelserDag[]): string {
+function lagreVersjon(versjonsnummer: number | null, dager: ApiGraderteAndreYtelserDag[]): string {
     const request: ApiEndreGraderteAndreYtelserRequest = {
         yrkesaktivitet: 'ARBEIDSTAKER',
         organisasjonsnummer: '967170232',
-        versjon,
+        versjonsnummer,
         vedtaksperiodeId: '77b462eb-0d6a-4ce1-a30f-107adccccaf4',
         endringer: dager.map(({ dato, begrunnelse, ...ytelsesfordeling }) => ({
             datoer: [dato],
@@ -58,7 +58,6 @@ describe('graderte andre ytelser i en versjon-stub', () => {
         expect(response.status).toBe(200);
         const graderteAndreYtelser = await response.json();
         expect(graderteAndreYtelser).toMatchObject({
-            versjon: andreVersjon,
             versjonsnummer: 2,
             versjonId: andreVersjon,
         });
@@ -66,7 +65,7 @@ describe('graderte andre ytelser i en versjon-stub', () => {
             lagDag({ andreYtelserGrader: { FORELDREPENGER: 20 }, sykdomsgrad: 50, begrunnelse: 'Endret' }),
             lagDag({ dato: '2024-07-02' }),
         ]);
-        expect(graderteAndreYtelser.events.map((event: { versjon: string }) => event.versjon)).toEqual([
+        expect(graderteAndreYtelser.events.map((event: { versjonId: string }) => event.versjonId)).toEqual([
             førsteVersjon,
             andreVersjon,
         ]);

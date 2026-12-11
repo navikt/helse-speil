@@ -14,7 +14,7 @@ const lagRequest = (
 ): ApiEndreGraderteAndreYtelserRequest => ({
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: '967170232',
-    versjon: null,
+    versjonsnummer: null,
     vedtaksperiodeId: '77b462eb-0d6a-4ce1-a30f-107adccccaf4',
     endringer: [],
     ...overstyringer,
@@ -97,7 +97,7 @@ describe('visning av saksbehandlerhandling-stub', () => {
 
     it('viser fra-verdier bare for grader som er endret, og fjernede ytelser som 0 %', async () => {
         lagreVersjon(lagRequest({ endringer: [endring({ FORELDREPENGER: 40 })] }));
-        const nyVersjon = lagreVersjon(lagRequest({ versjon: 1, endringer: [endring({ PLEIEPENGER: 40 })] }));
+        const nyVersjon = lagreVersjon(lagRequest({ versjonsnummer: 1, endringer: [endring({ PLEIEPENGER: 40 })] }));
 
         const { felter } = await (await hentVisning(nyVersjon)).json();
 

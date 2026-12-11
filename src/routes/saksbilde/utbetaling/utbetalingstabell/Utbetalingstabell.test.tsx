@@ -196,7 +196,6 @@ function rendrerTabell(
             graderteAndreYtelser={{
                 yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
                 organisasjonsnummer: '123456789',
-                versjon: 'en-versjon',
                 versjonsnummer: 1,
                 versjonId: 'en-versjon',
                 dager: graderteAndreYtelserDager,
@@ -226,7 +225,6 @@ function enGradertAnnenYtelseDag(
 
 function enEvent(dager: ApiGraderteAndreYtelserEvent['dager']): ApiGraderteAndreYtelserEvent {
     return {
-        versjon: 'en-versjon',
         versjonsnummer: 1,
         versjonId: 'en-versjon',
         tidspunkt: '2022-02-02T10:00:00',

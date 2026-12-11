@@ -31,7 +31,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
         expect(request).toEqual({
             yrkesaktivitet: 'ARBEIDSTAKER',
             organisasjonsnummer: '967170232',
-            versjon: null,
+            versjonsnummer: null,
             vedtaksperiodeId,
             endringer: [
                 {
@@ -104,10 +104,10 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.versjon).toBe(3);
+        expect(request.versjonsnummer).toBe(3);
     });
 
-    it('sender null som versjon når arbeidsgiveren ikke har graderte andre ytelser', () => {
+    it('sender null som versjonsnummer når arbeidsgiveren ikke har graderte andre ytelser', () => {
         const request = tilGraderteAndreYtelserRequest({
             overstyrteDager: [gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 })],
             inntektsforhold: arbeidsgiver('967170232'),
@@ -116,7 +116,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.versjon).toBeNull();
+        expect(request.versjonsnummer).toBeNull();
     });
 
     it('bevarer sykdomsgrad før fordeling uten å beregne den fra de fordelte gradene', () => {
@@ -148,7 +148,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
         expect(request).toMatchObject({
             yrkesaktivitet: 'SELVSTENDIG',
             organisasjonsnummer: null,
-            versjon: 1,
+            versjonsnummer: 1,
         });
     });
 
@@ -267,7 +267,6 @@ function lagGraderteAndreYtelser(overstyringer: Partial<ApiGraderteAndreYtelser>
     return {
         yrkesaktivitet: 'ARBEIDSTAKER',
         organisasjonsnummer: '967170232',
-        versjon: 'versjon-1',
         versjonsnummer: 1,
         versjonId: 'versjon-1',
         dager: [],

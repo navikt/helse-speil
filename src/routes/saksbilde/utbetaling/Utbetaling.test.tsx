@@ -300,7 +300,6 @@ function graderteAndreYtelser(organisasjonsnummer: string, andreYtelserGrader: R
     return {
         yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
         organisasjonsnummer,
-        versjon: generateId(),
         dager: [
             { dato: '2024-01-01', andreYtelserGrader, sykdomsgrad: 50, arbeidsgrad: 10, sykdomsgradFørFordeling: 90 },
         ],

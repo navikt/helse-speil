@@ -49,7 +49,6 @@ export interface ApiGraderteAndreYtelserEndretDag {
 }
 
 export interface ApiGraderteAndreYtelserEvent {
-    versjon: string;
     versjonsnummer: number;
     versjonId: string;
     tidspunkt: string;
@@ -61,7 +60,6 @@ export interface ApiGraderteAndreYtelser {
     yrkesaktivitet: ApiYrkesaktivitetstype;
     /** @nullable */
     organisasjonsnummer?: string | null;
-    versjon: string;
     versjonsnummer: number;
     versjonId: string;
     dager: ApiGraderteAndreYtelserDag[];
@@ -99,11 +97,8 @@ export interface ApiEndreGraderteAndreYtelserRequest {
     /** @nullable */
     organisasjonsnummer?: string | null;
     /** @nullable */
-    versjon?: number | null;
-    /** @nullable */
-    behandlingId?: string | null;
-    /** @nullable */
-    vedtaksperiodeId?: string | null;
+    versjonsnummer?: number | null;
+    vedtaksperiodeId: string;
     endringer: ApiGraderteAndreYtelserEndring[];
 }
 

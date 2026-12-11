@@ -295,7 +295,6 @@ describe('OverstyrbarUtbetaling', () => {
             {
                 yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
                 organisasjonsnummer: arbeidsgiver.organisasjonsnummer,
-                versjon: 'en-versjon',
                 dager: [
                     {
                         dato: '2022-01-03',

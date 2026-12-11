@@ -79,7 +79,7 @@ export function endreGraderteAndreYtelser(
 
     const alle = graderteAndreYtelserPerPerson.get(personPseudoId) ?? [];
     const eksisterende = alle.find((it) => gjelderSammeYrkesaktivitet(it, request));
-    if ((request.versjon ?? null) !== (eksisterende?.versjonsnummer ?? null))
+    if ((request.versjonsnummer ?? null) !== (eksisterende?.versjonsnummer ?? null))
         return { type: 'FEIL', code: 'UTDATERT_TILSTAND' };
 
     const nåværendeDager = new Map(eksisterende?.dager.map((dag) => [dag.dato, dag]));
@@ -93,7 +93,6 @@ export function endreGraderteAndreYtelser(
 
     const versjonId = crypto.randomUUID();
     const event: ApiGraderteAndreYtelserEvent = {
-        versjon: versjonId,
         versjonsnummer: (eksisterende?.versjonsnummer ?? 0) + 1,
         versjonId,
         tidspunkt: dayjs().format('YYYY-MM-DDTHH:mm:ss.SSS'),
@@ -103,7 +102,6 @@ export function endreGraderteAndreYtelser(
     const oppdatert: ApiGraderteAndreYtelser = {
         yrkesaktivitet: request.yrkesaktivitet,
         organisasjonsnummer: request.organisasjonsnummer ?? null,
-        versjon: versjonId,
         versjonsnummer: event.versjonsnummer,
         versjonId,
         dager: medEndredeDager(eksisterende?.dager ?? [], event.dager),
@@ -129,7 +127,6 @@ export function hentGraderteAndreYtelserVedVersjon(
     );
     return {
         ...graderteAndreYtelser,
-        versjon: versjonId,
         versjonsnummer: events.at(-1)!.versjonsnummer,
         versjonId,
         dager: events.reduce<ApiGraderteAndreYtelserDag[]>((dager, event) => medEndredeDager(dager, event.dager), []),
@@ -141,10 +138,10 @@ export function hentVisning(
     personPseudoId: string,
     handlingId: string,
 ): ApiSaksbehandlerhandlingVisningResponse | undefined {
-    // handlingId i saksbehandlerhandlingen er versjonen til hendelsen
+    // handlingId i saksbehandlerhandlingen er versjonId til hendelsen
     const event = (graderteAndreYtelserPerPerson.get(personPseudoId) ?? [])
         .flatMap((it) => it.events)
-        .find((it) => it.versjon === handlingId);
+        .find((it) => it.versjonId === handlingId);
     if (!event) return undefined;
 
     return {
