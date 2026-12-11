@@ -61,6 +61,19 @@ describe('MerknaderCell', () => {
         expect(screen.queryByText('§ 8-9')).toBeVisible();
     });
 
+    test('rendrer merknad for manglende medlemskap uten henvisning til § 8-2', () => {
+        render(
+            <TestCellWrapper>
+                <MerknaderCell
+                    dag={getUtbetalingstabellDag({ begrunnelser: [ApiBegrunnelse.MANGLER_MEDLEMSKAP] })}
+                    alderVedSkjæringstidspunkt={30}
+                />
+            </TestCellWrapper>,
+        );
+
+        expect(screen.getByTestId('Krav til medlemskap er ikke oppfylt')).toHaveTextContent(/^kap\. 2$/);
+    });
+
     test('rendrer merknad når kravet til opphold er oppfylt', () => {
         render(
             <TestCellWrapper>
