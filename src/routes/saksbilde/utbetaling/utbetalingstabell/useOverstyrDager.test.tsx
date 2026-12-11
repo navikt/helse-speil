@@ -120,7 +120,7 @@ describe('useOverstyrDager', () => {
                     yrkesaktivitet: 'ARBEIDSTAKER',
                     organisasjonsnummer: ORGNUMMER,
                     versjon: 'versjon-1',
-                    behandlingId: BEHANDLING_ID,
+                    vedtaksperiodeId: VEDTAKSPERIODE_ID,
                     dager: [
                         {
                             dato: '2020-01-02',
@@ -503,7 +503,7 @@ const fjerningsrequest = {
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: ORGNUMMER,
     versjon: 'versjon-1',
-    behandlingId: BEHANDLING_ID,
+    vedtaksperiodeId: VEDTAKSPERIODE_ID,
     dager: [
         {
             dato: '2020-01-03',

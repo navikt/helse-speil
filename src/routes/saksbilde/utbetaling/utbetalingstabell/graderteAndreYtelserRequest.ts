@@ -15,20 +15,20 @@ export function tilGraderteAndreYtelserRequest({
     overstyrteDager,
     inntektsforhold,
     graderteAndreYtelser,
-    behandlingId,
+    vedtaksperiodeId,
     begrunnelse,
 }: {
     overstyrteDager: Utbetalingstabelldag[];
     inntektsforhold: Inntektsforhold;
     graderteAndreYtelser: ApiGraderteAndreYtelser[];
-    behandlingId: string;
+    vedtaksperiodeId: string;
     begrunnelse: string;
 }): ApiEndreGraderteAndreYtelserRequest {
     const lagrede = finnGraderteAndreYtelser(graderteAndreYtelser, inntektsforhold);
     return {
         ...tilYrkesaktivitet(inntektsforhold),
         versjon: lagrede?.versjon ?? null,
-        behandlingId,
+        vedtaksperiodeId,
         dager: overstyrteDager.flatMap((dag) => {
             if (dag.gradertAnnenYtelse) return [tilGraderteAndreYtelserDag(dag.dato, dag.gradertAnnenYtelse)];
             const lagretDag = lagrede?.dager.find((it) => it.dato === dayjs(dag.dato).format('YYYY-MM-DD'));

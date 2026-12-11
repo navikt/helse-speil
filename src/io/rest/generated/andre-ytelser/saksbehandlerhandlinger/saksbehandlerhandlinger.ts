@@ -4,8 +4,6 @@
  * sp-andre-ytelser
  * OpenAPI spec version: 1.0.0
  */
-import type { ApiSaksbehandlerhandlingVisningResponse, ProblemDetails } from '../andre-ytelser.schemas';
-
 import type {
     DataTag,
     DefinedInitialDataOptions,
@@ -18,6 +16,8 @@ import type {
     UseQueryResult,
 } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
+
+import type { ApiSaksbehandlerhandlingVisningResponse, ProblemDetails } from '../andre-ytelser.schemas';
 
 import { withDefaultQueryOptions } from '../../../defaultQueryOptions';
 
@@ -54,9 +54,12 @@ export const getSaksbehandlerhandlingVisning = async (
     if (!res.ok) {
         const err: globalThis.Error & { info?: ApiSaksbehandlerhandlingVisningResponse; status?: number } =
             new globalThis.Error();
-        const data: ApiSaksbehandlerhandlingVisningResponse = body ? JSON.parse(body) : {};
-        err.info = data;
         err.status = res.status;
+        try {
+            err.info = body ? JSON.parse(body) : {};
+        } catch (cause) {
+            Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+        }
         throw err;
     }
     const data: ApiSaksbehandlerhandlingVisningResponse = body ? JSON.parse(body) : {};
@@ -157,7 +160,6 @@ export function useGetSaksbehandlerhandlingVisning<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetSaksbehandlerhandlingVisning<
     TData = Awaited<ReturnType<typeof getSaksbehandlerhandlingVisning>>,
     TError = globalThis.Error & { info?: ProblemDetails; status?: number },

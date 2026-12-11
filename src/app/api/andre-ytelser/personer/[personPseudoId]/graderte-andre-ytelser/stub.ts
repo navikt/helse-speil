@@ -29,8 +29,8 @@ export async function postStub(request: Request, params: Promise<{ personPseudoI
     }
 
     // sp-andre-ytelser sender saksbehandlerhandlingen til spesialist via outbox, med versjonen som handlingId
-    if (resultat.event) {
-        registrerEndringAvGraderteAndreYtelser(personPseudoId, resultat.event.versjon, body.behandlingId);
+    if (resultat.event && body.vedtaksperiodeId) {
+        registrerEndringAvGraderteAndreYtelser(personPseudoId, resultat.event.versjon, body.vedtaksperiodeId);
     }
 
     const response: ApiEndreGraderteAndreYtelserResponse = { versjon: resultat.versjon };

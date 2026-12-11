@@ -12,7 +12,7 @@ const lagRequest = (
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: '967170232',
     versjon: null,
-    behandlingId: '94926180-4e95-4879-8975-0a63b5659831',
+    vedtaksperiodeId: '77b462eb-0d6a-4ce1-a30f-107adccccaf4',
     dager: [],
     ...overstyringer,
 });

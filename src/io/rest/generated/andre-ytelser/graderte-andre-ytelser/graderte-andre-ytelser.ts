@@ -5,13 +5,6 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
-    ApiEndreGraderteAndreYtelserRequest,
-    ApiEndreGraderteAndreYtelserResponse,
-    ApiGraderteAndreYtelser,
-    ProblemDetails,
-} from '../andre-ytelser.schemas';
-
-import type {
     DataTag,
     DefinedInitialDataOptions,
     DefinedUseQueryResult,
@@ -27,7 +20,41 @@ import type {
 } from '@tanstack/react-query';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
+import type {
+    ApiEndreGraderteAndreYtelserRequest,
+    ApiEndreGraderteAndreYtelserResponse,
+    ApiGraderteAndreYtelser,
+    ProblemDetails,
+} from '../andre-ytelser.schemas';
+
 import { withDefaultQueryOptions } from '../../../defaultQueryOptions';
+
+const getHeaders = (
+    ...sources: (
+        | RequestInit['headers']
+        | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+    )[]
+) => {
+    const seen = new Set<string>();
+    const layers: [string, string | readonly string[]][][] = [];
+    for (const source of sources.reverse()) {
+        if (!source) continue;
+        const entries =
+            source instanceof Headers
+                ? source.entries()
+                : Symbol.iterator in source
+                  ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+                  : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+        const layer: [string, string | readonly string[]][] = [];
+        for (const [name, value] of entries) {
+            if (value !== undefined && !seen.has(name.toLowerCase()))
+                layer.push([name, typeof value === 'object' ? value : String(value)]);
+        }
+        for (const [name] of layer) seen.add(name.toLowerCase());
+        layers.push(layer);
+    }
+    return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
     const result = { queryKey } as T & { queryKey: K };
@@ -60,9 +87,12 @@ export const getGraderteAndreYtelser = async (
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     if (!res.ok) {
         const err: globalThis.Error & { info?: ApiGraderteAndreYtelser[]; status?: number } = new globalThis.Error();
-        const data: ApiGraderteAndreYtelser[] = body ? JSON.parse(body) : {};
-        err.info = data;
         err.status = res.status;
+        try {
+            err.info = body ? JSON.parse(body) : {};
+        } catch (cause) {
+            Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+        }
         throw err;
     }
     const data: ApiGraderteAndreYtelser[] = body ? JSON.parse(body) : {};
@@ -154,7 +184,6 @@ export function useGetGraderteAndreYtelser<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetGraderteAndreYtelser<
     TData = Awaited<ReturnType<typeof getGraderteAndreYtelser>>,
     TError = globalThis.Error & { info?: ProblemDetails; status?: number },
@@ -184,24 +213,10 @@ export const postGraderteAndreYtelser = async (
     apiEndreGraderteAndreYtelserRequest?: ApiEndreGraderteAndreYtelserRequest,
     options?: RequestInit,
 ): Promise<ApiEndreGraderteAndreYtelserResponse> => {
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-        if (!h) return {};
-        if (h instanceof Headers) return Object.fromEntries(h.entries());
-        if (Symbol.iterator in h) {
-            return Object.fromEntries(
-                Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-            );
-        }
-        const headers: Record<string, string | readonly string[]> = {};
-        for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-            if (value !== undefined) headers[name] = value;
-        }
-        return headers;
-    };
     const res = await fetch(getPostGraderteAndreYtelserUrl(personPseudoId), {
         ...options,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(apiEndreGraderteAndreYtelserRequest),
     });
 
@@ -209,9 +224,12 @@ export const postGraderteAndreYtelser = async (
     if (!res.ok) {
         const err: globalThis.Error & { info?: ApiEndreGraderteAndreYtelserResponse; status?: number } =
             new globalThis.Error();
-        const data: ApiEndreGraderteAndreYtelserResponse = body ? JSON.parse(body) : {};
-        err.info = data;
         err.status = res.status;
+        try {
+            err.info = body ? JSON.parse(body) : {};
+        } catch (cause) {
+            Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+        }
         throw err;
     }
     const data: ApiEndreGraderteAndreYtelserResponse = body ? JSON.parse(body) : {};
@@ -303,9 +321,12 @@ export const getGraderteAndreYtelserVersjon = async (
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     if (!res.ok) {
         const err: globalThis.Error & { info?: ApiGraderteAndreYtelser; status?: number } = new globalThis.Error();
-        const data: ApiGraderteAndreYtelser = body ? JSON.parse(body) : {};
-        err.info = data;
         err.status = res.status;
+        try {
+            err.info = body ? JSON.parse(body) : {};
+        } catch (cause) {
+            Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+        }
         throw err;
     }
     const data: ApiGraderteAndreYtelser = body ? JSON.parse(body) : {};
@@ -405,7 +426,6 @@ export function useGetGraderteAndreYtelserVersjon<
     },
     queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetGraderteAndreYtelserVersjon<
     TData = Awaited<ReturnType<typeof getGraderteAndreYtelserVersjon>>,
     TError = globalThis.Error & { info?: ProblemDetails; status?: number },

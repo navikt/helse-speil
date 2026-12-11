@@ -81,7 +81,10 @@ export interface ApiEndreGraderteAndreYtelserRequest {
     organisasjonsnummer?: string | null;
     /** @nullable */
     versjon?: string | null;
-    behandlingId: string;
+    /** @nullable */
+    behandlingId?: string | null;
+    /** @nullable */
+    vedtaksperiodeId?: string | null;
     dager: ApiGraderteAndreYtelserDag[];
 }
 

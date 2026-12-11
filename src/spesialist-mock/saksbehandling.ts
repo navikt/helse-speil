@@ -71,21 +71,20 @@ export function registrerManuellMedlemskapsvurdering(
     });
 }
 
-// sp-andre-ytelser sender endringen til spesialist som en saksbehandlerhandling som krever totrinnsvurdering
 export function registrerEndringAvGraderteAndreYtelser(
     personPseudoId: string,
     handlingId: string,
-    behandlingId: string,
+    vedtaksperiodeId: string,
 ): void {
     const periode = perioderMedOppgaveFor(personPseudoId).find(
-        ({ periode }) => periode.behandlingId === behandlingId,
+        ({ periode }) => periode.vedtaksperiodeId === vedtaksperiodeId,
     )?.periode;
 
     registrerHandlingSomKreverTotrinnsvurdering(personPseudoId, {
         handlingId,
         handlingType: ApiHandlingType.GRADERTE_ANDRE_YTELSER_ENDRET,
         skjæringstidspunkt: periode?.skjaeringstidspunkt ?? null,
-        behandlingId,
+        behandlingId: periode?.behandlingId ?? null,
     });
 }
 

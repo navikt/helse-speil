@@ -11,6 +11,7 @@ import { SaksbehandlerhandlingMock } from '@spesialist-mock/storage/saksbehandle
 import { getStub, postStub } from './stub';
 
 const personPseudoId = PersonMock.findPersonPseudoId('19886497256')!;
+const vedtaksperiodeId = '77b462eb-0d6a-4ce1-a30f-107adccccaf4';
 const behandlingId = '94926180-4e95-4879-8975-0a63b5659831';
 
 const lagDag = (overstyringer: Partial<ApiGraderteAndreYtelserDag> = {}): ApiGraderteAndreYtelserDag => ({
@@ -29,7 +30,7 @@ const lagRequest = (
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: '967170232',
     versjon: null,
-    behandlingId,
+    vedtaksperiodeId,
     dager: [lagDag()],
     ...overstyringer,
 });
@@ -140,7 +141,7 @@ describe('graderte andre ytelser-stub', () => {
         ).toHaveLength(1);
     });
 
-    it('registrerer en saksbehandlerhandling som krever totrinnsvurdering', async () => {
+    it('registrerer en saksbehandlerhandling på behandlingen til vedtaksperioden, som krever totrinnsvurdering', async () => {
         const versjon = await lagre(lagRequest());
 
         expect(

@@ -127,7 +127,7 @@ export const useOverstyrDager = (): UsePostOverstyringResult => {
             overstyrteDager,
             inntektsforhold,
             graderteAndreYtelser,
-            behandlingId: periode.behandlingId,
+            vedtaksperiodeId: periode.vedtaksperiodeId,
             begrunnelse,
         });
         if (request.dager.length === 0) return false;

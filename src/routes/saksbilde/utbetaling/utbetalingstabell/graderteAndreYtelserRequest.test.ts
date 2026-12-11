@@ -12,7 +12,7 @@ import { tilGraderteAndreYtelserEndring } from './graderteAndreYtelserUtils';
 import { Feriedag, Sykedag } from './utbetalingstabelldager';
 
 const selvstendig = { behandlinger: [], overstyringer: [] } as ApiSelvstendigNaering;
-const behandlingId = '94926180-4e95-4879-8975-0a63b5659831';
+const vedtaksperiodeId = '77b462eb-0d6a-4ce1-a30f-107adccccaf4';
 
 describe('tilGraderteAndreYtelserRequest', () => {
     it('sender bare graderte dager med full fordeling', () => {
@@ -24,7 +24,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             ],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -32,7 +32,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             yrkesaktivitet: 'ARBEIDSTAKER',
             organisasjonsnummer: '967170232',
             versjon: null,
-            behandlingId,
+            vedtaksperiodeId,
             dager: [
                 {
                     dato: '2024-07-01',
@@ -63,7 +63,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             ],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'Felles begrunnelse',
         });
 
@@ -82,7 +82,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
                 lagGraderteAndreYtelser({ organisasjonsnummer: '947064649', versjon: 'annen-arbeidsgiver' }),
                 lagGraderteAndreYtelser({ versjon: 'riktig-versjon' }),
             ],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -94,7 +94,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             overstyrteDager: [gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 })],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [lagGraderteAndreYtelser({ organisasjonsnummer: '947064649' })],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -109,7 +109,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             overstyrteDager: [dag],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -123,7 +123,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             graderteAndreYtelser: [
                 lagGraderteAndreYtelser({ yrkesaktivitet: 'SELVSTENDIG', organisasjonsnummer: null }),
             ],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -149,7 +149,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
                     ],
                 }),
             ],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -181,7 +181,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             ],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [lagGraderteAndreYtelser({ dager: [lagretDag('2024-07-02', 80, {})] })],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
@@ -193,7 +193,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             overstyrteDager: [gradertDag('2024-07-01', 10, { FORELDREPENGER: 20, OMSORGSPENGER: 20 })],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [],
-            behandlingId,
+            vedtaksperiodeId,
             begrunnelse: 'Felles begrunnelse',
         });
 
