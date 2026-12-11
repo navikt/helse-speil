@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Mock } from 'vitest';
 
 import { useGetInfotrygdperioderForPerson } from '@io/rest/generated/personer/personer';
-import { ApiBeregnetPeriode, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
+import { ApiBeregnetPeriode, ApiPeriodetilstand, ApiSaksbildePerson } from '@io/rest/generated/spesialist.schemas';
 import { Tidslinje } from '@saksbilde/tidslinje/Tidslinje';
 import { useSetActivePeriodIdUtenPerson } from '@state/periode';
 import { useFetchPersonQuery } from '@state/person';
@@ -12,7 +12,8 @@ import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBehandling } from '@test-data/behandling';
 import { enBeregnetPeriode, enGhostPeriode, enUberegnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
-import { render } from '@test-utils';
+import { render, screen } from '@test-utils';
+import { fireEvent } from '@testing-library/react';
 
 vi.mock('@state/person');
 vi.mock('@state/toggles', async (importOriginal) => ({
@@ -29,7 +30,10 @@ vi.mock('@external/sparkel-aareg/useOrganisasjonQuery', () => ({
     useOrganisasjonQuery: () => ({ data: undefined, isLoading: false }),
     useOrganisasjonerQuery: () => ({ navnMap: new Map(), isLoading: false }),
 }));
-vi.mock('@state/oppgave', () => ({ usePeriodeIdMedAktivOppgave: () => null }));
+vi.mock('@state/oppgave', () => ({
+    useAktivOppgaveForPeriode: () => null,
+    usePeriodeIdMedAktivOppgave: () => null,
+}));
 vi.mock('@state/totrinnsvurdering', () => ({ useHarBeslutteroppgave: () => false }));
 vi.mock('@hooks/brukerrolleHooks', () => ({ useHarUtviklerRolle: () => false }));
 // Vitest bundler @navikt/ds-react, så ToggleGroup og ToggleGroupItem får hver sin kontekst
@@ -142,6 +146,67 @@ describe('Tidslinje', () => {
             expect(perioderIRad(container, 3).map((periode) => periode.dataset.periodVariant)).toEqual(['infotrygd']);
             expect(perioderIRad(container, 3).map(erMarkert)).toEqual([false]);
             expect(rammerIRad(container, 3)).toHaveLength(0);
+        });
+
+        it('viser bare uberegnet annullert som forkastet', () => {
+            const forkastet = enUberegnetPeriode({
+                fom: '2020-04-01',
+                tom: '2020-04-30',
+                periodetilstand: ApiPeriodetilstand.Annullert,
+            });
+            const beregnetAnnullert = enBeregnetPeriode({
+                fom: '2020-03-01',
+                tom: '2020-03-31',
+                vilkarsgrunnlagId: vilkårsgrunnlagId,
+                periodetilstand: ApiPeriodetilstand.Annullert,
+            });
+            const ingenUtbetaling = enBeregnetPeriode({
+                fom: '2020-02-01',
+                tom: '2020-02-29',
+                vilkarsgrunnlagId: vilkårsgrunnlagId,
+                periodetilstand: ApiPeriodetilstand.IngenUtbetaling,
+            });
+            const personMedAnnullertePerioder = enPerson({
+                arbeidsgivere: [
+                    enArbeidsgiver({
+                        behandlinger: [enBehandling({ perioder: [forkastet, beregnetAnnullert, ingenUtbetaling] })],
+                        ghostPerioder: [],
+                    }),
+                ],
+            });
+
+            const { container } = renderTidslinje(personMedAnnullertePerioder);
+
+            expect(perioderIRad(container, 0).map((periode) => periode.dataset.periodVariant)).toEqual([
+                'forkastet',
+                'annullert',
+                'ingen_utbetaling',
+            ]);
+        });
+
+        it('beholder forkastet-status i popover og navigerer til valgt periode', async () => {
+            const forkastet = enUberegnetPeriode({
+                fom: '2020-04-01',
+                tom: '2020-04-30',
+                periodetilstand: ApiPeriodetilstand.Annullert,
+            });
+            const personMedForkastetPeriode = enPerson({
+                arbeidsgivere: [
+                    enArbeidsgiver({
+                        behandlinger: [enBehandling({ perioder: [forkastet] })],
+                        ghostPerioder: [],
+                    }),
+                ],
+            });
+            gåTil(`/person/${personPseudoId}`);
+            const { container } = renderTidslinje(personMedForkastetPeriode);
+            const periode = perioderIRad(container, 0)[0]!;
+
+            fireEvent.mouseOver(periode);
+            expect(await screen.findByText('Forkastet, tatt ut av speil')).toBeInTheDocument();
+
+            fireEvent.click(periode);
+            expect(mockRouter.asPath).toContain(`/periode/${forkastet.vedtaksperiodeId}`);
         });
 
         it('gir perioder som ligger inntil hverandre på samme rad én felles ramme', () => {

@@ -192,7 +192,7 @@ const statusTilVariant: Record<PeriodCategory, TimelineVariant> = {
     waiting: 'ventende',
     tilkommen: 'tilkommen',
     tilkommen_fjernet: 'tilkommen_fjernet',
-    neutralError: 'ingen_utbetaling',
+    neutralError: 'forkastet',
     error: 'annullert',
     historisk: 'historisk',
     ukjent: 'ingen_utbetaling', // TODO fix

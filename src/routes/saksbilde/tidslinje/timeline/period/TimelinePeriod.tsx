@@ -22,7 +22,8 @@ export type TimelineVariant =
     | 'tilkommen_fjernet'
     | 'historisk'
     | 'infotrygd'
-    | 'annullert';
+    | 'annullert'
+    | 'forkastet';
 
 export type PeriodPins = 'warning' | 'info' | 'notat';
 
