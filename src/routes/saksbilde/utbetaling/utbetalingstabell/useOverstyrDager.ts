@@ -10,7 +10,7 @@ import {
 } from '@io/rest/generated/andre-ytelser/graderte-andre-ytelser/graderte-andre-ytelser';
 import { usePostOverstyrTidslinje } from '@io/rest/generated/overstyringer/overstyringer';
 import { ApiPeriode } from '@io/rest/generated/spesialist.schemas';
-import { useGraderteAndreYtelser } from '@state/graderteAndreYtelser';
+import { useGraderteAndreYtelser, finnGraderteAndreYtelser } from '@state/graderteAndreYtelser';
 import { Inntektsforhold } from '@state/inntektsforhold/inntektsforhold';
 import {
     visningenErOppdatertToast,
@@ -27,7 +27,7 @@ import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 import { generateId } from '@utils/generateId';
 
 import { erEndretITidslinjen } from './erReellEndring';
-import { tilGraderteAndreYtelserRequest } from './graderteAndreYtelserRequest';
+import { harVirkning, tilGraderteAndreYtelserRequest } from './graderteAndreYtelserRequest';
 import { somGraderteAndreYtelserFeilmelding } from './graderteAndreYtelserUtils';
 
 type UsePostOverstyringResult = {
@@ -116,7 +116,7 @@ export const useOverstyrDager = (): UsePostOverstyringResult => {
         removeToast(visningenOppdateresToastKey);
     }
 
-    // Svarer sp-andre-ytelser med samme versjon som Speil sendte, ble ingenting endret, og Spleis revurderer ikke
+    // Endrer ingen av endringene de lagrede fordelingene, lager ikke sp-andre-ytelser ny versjon, og Spleis revurderer ikke
     async function lagreGraderteAndreYtelser(
         overstyrteDager: Utbetalingstabelldag[],
         begrunnelse: string,
@@ -130,9 +130,13 @@ export const useOverstyrDager = (): UsePostOverstyringResult => {
             vedtaksperiodeId: periode.vedtaksperiodeId,
             begrunnelse,
         });
-        if (request.dager.length === 0) return false;
-        const { versjon } = await endreGraderteAndreYtelser({ personPseudoId: personPseudoId!, data: request });
-        return versjon === request.versjon;
+        if (request.endringer.length === 0) return false;
+        const fordelingeneVarAlleredeLagret = !harVirkning(
+            request,
+            finnGraderteAndreYtelser(graderteAndreYtelser, inntektsforhold),
+        );
+        await endreGraderteAndreYtelser({ personPseudoId: personPseudoId!, data: request });
+        return fordelingeneVarAlleredeLagret;
     }
 
     async function lagreTidslinje(

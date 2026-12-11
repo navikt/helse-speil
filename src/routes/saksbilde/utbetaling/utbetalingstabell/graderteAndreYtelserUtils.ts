@@ -29,8 +29,10 @@ export function somGraderteAndreYtelserFeilmelding(error: PostGraderteAndreYtels
             return 'Sykdomsgrad, arbeidsgrad og andre ytelser må til sammen bli 100 %.';
         case 'ARBEIDSGRAD_OKER':
             return 'Arbeidsgraden kan ikke øke. Sykdomsgrad og andre ytelser må til sammen være minst like høye som sykdomsgraden før fordeling.';
-        case 'YTELSER_MANGLER_TREKK':
-            return 'Sykdomsgraden må være lik sykdomsgraden før fordeling når dagen ikke har andre ytelser.';
+        case 'MANGLER_YTELSER':
+            return 'Velg minst én annen ytelse for dager med fordeling.';
+        case 'OVERLAPPENDE_DATOER':
+            return 'Samme dag kan bare ha én fordeling.';
         case 'MANGLER_BEGRUNNELSE':
             return 'Hver dag må ha en begrunnelse.';
         case 'MANGLER_ENDRINGER':

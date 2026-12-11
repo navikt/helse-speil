@@ -4,6 +4,8 @@ import {
     ApiEndreGraderteAndreYtelserRequest,
     ApiGraderteAndreYtelser,
     ApiGraderteAndreYtelserDag,
+    ApiGraderteAndreYtelserEndring,
+    ApiYtelsesfordeling,
 } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { finnGraderteAndreYtelser, tilYrkesaktivitet } from '@state/graderteAndreYtelser';
 import { Inntektsforhold } from '@state/inntektsforhold/inntektsforhold';
@@ -25,15 +27,20 @@ export function tilGraderteAndreYtelserRequest({
     begrunnelse: string;
 }): ApiEndreGraderteAndreYtelserRequest {
     const lagrede = finnGraderteAndreYtelser(graderteAndreYtelser, inntektsforhold);
+    const endringer = new Map<string, ApiGraderteAndreYtelserEndring>();
+    overstyrteDager.forEach((dag) => {
+        const dato = dayjs(dag.dato).format('YYYY-MM-DD');
+        if (dag.gradertAnnenYtelse) {
+            leggTil(endringer, dato, tilYtelsesfordeling(dag.gradertAnnenYtelse), dag.gradertAnnenYtelse.begrunnelse);
+        } else if (harFordeling(lagrede?.dager.find((it) => it.dato === dato))) {
+            leggTil(endringer, dato, null, begrunnelse);
+        }
+    });
     return {
         ...tilYrkesaktivitet(inntektsforhold),
-        versjon: lagrede?.versjon ?? null,
+        versjon: lagrede?.versjonsnummer ?? null,
         vedtaksperiodeId,
-        dager: overstyrteDager.flatMap((dag) => {
-            if (dag.gradertAnnenYtelse) return [tilGraderteAndreYtelserDag(dag.dato, dag.gradertAnnenYtelse)];
-            const lagretDag = lagrede?.dager.find((it) => it.dato === dayjs(dag.dato).format('YYYY-MM-DD'));
-            return harFordeling(lagretDag) ? [tilDagUtenFordeling(lagretDag, begrunnelse)] : [];
-        }),
+        endringer: [...endringer.values()],
     };
 }
 
@@ -43,31 +50,62 @@ export function harFordeling(
     return lagretDag !== undefined && Object.keys(lagretDag.andreYtelserGrader).length > 0;
 }
 
-function tilGraderteAndreYtelserDag(
-    dato: string,
-    { sykdomsgrad, andreYtelserGrader, sykdomsgradFørFordeling, begrunnelse }: GradertAnnenYtelse,
-): ApiGraderteAndreYtelserDag {
-    return {
-        dato: dayjs(dato).format('YYYY-MM-DD'),
-        andreYtelserGrader,
-        sykdomsgrad,
-        sykdomsgradFørFordeling,
-        arbeidsgrad: 100 - sykdomsgrad - samletGrad(andreYtelserGrader),
-        begrunnelse,
-    };
+// Speiler sp-andre-ytelser: en endring har virkning når den gir en dag ny fordeling eller ny begrunnelse
+export function harVirkning(
+    request: ApiEndreGraderteAndreYtelserRequest,
+    lagrede: ApiGraderteAndreYtelser | undefined,
+): boolean {
+    return request.endringer.some(({ datoer, ytelsesfordeling, begrunnelse }) =>
+        datoer.some((dato) => {
+            const lagretDag = lagrede?.dager.find((it) => it.dato === dato);
+            if (!ytelsesfordeling) return harFordeling(lagretDag);
+            return !lagretDag || !erLikFordeling(lagretDag, { ...ytelsesfordeling, begrunnelse });
+        }),
+    );
 }
 
-// Spec-regel 6: uten ytelser skal sykdomsgraden være lik sykdomsgraden før fordeling, så trekket blir 0
-function tilDagUtenFordeling(
-    { dato, sykdomsgradFørFordeling }: ApiGraderteAndreYtelserDag,
+// Arbeidsgraden følger av de andre gradene, så den sammenlignes ikke
+export function erLikFordeling(
+    lagretDag: ApiGraderteAndreYtelserDag,
+    fordeling: Pick<GradertAnnenYtelse, 'sykdomsgrad' | 'sykdomsgradFørFordeling' | 'begrunnelse'> & {
+        andreYtelserGrader: Record<string, number | undefined>;
+    },
+): boolean {
+    return (
+        lagretDag.sykdomsgrad === fordeling.sykdomsgrad &&
+        lagretDag.sykdomsgradFørFordeling === fordeling.sykdomsgradFørFordeling &&
+        lagretDag.begrunnelse === fordeling.begrunnelse &&
+        likeGrader(lagretDag.andreYtelserGrader, fordeling.andreYtelserGrader)
+    );
+}
+
+function likeGrader(a: Record<string, number | undefined>, b: Record<string, number | undefined>): boolean {
+    const typer = new Set([...Object.keys(a), ...Object.keys(b)]);
+    return [...typer].every((type) => a[type] === b[type]);
+}
+
+// Dager med samme fordeling og begrunnelse blir én endring
+function leggTil(
+    endringer: Map<string, ApiGraderteAndreYtelserEndring>,
+    dato: string,
+    ytelsesfordeling: ApiYtelsesfordeling | null,
     begrunnelse: string,
-): ApiGraderteAndreYtelserDag {
+) {
+    const nøkkel = JSON.stringify([ytelsesfordeling, begrunnelse]);
+    const endring = endringer.get(nøkkel);
+    if (endring) endring.datoer.push(dato);
+    else endringer.set(nøkkel, { datoer: [dato], ytelsesfordeling, begrunnelse });
+}
+
+function tilYtelsesfordeling({
+    sykdomsgrad,
+    andreYtelserGrader,
+    sykdomsgradFørFordeling,
+}: GradertAnnenYtelse): ApiYtelsesfordeling {
     return {
-        dato,
-        andreYtelserGrader: {},
-        sykdomsgrad: sykdomsgradFørFordeling,
+        andreYtelserGrader,
+        sykdomsgrad,
+        arbeidsgrad: 100 - sykdomsgrad - samletGrad(andreYtelserGrader),
         sykdomsgradFørFordeling,
-        arbeidsgrad: 100 - sykdomsgradFørFordeling,
-        begrunnelse,
     };
 }

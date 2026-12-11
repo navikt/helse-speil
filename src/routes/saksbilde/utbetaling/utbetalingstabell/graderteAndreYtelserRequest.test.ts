@@ -33,33 +33,37 @@ describe('tilGraderteAndreYtelserRequest', () => {
             organisasjonsnummer: '967170232',
             versjon: null,
             vedtaksperiodeId,
-            dager: [
+            endringer: [
                 {
-                    dato: '2024-07-01',
-                    andreYtelserGrader: { FORELDREPENGER: 40 },
-                    sykdomsgrad: 30,
-                    arbeidsgrad: 30,
-                    sykdomsgradFørFordeling: 70,
-                    begrunnelse: 'Begrunnelse for klyngen',
+                    datoer: ['2024-07-01'],
+                    ytelsesfordeling: {
+                        andreYtelserGrader: { FORELDREPENGER: 40 },
+                        sykdomsgrad: 30,
+                        arbeidsgrad: 30,
+                        sykdomsgradFørFordeling: 70,
+                    },
+                    begrunnelse: 'Begrunnelse for datoene',
                 },
                 {
-                    dato: '2024-07-03',
-                    andreYtelserGrader: { PLEIEPENGER: 50 },
-                    sykdomsgrad: 20,
-                    arbeidsgrad: 30,
-                    sykdomsgradFørFordeling: 70,
-                    begrunnelse: 'Begrunnelse for klyngen',
+                    datoer: ['2024-07-03'],
+                    ytelsesfordeling: {
+                        andreYtelserGrader: { PLEIEPENGER: 50 },
+                        sykdomsgrad: 20,
+                        arbeidsgrad: 30,
+                        sykdomsgradFørFordeling: 70,
+                    },
+                    begrunnelse: 'Begrunnelse for datoene',
                 },
             ],
         });
     });
 
-    it('sender alle klyngene i én forespørsel med begrunnelsen til klyngen på hver dag', () => {
+    it('sender én endring per sett med datoer, med begrunnelsen til settet', () => {
         const request = tilGraderteAndreYtelserRequest({
             overstyrteDager: [
-                gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 }, 'Første klynge'),
-                gradertDag('2024-07-02', 30, { FORELDREPENGER: 40 }, 'Første klynge'),
-                gradertDag('2024-07-03', 20, { PLEIEPENGER: 50 }, 'Andre klynge'),
+                gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 }, 'Første sett med datoer'),
+                gradertDag('2024-07-02', 30, { FORELDREPENGER: 40 }, 'Første sett med datoer'),
+                gradertDag('2024-07-03', 20, { PLEIEPENGER: 50 }, 'Andre sett med datoer'),
             ],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [],
@@ -67,26 +71,40 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'Felles begrunnelse',
         });
 
-        expect(request.dager.map(({ dato, begrunnelse }) => ({ dato, begrunnelse }))).toEqual([
-            { dato: '2024-07-01', begrunnelse: 'Første klynge' },
-            { dato: '2024-07-02', begrunnelse: 'Første klynge' },
-            { dato: '2024-07-03', begrunnelse: 'Andre klynge' },
+        expect(request.endringer.map(({ datoer, begrunnelse }) => ({ datoer, begrunnelse }))).toEqual([
+            { datoer: ['2024-07-01', '2024-07-02'], begrunnelse: 'Første sett med datoer' },
+            { datoer: ['2024-07-03'], begrunnelse: 'Andre sett med datoer' },
         ]);
     });
 
-    it('bruker versjonen for samme arbeidsgiver', () => {
+    it('skiller dager med lik fordeling men ulik sykdomsgrad før fordeling', () => {
+        const andreDag = gradertDag('2024-07-02', 30, { FORELDREPENGER: 40 });
+        andreDag.gradertAnnenYtelse!.sykdomsgradFørFordeling = 80;
+
+        const request = tilGraderteAndreYtelserRequest({
+            overstyrteDager: [gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 }), andreDag],
+            inntektsforhold: arbeidsgiver('967170232'),
+            graderteAndreYtelser: [],
+            vedtaksperiodeId,
+            begrunnelse: 'En begrunnelse',
+        });
+
+        expect(request.endringer.map((it) => it.datoer)).toEqual([['2024-07-01'], ['2024-07-02']]);
+    });
+
+    it('bruker versjonsnummeret for samme arbeidsgiver', () => {
         const request = tilGraderteAndreYtelserRequest({
             overstyrteDager: [gradertDag('2024-07-01', 30, { FORELDREPENGER: 40 })],
             inntektsforhold: arbeidsgiver('967170232'),
             graderteAndreYtelser: [
-                lagGraderteAndreYtelser({ organisasjonsnummer: '947064649', versjon: 'annen-arbeidsgiver' }),
-                lagGraderteAndreYtelser({ versjon: 'riktig-versjon' }),
+                lagGraderteAndreYtelser({ organisasjonsnummer: '947064649', versjonsnummer: 7 }),
+                lagGraderteAndreYtelser({ versjonsnummer: 3 }),
             ],
             vedtaksperiodeId,
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.versjon).toBe('riktig-versjon');
+        expect(request.versjon).toBe(3);
     });
 
     it('sender null som versjon når arbeidsgiveren ikke har graderte andre ytelser', () => {
@@ -113,7 +131,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.dager[0]!.sykdomsgradFørFordeling).toBe(60);
+        expect(request.endringer[0]!.ytelsesfordeling?.sykdomsgradFørFordeling).toBe(60);
     });
 
     it('sender selvstendig uten organisasjonsnummer', () => {
@@ -130,7 +148,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
         expect(request).toMatchObject({
             yrkesaktivitet: 'SELVSTENDIG',
             organisasjonsnummer: null,
-            versjon: 'versjon-1',
+            versjon: 1,
         });
     });
 
@@ -153,23 +171,8 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.dager).toEqual([
-            {
-                dato: '2024-07-01',
-                andreYtelserGrader: {},
-                sykdomsgrad: 100,
-                arbeidsgrad: 0,
-                sykdomsgradFørFordeling: 100,
-                begrunnelse: 'En begrunnelse',
-            },
-            {
-                dato: '2024-07-02',
-                andreYtelserGrader: {},
-                sykdomsgrad: 80,
-                arbeidsgrad: 20,
-                sykdomsgradFørFordeling: 80,
-                begrunnelse: 'En begrunnelse',
-            },
+        expect(request.endringer).toEqual([
+            { datoer: ['2024-07-01', '2024-07-02'], ytelsesfordeling: null, begrunnelse: 'En begrunnelse' },
         ]);
     });
 
@@ -185,7 +188,7 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'En begrunnelse',
         });
 
-        expect(request.dager).toEqual([]);
+        expect(request.endringer).toEqual([]);
     });
 
     it('sender alle ytelsene for dagen', () => {
@@ -197,16 +200,12 @@ describe('tilGraderteAndreYtelserRequest', () => {
             begrunnelse: 'Felles begrunnelse',
         });
 
-        expect(request.dager).toEqual([
-            {
-                dato: '2024-07-01',
-                andreYtelserGrader: { FORELDREPENGER: 20, OMSORGSPENGER: 20 },
-                sykdomsgrad: 10,
-                arbeidsgrad: 50,
-                sykdomsgradFørFordeling: 70,
-                begrunnelse: 'Begrunnelse for klyngen',
-            },
-        ]);
+        expect(request.endringer[0]!.ytelsesfordeling).toEqual({
+            andreYtelserGrader: { FORELDREPENGER: 20, OMSORGSPENGER: 20 },
+            sykdomsgrad: 10,
+            arbeidsgrad: 50,
+            sykdomsgradFørFordeling: 70,
+        });
     });
 });
 
@@ -223,7 +222,7 @@ describe('tilEndringForDag', () => {
         ytelser: ['FORELDREPENGER'],
         sykepengerGrad: 30,
         andreYtelserGrader: { FORELDREPENGER: 20 },
-        begrunnelse: 'Begrunnelse for klyngen',
+        begrunnelse: 'Begrunnelse for datoene',
     });
 
     it('bruker sykdomsgraden dagen har i Spleis som sykdomsgrad før fordeling', () => {
@@ -233,7 +232,7 @@ describe('tilEndringForDag', () => {
             sykdomsgrad: 30,
             andreYtelserGrader: { FORELDREPENGER: 20 },
             sykdomsgradFørFordeling: 60,
-            begrunnelse: 'Begrunnelse for klyngen',
+            begrunnelse: 'Begrunnelse for datoene',
         });
     });
 
@@ -269,6 +268,8 @@ function lagGraderteAndreYtelser(overstyringer: Partial<ApiGraderteAndreYtelser>
         yrkesaktivitet: 'ARBEIDSTAKER',
         organisasjonsnummer: '967170232',
         versjon: 'versjon-1',
+        versjonsnummer: 1,
+        versjonId: 'versjon-1',
         dager: [],
         events: [],
         ...overstyringer,
@@ -295,7 +296,7 @@ function gradertDag(
     dato: string,
     sykdomsgrad: number,
     andreYtelserGrader: AndreYtelserGrader,
-    begrunnelse = 'Begrunnelse for klyngen',
+    begrunnelse = 'Begrunnelse for datoene',
 ) {
     return lagDag({
         dato,

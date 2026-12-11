@@ -50,6 +50,8 @@ export interface ApiGraderteAndreYtelserEndretDag {
 
 export interface ApiGraderteAndreYtelserEvent {
     versjon: string;
+    versjonsnummer: number;
+    versjonId: string;
     tidspunkt: string;
     utfortAvSaksbehandlerIdent: string;
     dager: ApiGraderteAndreYtelserEndretDag[];
@@ -60,6 +62,8 @@ export interface ApiGraderteAndreYtelser {
     /** @nullable */
     organisasjonsnummer?: string | null;
     versjon: string;
+    versjonsnummer: number;
+    versjonId: string;
     dager: ApiGraderteAndreYtelserDag[];
     events: ApiGraderteAndreYtelserEvent[];
 }
@@ -75,21 +79,32 @@ export interface ProblemDetails {
     code?: string | null;
 }
 
+export type ApiYtelsesfordelingAndreYtelserGrader = { [key: string]: number };
+
+export interface ApiYtelsesfordeling {
+    andreYtelserGrader: ApiYtelsesfordelingAndreYtelserGrader;
+    sykdomsgrad: number;
+    arbeidsgrad: number;
+    sykdomsgradFørFordeling: number;
+}
+
+export interface ApiGraderteAndreYtelserEndring {
+    datoer: string[];
+    ytelsesfordeling?: null | ApiYtelsesfordeling;
+    begrunnelse: string;
+}
+
 export interface ApiEndreGraderteAndreYtelserRequest {
     yrkesaktivitet: ApiYrkesaktivitetstype;
     /** @nullable */
     organisasjonsnummer?: string | null;
     /** @nullable */
-    versjon?: string | null;
+    versjon?: number | null;
     /** @nullable */
     behandlingId?: string | null;
     /** @nullable */
     vedtaksperiodeId?: string | null;
-    dager: ApiGraderteAndreYtelserDag[];
-}
-
-export interface ApiEndreGraderteAndreYtelserResponse {
-    versjon: string;
+    endringer: ApiGraderteAndreYtelserEndring[];
 }
 
 export interface ApiEndringsrad {

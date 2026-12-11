@@ -119,16 +119,18 @@ describe('useOverstyrDager', () => {
                 body: jsonBody({
                     yrkesaktivitet: 'ARBEIDSTAKER',
                     organisasjonsnummer: ORGNUMMER,
-                    versjon: 'versjon-1',
+                    versjon: 1,
                     vedtaksperiodeId: VEDTAKSPERIODE_ID,
-                    dager: [
+                    endringer: [
                         {
-                            dato: '2020-01-02',
-                            andreYtelserGrader: { FORELDREPENGER: 40 },
-                            sykdomsgrad: 30,
-                            arbeidsgrad: 30,
-                            sykdomsgradFørFordeling: 70,
-                            begrunnelse: 'Begrunnelse for klyngen',
+                            datoer: ['2020-01-02'],
+                            ytelsesfordeling: {
+                                andreYtelserGrader: { FORELDREPENGER: 40 },
+                                sykdomsgrad: 30,
+                                arbeidsgrad: 30,
+                                sykdomsgradFørFordeling: 70,
+                            },
+                            begrunnelse: 'Begrunnelse for datoene',
                         },
                     ],
                 }),
@@ -231,13 +233,13 @@ describe('useOverstyrDager', () => {
             overstyrDager: useOverstyrDager(),
             lagret: useGetGraderteAndreYtelser(PSEUDO_ID),
         }));
-        await waitFor(() => expect(result.current.lagret.data?.[0]?.versjon).toBe('versjon-1'));
+        await waitFor(() => expect(result.current.lagret.data?.[0]?.versjonsnummer).toBe(1));
 
         await act(() =>
             result.current.overstyrDager.postOverstyring(dager, [gradertDag], BEGRUNNELSE, PERIODE, INNTEKTSFORHOLD),
         );
 
-        await waitFor(() => expect(result.current.lagret.data?.[0]?.versjon).toBe('versjon-2'));
+        await waitFor(() => expect(result.current.lagret.data?.[0]?.versjonsnummer).toBe(2));
     });
 
     test('skal ikke poste tidslinjen når graderte andre ytelser feiler', async () => {
@@ -273,11 +275,8 @@ describe('useOverstyrDager', () => {
             'ARBEIDSGRAD_OKER',
             'Arbeidsgraden kan ikke øke. Sykdomsgrad og andre ytelser må til sammen være minst like høye som sykdomsgraden før fordeling.',
         ],
-        [
-            400,
-            'YTELSER_MANGLER_TREKK',
-            'Sykdomsgraden må være lik sykdomsgraden før fordeling når dagen ikke har andre ytelser.',
-        ],
+        [400, 'MANGLER_YTELSER', 'Velg minst én annen ytelse for dager med fordeling.'],
+        [400, 'OVERLAPPENDE_DATOER', 'Samme dag kan bare ha én fordeling.'],
         [400, 'MANGLER_ENDRINGER', 'Det er ingen endringer i fordelingene å lagre.'],
         [403, null, 'Du har ikke tilgang til å endre graderte andre ytelser for denne personen.'],
         [400, 'UKJENT_FEILKODE', 'Feil under sending av overstyring. Prøv igjen senere.'],
@@ -314,9 +313,9 @@ describe('useOverstyrDager', () => {
         expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('skal ikke vente på oppdatering når sp-andre-ytelser svarer med samme versjon', async () => {
+    test('skal ikke vente på oppdatering når fordelingene allerede er lagret', async () => {
         const { addToast, removeToast } = mockToasts();
-        mockBackend(200, [], null, 'versjon-1');
+        mockBackend(204, [lagretGradertDag]);
         const result = await renderMedLagredeGraderteAndreYtelser();
 
         const callback = vi.fn();
@@ -330,9 +329,9 @@ describe('useOverstyrDager', () => {
         expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('skal vente på oppdatering når sp-andre-ytelser svarer med ny versjon', async () => {
+    test('skal vente på oppdatering når en fordeling endres', async () => {
         const { addToast, removeToast } = mockToasts();
-        mockBackend();
+        mockBackend(204, [{ ...lagretGradertDag, begrunnelse: 'Gammel begrunnelse' }]);
         const result = await renderMedLagredeGraderteAndreYtelser();
 
         await act(() => result.current.postOverstyring(dager, [gradertDag], BEGRUNNELSE, PERIODE, INNTEKTSFORHOLD));
@@ -344,7 +343,7 @@ describe('useOverstyrDager', () => {
 
     test('skal lagre tidslinjen og vente på oppdatering når fordelingene er uendret', async () => {
         const { addToast, removeToast } = mockToasts();
-        mockBackend(200, [], null, 'versjon-1');
+        mockBackend(204, [lagretGradertDag]);
         const result = await renderMedLagredeGraderteAndreYtelser();
 
         await act(() =>
@@ -378,18 +377,17 @@ describe('useOverstyrDager', () => {
 });
 
 function mockBackend(
-    graderteAndreYtelserStatus = 200,
+    graderteAndreYtelserStatus = 204,
     lagredeDager: ApiGraderteAndreYtelserDag[] = [],
     feilkode: string | null = graderteAndreYtelserStatus === 409 ? 'UTDATERT_TILSTAND' : null,
-    versjonEtterLagring = 'versjon-2',
 ) {
-    let versjon = 'versjon-1';
+    let versjonsnummer = 1;
     fetchMock.mockImplementation((url, init) => {
         if (url === GRADERTE_ANDRE_YTELSER_URL && init?.method === 'POST') {
-            if (graderteAndreYtelserStatus === 200) versjon = versjonEtterLagring;
+            if (graderteAndreYtelserStatus === 204) versjonsnummer += 1;
             return Promise.resolve(
-                graderteAndreYtelserStatus === 200
-                    ? jsonResponse({ versjon: versjonEtterLagring })
+                graderteAndreYtelserStatus === 204
+                    ? new Response(null, { status: 204 })
                     : jsonResponse(
                           {
                               type: 'about:blank',
@@ -407,7 +405,9 @@ function mockBackend(
                     {
                         yrkesaktivitet: 'ARBEIDSTAKER',
                         organisasjonsnummer: ORGNUMMER,
-                        versjon,
+                        versjon: `versjon-${versjonsnummer}`,
+                        versjonsnummer,
+                        versjonId: `versjon-${versjonsnummer}`,
                         dager: lagredeDager,
                         events: [],
                     },
@@ -487,7 +487,7 @@ const gradertDag: Utbetalingstabelldag = {
         sykdomsgrad: 30,
         andreYtelserGrader: { FORELDREPENGER: 40 },
         sykdomsgradFørFordeling: 70,
-        begrunnelse: 'Begrunnelse for klyngen',
+        begrunnelse: 'Begrunnelse for datoene',
     },
 };
 const sykedagMedFordeling: Utbetalingstabelldag = { ...dager[0]!, dato: '2020-01-03', grad: 80 };
@@ -502,16 +502,15 @@ const lagretFordeling: ApiGraderteAndreYtelserDag = {
 const fjerningsrequest = {
     yrkesaktivitet: 'ARBEIDSTAKER',
     organisasjonsnummer: ORGNUMMER,
-    versjon: 'versjon-1',
+    versjon: 1,
     vedtaksperiodeId: VEDTAKSPERIODE_ID,
-    dager: [
-        {
-            dato: '2020-01-03',
-            andreYtelserGrader: {},
-            sykdomsgrad: 80,
-            arbeidsgrad: 20,
-            sykdomsgradFørFordeling: 80,
-            begrunnelse: BEGRUNNELSE,
-        },
-    ],
+    endringer: [{ datoer: ['2020-01-03'], ytelsesfordeling: null, begrunnelse: BEGRUNNELSE }],
+};
+const lagretGradertDag: ApiGraderteAndreYtelserDag = {
+    dato: '2020-01-02',
+    andreYtelserGrader: { FORELDREPENGER: 40 },
+    sykdomsgrad: 30,
+    arbeidsgrad: 30,
+    sykdomsgradFørFordeling: 70,
+    begrunnelse: 'Begrunnelse for datoene',
 };

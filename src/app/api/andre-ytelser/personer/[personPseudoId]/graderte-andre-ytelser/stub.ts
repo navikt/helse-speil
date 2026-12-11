@@ -4,10 +4,7 @@ import {
     hentGraderteAndreYtelser,
     personFinnes,
 } from '@app/api/andre-ytelser/andreYtelserMock';
-import {
-    ApiEndreGraderteAndreYtelserRequest,
-    ApiEndreGraderteAndreYtelserResponse,
-} from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
+import { ApiEndreGraderteAndreYtelserRequest } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { problemDetails } from '@spesialist-mock/problemDetails';
 import { registrerEndringAvGraderteAndreYtelser } from '@spesialist-mock/saksbehandling';
 
@@ -28,11 +25,10 @@ export async function postStub(request: Request, params: Promise<{ personPseudoI
         return problemDetails(status, resultat.code, feiltitler[resultat.code]);
     }
 
-    // sp-andre-ytelser sender saksbehandlerhandlingen til spesialist via outbox, med versjonen som handlingId
+    // sp-andre-ytelser sender saksbehandlerhandlingen til spesialist via outbox, med versjonId som handlingId
     if (resultat.event && body.vedtaksperiodeId) {
-        registrerEndringAvGraderteAndreYtelser(personPseudoId, resultat.event.versjon, body.vedtaksperiodeId);
+        registrerEndringAvGraderteAndreYtelser(personPseudoId, resultat.event.versjonId, body.vedtaksperiodeId);
     }
 
-    const response: ApiEndreGraderteAndreYtelserResponse = { versjon: resultat.versjon };
-    return Response.json(response);
+    return new Response(null, { status: 204 });
 }

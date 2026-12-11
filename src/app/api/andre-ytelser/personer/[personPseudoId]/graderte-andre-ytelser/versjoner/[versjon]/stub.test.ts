@@ -21,17 +21,21 @@ function lagDag(overstyringer: Partial<ApiGraderteAndreYtelserDag> = {}): ApiGra
     };
 }
 
-function lagreVersjon(versjon: string | null, dager: ApiGraderteAndreYtelserDag[]): string {
+function lagreVersjon(versjon: number | null, dager: ApiGraderteAndreYtelserDag[]): string {
     const request: ApiEndreGraderteAndreYtelserRequest = {
         yrkesaktivitet: 'ARBEIDSTAKER',
         organisasjonsnummer: '967170232',
         versjon,
         vedtaksperiodeId: '77b462eb-0d6a-4ce1-a30f-107adccccaf4',
-        dager,
+        endringer: dager.map(({ dato, begrunnelse, ...ytelsesfordeling }) => ({
+            datoer: [dato],
+            ytelsesfordeling,
+            begrunnelse,
+        })),
     };
     const resultat = endreGraderteAndreYtelser(personPseudoId, request);
     if (resultat.type !== 'LAGRET') throw Error(`Kunne ikke lagre: ${resultat.code}`);
-    return resultat.versjon;
+    return resultat.event!.versjonId;
 }
 
 function hentVersjon(versjon: string, id = personPseudoId) {
@@ -43,17 +47,21 @@ describe('graderte andre ytelser i en versjon-stub', () => {
 
     it('svarer med fordelingen og hendelsene til og med versjonen', async () => {
         const førsteVersjon = lagreVersjon(null, [lagDag()]);
-        const andreVersjon = lagreVersjon(førsteVersjon, [
+        const andreVersjon = lagreVersjon(1, [
             lagDag({ andreYtelserGrader: { FORELDREPENGER: 20 }, sykdomsgrad: 50, begrunnelse: 'Endret' }),
             lagDag({ dato: '2024-07-02' }),
         ]);
-        lagreVersjon(andreVersjon, [lagDag({ dato: '2024-07-03' })]);
+        lagreVersjon(2, [lagDag({ dato: '2024-07-03' })]);
 
         const response = await hentVersjon(andreVersjon);
 
         expect(response.status).toBe(200);
         const graderteAndreYtelser = await response.json();
-        expect(graderteAndreYtelser.versjon).toBe(andreVersjon);
+        expect(graderteAndreYtelser).toMatchObject({
+            versjon: andreVersjon,
+            versjonsnummer: 2,
+            versjonId: andreVersjon,
+        });
         expect(graderteAndreYtelser.dager).toEqual([
             lagDag({ andreYtelserGrader: { FORELDREPENGER: 20 }, sykdomsgrad: 50, begrunnelse: 'Endret' }),
             lagDag({ dato: '2024-07-02' }),
@@ -65,8 +73,8 @@ describe('graderte andre ytelser i en versjon-stub', () => {
     });
 
     it('svarer med gjeldende fordeling for siste versjon', async () => {
-        const førsteVersjon = lagreVersjon(null, [lagDag()]);
-        const sisteVersjon = lagreVersjon(førsteVersjon, [lagDag({ dato: '2024-07-02' })]);
+        lagreVersjon(null, [lagDag()]);
+        const sisteVersjon = lagreVersjon(1, [lagDag({ dato: '2024-07-02' })]);
 
         const graderteAndreYtelser = await (await hentVersjon(sisteVersjon)).json();
 

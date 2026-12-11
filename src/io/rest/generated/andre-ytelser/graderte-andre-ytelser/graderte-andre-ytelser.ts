@@ -22,7 +22,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import type {
     ApiEndreGraderteAndreYtelserRequest,
-    ApiEndreGraderteAndreYtelserResponse,
     ApiGraderteAndreYtelser,
     ProblemDetails,
 } from '../andre-ytelser.schemas';
@@ -212,7 +211,7 @@ export const postGraderteAndreYtelser = async (
     personPseudoId: string,
     apiEndreGraderteAndreYtelserRequest?: ApiEndreGraderteAndreYtelserRequest,
     options?: RequestInit,
-): Promise<ApiEndreGraderteAndreYtelserResponse> => {
+): Promise<void> => {
     const res = await fetch(getPostGraderteAndreYtelserUrl(personPseudoId), {
         ...options,
         method: 'POST',
@@ -222,8 +221,7 @@ export const postGraderteAndreYtelser = async (
 
     const body = [204, 205, 304].includes(res.status) ? null : await res.text();
     if (!res.ok) {
-        const err: globalThis.Error & { info?: ApiEndreGraderteAndreYtelserResponse; status?: number } =
-            new globalThis.Error();
+        const err: globalThis.Error & { info?: void; status?: number } = new globalThis.Error();
         err.status = res.status;
         try {
             err.info = body ? JSON.parse(body) : {};
@@ -232,7 +230,7 @@ export const postGraderteAndreYtelser = async (
         }
         throw err;
     }
-    const data: ApiEndreGraderteAndreYtelserResponse = body ? JSON.parse(body) : {};
+    const data: void = body ? JSON.parse(body) : undefined;
     return data;
 };
 

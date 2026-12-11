@@ -7,9 +7,11 @@ import {
     ApiGraderteAndreYtelser,
     ApiGraderteAndreYtelserDag,
     ApiGraderteAndreYtelserEndretDag,
+    ApiGraderteAndreYtelserEndring,
     ApiGraderteAndreYtelserEvent,
     ApiSaksbehandlerhandlingVisningResponse,
     ApiVisningsfelttype,
+    ApiYtelsesfordeling,
 } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { PersonMock } from '@spesialist-mock/storage/person';
 
@@ -20,8 +22,9 @@ export type GraderteAndreYtelserFeilkode =
     | 'GRAD_UTENFOR_GRENSER'
     | 'SUM_ER_IKKE_100'
     | 'ARBEIDSGRAD_OKER'
-    | 'YTELSER_MANGLER_TREKK'
+    | 'MANGLER_YTELSER'
     | 'MANGLER_BEGRUNNELSE'
+    | 'OVERLAPPENDE_DATOER'
     | 'UTDATERT_TILSTAND';
 
 export const feiltitler: Record<GraderteAndreYtelserFeilkode, string> = {
@@ -29,13 +32,14 @@ export const feiltitler: Record<GraderteAndreYtelserFeilkode, string> = {
     GRAD_UTENFOR_GRENSER: 'En grad er utenfor tillatte grenser',
     SUM_ER_IKKE_100: 'Sykdomsgrad, arbeidsgrad og andre ytelser må til sammen bli 100',
     ARBEIDSGRAD_OKER: 'Arbeidsgraden kan ikke øke ved fordeling av andre ytelser',
-    YTELSER_MANGLER_TREKK: 'Sykdomsgraden må være uendret når dagen ikke har andre ytelser',
-    MANGLER_BEGRUNNELSE: 'Hver dag må ha en begrunnelse',
+    MANGLER_YTELSER: 'En ytelsesfordeling må ha minst én annen ytelse',
+    MANGLER_BEGRUNNELSE: 'Hver endring må ha en begrunnelse',
+    OVERLAPPENDE_DATOER: 'Samme dato kan bare være med i én endring',
     UTDATERT_TILSTAND: 'Graderte andre ytelser er endret siden de ble hentet',
 };
 
 type Resultat =
-    | { type: 'LAGRET'; versjon: string; event: ApiGraderteAndreYtelserEvent | null }
+    | { type: 'LAGRET'; event: ApiGraderteAndreYtelserEvent | null }
     | { type: 'FEIL'; code: GraderteAndreYtelserFeilkode };
 
 type Yrkesaktivitet = Pick<ApiGraderteAndreYtelser, 'yrkesaktivitet' | 'organisasjonsnummer'>;
@@ -70,58 +74,65 @@ export function endreGraderteAndreYtelser(
     personPseudoId: string,
     request: ApiEndreGraderteAndreYtelserRequest,
 ): Resultat {
-    const valideringsfeil = validerDager(request.dager);
+    const valideringsfeil = validerEndringer(request.endringer);
     if (valideringsfeil) return { type: 'FEIL', code: valideringsfeil };
 
     const alle = graderteAndreYtelserPerPerson.get(personPseudoId) ?? [];
     const eksisterende = alle.find((it) => gjelderSammeYrkesaktivitet(it, request));
-    if ((request.versjon ?? null) !== (eksisterende?.versjon ?? null))
+    if ((request.versjon ?? null) !== (eksisterende?.versjonsnummer ?? null))
         return { type: 'FEIL', code: 'UTDATERT_TILSTAND' };
 
     const nåværendeDager = new Map(eksisterende?.dager.map((dag) => [dag.dato, dag]));
-    const dagerMedEndring = request.dager.filter((dag) => !erLike(dag, nåværendeDager.get(dag.dato)));
-    if (eksisterende && dagerMedEndring.length === 0) {
-        return { type: 'LAGRET', versjon: eksisterende.versjon, event: null };
-    }
+    const endredeDager = request.endringer.flatMap((endring) =>
+        endring.datoer.flatMap((dato) => {
+            const fra = nåværendeDager.get(dato);
+            return harVirkning(endring, fra) ? [endretDag(dato, endring, fra)] : [];
+        }),
+    );
+    if (endredeDager.length === 0) return { type: 'LAGRET', event: null };
 
+    const versjonId = crypto.randomUUID();
     const event: ApiGraderteAndreYtelserEvent = {
-        versjon: crypto.randomUUID(),
+        versjon: versjonId,
+        versjonsnummer: (eksisterende?.versjonsnummer ?? 0) + 1,
+        versjonId,
         tidspunkt: dayjs().format('YYYY-MM-DDTHH:mm:ss.SSS'),
         utfortAvSaksbehandlerIdent: 'S123456',
-        dager: dagerMedEndring.map((dag) => endretFra(dag, nåværendeDager.get(dag.dato))),
+        dager: endredeDager.sort((a, b) => a.dato.localeCompare(b.dato)),
     };
-    dagerMedEndring.forEach((dag) => nåværendeDager.set(dag.dato, dag));
-
     const oppdatert: ApiGraderteAndreYtelser = {
         yrkesaktivitet: request.yrkesaktivitet,
         organisasjonsnummer: request.organisasjonsnummer ?? null,
-        versjon: event.versjon,
-        dager: [...nåværendeDager.values()].sort((a, b) => a.dato.localeCompare(b.dato)),
+        versjon: versjonId,
+        versjonsnummer: event.versjonsnummer,
+        versjonId,
+        dager: medEndredeDager(eksisterende?.dager ?? [], event.dager),
         events: [...(eksisterende?.events ?? []), event],
     };
     graderteAndreYtelserPerPerson.set(personPseudoId, [...alle.filter((it) => it !== eksisterende), oppdatert]);
 
-    return { type: 'LAGRET', versjon: event.versjon, event };
+    return { type: 'LAGRET', event };
 }
 
 export function hentGraderteAndreYtelserVedVersjon(
     personPseudoId: string,
-    versjon: string,
+    versjonId: string,
 ): ApiGraderteAndreYtelser | undefined {
     const graderteAndreYtelser = (graderteAndreYtelserPerPerson.get(personPseudoId) ?? []).find((it) =>
-        it.events.some((event) => event.versjon === versjon),
+        it.events.some((event) => event.versjonId === versjonId),
     );
     if (!graderteAndreYtelser) return undefined;
 
     const events = graderteAndreYtelser.events.slice(
         0,
-        graderteAndreYtelser.events.findIndex((event) => event.versjon === versjon) + 1,
+        graderteAndreYtelser.events.findIndex((event) => event.versjonId === versjonId) + 1,
     );
-    const dager = new Map(events.flatMap((event) => event.dager).map((dag) => [dag.dato, tilDag(dag)]));
     return {
         ...graderteAndreYtelser,
-        versjon,
-        dager: [...dager.values()].sort((a, b) => a.dato.localeCompare(b.dato)),
+        versjon: versjonId,
+        versjonsnummer: events.at(-1)!.versjonsnummer,
+        versjonId,
+        dager: events.reduce<ApiGraderteAndreYtelserDag[]>((dager, event) => medEndredeDager(dager, event.dager), []),
         events,
     };
 }
@@ -147,32 +158,54 @@ export function hentVisning(
     };
 }
 
-function validerDager(dager: ApiGraderteAndreYtelserDag[]): GraderteAndreYtelserFeilkode | null {
-    if (dager.length === 0) return 'MANGLER_ENDRINGER';
-    for (const dag of dager) {
-        const feil = validerDag(dag);
+function validerEndringer(endringer: ApiGraderteAndreYtelserEndring[]): GraderteAndreYtelserFeilkode | null {
+    if (endringer.length === 0 || endringer.some((endring) => endring.datoer.length === 0)) return 'MANGLER_ENDRINGER';
+    const datoer = endringer.flatMap((endring) => endring.datoer);
+    if (new Set(datoer).size !== datoer.length) return 'OVERLAPPENDE_DATOER';
+    for (const endring of endringer) {
+        if (endring.begrunnelse.trim() === '') return 'MANGLER_BEGRUNNELSE';
+        const feil = endring.ytelsesfordeling ? validerFordeling(endring.ytelsesfordeling) : null;
         if (feil) return feil;
     }
     return null;
 }
 
-function validerDag(dag: ApiGraderteAndreYtelserDag): GraderteAndreYtelserFeilkode | null {
-    const førFordeling = dag.sykdomsgradFørFordeling;
-    const ytelser = Object.values(dag.andreYtelserGrader);
+function validerFordeling(fordeling: ApiYtelsesfordeling): GraderteAndreYtelserFeilkode | null {
+    const førFordeling = fordeling.sykdomsgradFørFordeling;
+    const ytelser = Object.values(fordeling.andreYtelserGrader);
     const sumYtelser = ytelser.reduce((sum, grad) => sum + grad, 0);
-    if (dag.begrunnelse.trim() === '') return 'MANGLER_BEGRUNNELSE';
+    if (ytelser.length === 0) return 'MANGLER_YTELSER';
     if (
         !erMellom(førFordeling, 1, 100) ||
         ytelser.some((grad) => !erMellom(grad, 1, 99)) ||
-        !erMellom(dag.sykdomsgrad, 1, førFordeling) ||
-        dag.arbeidsgrad < 0
+        !erMellom(fordeling.sykdomsgrad, 1, førFordeling) ||
+        fordeling.arbeidsgrad < 0
     ) {
         return 'GRAD_UTENFOR_GRENSER';
     }
-    if (dag.sykdomsgrad + dag.arbeidsgrad + sumYtelser !== 100) return 'SUM_ER_IKKE_100';
-    if (ytelser.length === 0 && dag.sykdomsgrad !== førFordeling) return 'YTELSER_MANGLER_TREKK';
-    if (dag.arbeidsgrad > 100 - førFordeling) return 'ARBEIDSGRAD_OKER';
+    if (fordeling.sykdomsgrad + fordeling.arbeidsgrad + sumYtelser !== 100) return 'SUM_ER_IKKE_100';
+    if (fordeling.arbeidsgrad > 100 - førFordeling) return 'ARBEIDSGRAD_OKER';
     return null;
+}
+
+// En fjerning har virkning når dagen har fordeling. En fordeling har virkning når den eller begrunnelsen er ny.
+function harVirkning(endring: ApiGraderteAndreYtelserEndring, fra: ApiGraderteAndreYtelserDag | undefined): boolean {
+    if (!endring.ytelsesfordeling) return fra !== undefined;
+    return (
+        fra === undefined || fra.begrunnelse !== endring.begrunnelse || !erLikFordeling(fra, endring.ytelsesfordeling)
+    );
+}
+
+function medEndredeDager(
+    dager: ApiGraderteAndreYtelserDag[],
+    endredeDager: ApiGraderteAndreYtelserEndretDag[],
+): ApiGraderteAndreYtelserDag[] {
+    const etterEndring = new Map(dager.map((dag) => [dag.dato, dag]));
+    endredeDager.forEach((dag) => {
+        if (Object.keys(dag.andreYtelserGrader).length === 0) etterEndring.delete(dag.dato);
+        else etterEndring.set(dag.dato, tilDag(dag));
+    });
+    return [...etterEndring.values()].sort((a, b) => a.dato.localeCompare(b.dato));
 }
 
 function erMellom(grad: number, min: number, maks: number): boolean {
@@ -193,28 +226,39 @@ function erLikeGrader(a: Record<string, number> | null | undefined, b: Record<st
     return ytelser.length === Object.keys(b).length && ytelser.every((ytelse) => a[ytelse] === b[ytelse]);
 }
 
-function erLike(dag: ApiGraderteAndreYtelserDag, annen: ApiGraderteAndreYtelserDag | undefined): boolean {
+function erLikFordeling(fordeling: ApiYtelsesfordeling, annen: ApiYtelsesfordeling): boolean {
     return (
-        annen !== undefined &&
-        dag.sykdomsgrad === annen.sykdomsgrad &&
-        dag.arbeidsgrad === annen.arbeidsgrad &&
-        dag.sykdomsgradFørFordeling === annen.sykdomsgradFørFordeling &&
-        dag.begrunnelse === annen.begrunnelse &&
-        erLikeGrader(dag.andreYtelserGrader, annen.andreYtelserGrader)
+        fordeling.sykdomsgrad === annen.sykdomsgrad &&
+        fordeling.arbeidsgrad === annen.arbeidsgrad &&
+        fordeling.sykdomsgradFørFordeling === annen.sykdomsgradFørFordeling &&
+        erLikeGrader(fordeling.andreYtelserGrader, annen.andreYtelserGrader)
     );
 }
 
-function endretFra(
-    dag: ApiGraderteAndreYtelserDag,
+function erLike(dag: ApiGraderteAndreYtelserEndretDag, annen: ApiGraderteAndreYtelserEndretDag): boolean {
+    return dag.begrunnelse === annen.begrunnelse && erLikFordeling(dag, annen);
+}
+
+// Uten ny fordeling viser hendelsen dagen slik den var før fordeling, som utenFordeling() i sp-andre-ytelser
+function endretDag(
+    dato: string,
+    endring: ApiGraderteAndreYtelserEndring,
     fra: ApiGraderteAndreYtelserDag | undefined,
 ): ApiGraderteAndreYtelserEndretDag {
+    const førFordeling = endring.ytelsesfordeling?.sykdomsgradFørFordeling ?? fra!.sykdomsgradFørFordeling;
+    const til: ApiYtelsesfordeling = endring.ytelsesfordeling ?? {
+        andreYtelserGrader: {},
+        sykdomsgrad: førFordeling,
+        arbeidsgrad: 100 - førFordeling,
+        sykdomsgradFørFordeling: førFordeling,
+    };
     return {
-        dato: dag.dato,
-        andreYtelserGrader: dag.andreYtelserGrader,
-        sykdomsgrad: dag.sykdomsgrad,
-        arbeidsgrad: dag.arbeidsgrad,
-        sykdomsgradFørFordeling: dag.sykdomsgradFørFordeling,
-        begrunnelse: dag.begrunnelse,
+        dato,
+        andreYtelserGrader: til.andreYtelserGrader,
+        sykdomsgrad: til.sykdomsgrad,
+        arbeidsgrad: til.arbeidsgrad,
+        sykdomsgradFørFordeling: til.sykdomsgradFørFordeling,
+        begrunnelse: endring.begrunnelse,
         fraAndreYtelserGrader: fra?.andreYtelserGrader ?? null,
         fraSykdomsgrad: fra?.sykdomsgrad ?? null,
         fraArbeidsgrad: fra?.arbeidsgrad ?? null,

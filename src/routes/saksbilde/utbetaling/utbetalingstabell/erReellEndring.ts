@@ -1,7 +1,7 @@
 import { ApiGraderteAndreYtelserDag } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
-import { harFordeling } from './graderteAndreYtelserRequest';
+import { erLikFordeling, harFordeling } from './graderteAndreYtelserRequest';
 
 export function erReellEndring(
     tilDag: Partial<Utbetalingstabelldag>,
@@ -25,17 +25,5 @@ function erEndretGradertAnnenYtelse(
     lagretGradertDag?: ApiGraderteAndreYtelserDag,
 ): boolean {
     if (!lagretGradertDag || !gradertAnnenYtelse) return true;
-    return (
-        lagretGradertDag.sykdomsgradFørFordeling !== gradertAnnenYtelse.sykdomsgradFørFordeling ||
-        lagretGradertDag.sykdomsgrad !== gradertAnnenYtelse.sykdomsgrad ||
-        lagretGradertDag.begrunnelse !== gradertAnnenYtelse.begrunnelse ||
-        !erLikeGrader(lagretGradertDag.andreYtelserGrader, gradertAnnenYtelse.andreYtelserGrader)
-    );
-}
-
-function erLikeGrader(lagrede: Record<string, number | undefined>, endrede: Record<string, number | undefined>) {
-    const ytelser = Object.keys(lagrede);
-    return (
-        ytelser.length === Object.keys(endrede).length && ytelser.every((ytelse) => lagrede[ytelse] === endrede[ytelse])
-    );
+    return !erLikFordeling(lagretGradertDag, gradertAnnenYtelse);
 }
