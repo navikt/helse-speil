@@ -1,7 +1,12 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vitest/config';
 
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+
 export default defineConfig({
+    // Next kompilerer med React Compiler, så testene må også gjøre det for å fange feil som bare oppstår med memoisering
+    plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
     test: {
         environment: 'jsdom',
         pool: 'vmThreads',

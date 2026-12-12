@@ -14,8 +14,8 @@ pnpm run format       # oxfmt
 pnpm run format:check # oxfmt --check
 pnpm run tsc          # Type-check (TypeScript 7)
 pnpm run test         # Run all tests (Vitest)
-pnpm run test -- src/utils/date.test.ts              # Run a single test file
-pnpm run test -- --testNamePattern="rendrer"          # Run tests matching a name pattern
+pnpm run test src/utils/date.test.ts                  # Run a single test file
+pnpm run test --testNamePattern="rendrer"             # Run tests matching a name pattern
 pnpm run test:watch                                   # Watch mode
 pnpm run generate-rest      # Regenerate REST types and React Query hooks via Orval
 ```
@@ -122,6 +122,7 @@ Formatting uses **oxfmt** (`.oxfmtrc.json`): 4-space indentation, single quotes,
 
 The React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). Do not add `useMemo`, `useCallback` or `React.memo` in new code: compute derived values directly in the render body.
 
-Vitest runs without the compiler, so tests do not catch bugs that only appear under memoization. The compiler caches `form.register(...)` per `form`, and the ref callback never runs again. Pass `{ keepFieldsRef: true }` when calling `form.reset` on a mounted form, or the fields lose their registration: inputs stop updating form state and reset values do not reach the DOM.
+Vitest also compiles with the React Compiler (`vitest.config.ts`). The compiler treats the object from `useForm` as unchanging, but react-hook-form mutates it, so two patterns break:
 
-When a `useEffect` needs a value derived from a prop, compute it inside the effect and list the prop (not the derived value) as the dependency, so the effect does not run on every render in tests. Pass such props from reducer or query state: a collection the parent builds in its render body, such as `alleOverstyrteDager` in `OverstyrbarUtbetaling` or a `data ?? []` fallback, is a new object every render and reruns the effect each time.
+- The compiler caches `form.register(...)` per `form`, and the ref callback never runs again. Pass `{ keepFieldsRef: true }` when calling `form.reset` on a mounted form, or the fields lose their registration: inputs stop updating form state and reset values do not reach the DOM.
+- `<FormProvider {...form}>` is cached per `form`, so children reading `formState` from `useFormContext()` miss new errors. Read it with `useFormState()` instead.

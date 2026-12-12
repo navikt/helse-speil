@@ -1,5 +1,5 @@
 import { ReactElement, useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { Textarea } from '@navikt/ds-react';
 
@@ -11,6 +11,7 @@ interface BegrunnelseTextareaProps {
 
 export const BegrunnelseTextarea = ({ description }: BegrunnelseTextareaProps): ReactElement => {
     const form = useFormContext();
+    const formState = useFormState();
 
     const [begrunnelse, setBegrunnelse] = useState('');
 
@@ -31,7 +32,7 @@ export const BegrunnelseTextarea = ({ description }: BegrunnelseTextareaProps): 
             }}
             description={description}
             aria-labelledby="begrunnelse-label begrunnelse-feil"
-            error={form.formState.errors.begrunnelse ? (form.formState.errors.begrunnelse.message as string) : null}
+            error={formState.errors.begrunnelse ? (formState.errors.begrunnelse.message as string) : null}
             style={{ whiteSpace: 'pre-line' }}
             size="small"
             {...textareaValidation}

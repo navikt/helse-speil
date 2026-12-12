@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { HStack, HelpText, TextField } from '@navikt/ds-react';
 
@@ -20,14 +20,10 @@ export const MånedsbeløpInput = ({
     skalDeaktiveres,
     lokaltMånedsbeløp = null,
 }: MånedsbeløpInputProps) => {
+    const { register, trigger, setValue } = useFormContext<InntektFormFields>();
     const {
-        register,
-        formState: {
-            errors: { manedsbelop },
-        },
-        trigger,
-        setValue,
-    } = useFormContext<InntektFormFields>();
+        errors: { manedsbelop },
+    } = useFormState<InntektFormFields>();
 
     const defaultValue = lokaltMånedsbeløp || (initialMånedsbeløp && avrundetToDesimaler(initialMånedsbeløp));
 

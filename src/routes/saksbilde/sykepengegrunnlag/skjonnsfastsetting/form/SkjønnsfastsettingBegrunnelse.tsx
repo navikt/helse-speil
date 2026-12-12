@@ -1,5 +1,5 @@
 import { ReactElement } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
 import { BodyShort, HStack, HelpText, Textarea, VStack } from '@navikt/ds-react';
 
@@ -24,7 +24,8 @@ export const SkjønnsfastsettingBegrunnelse = ({
     sammenligningsgrunnlag,
     valgtMal,
 }: SkjønnsfastsettingBegrunnelseProps): ReactElement => {
-    const { formState, register } = useFormContext();
+    const { register } = useFormContext();
+    const formState = useFormState();
     const begrunnelseType = useWatch({ name: 'type' });
     const arbeidsgivere = useWatch({ name: 'arbeidsgivere' }) ?? [];
     const annet = arbeidsgivere.reduce((n: number, { årlig }: { årlig: number }) => n + årlig, 0);

@@ -1,4 +1,4 @@
-import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormContext, useFormState, useWatch } from 'react-hook-form';
 
 import { Detail, Fieldset, Label, Table, VStack } from '@navikt/ds-react';
 
@@ -24,7 +24,8 @@ export const SkjønnsfastsettingArbeidsgivere = ({
     sammenligningsgrunnlag,
     sykepengegrunnlagsgrense,
 }: SkjønnsfastsettingArbeidsgivereProps) => {
-    const { control, register, formState, clearErrors, setValue } = useFormContext<SkjønnsfastsettingFormFields>();
+    const { control, register, clearErrors, setValue } = useFormContext<SkjønnsfastsettingFormFields>();
+    const formState = useFormState({ control });
 
     const type = useWatch({ name: 'type', defaultValue: undefined, control });
     const arbeidsgivereField = useWatch({ name: 'arbeidsgivere', control });

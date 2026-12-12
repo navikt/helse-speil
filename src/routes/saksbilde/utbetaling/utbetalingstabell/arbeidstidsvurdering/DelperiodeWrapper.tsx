@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import {
     ApiBeregnetPeriode,
@@ -22,7 +22,8 @@ interface Props {
 
 export const DelperiodeWrapper = ({ person, aktivPeriode, delperiode }: Props) => {
     const alleOverstyringer = useOverstyringer();
-    const { register, clearErrors, formState } = useFormContext();
+    const { register, clearErrors } = useFormContext();
+    const formState = useFormState();
     const minimumSykdomsgradoverstyringer = finnOverstyringerForAktivInntektsforhold(
         alleOverstyringer,
         aktivPeriode,

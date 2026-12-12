@@ -1,4 +1,4 @@
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 
 import { CheckmarkCircleFillIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, HStack, Radio, RadioGroup } from '@navikt/ds-react';
@@ -13,7 +13,8 @@ type Props = {
 };
 
 export const SkjønnsfastsettingÅrsak = ({ maler }: Props) => {
-    const { formState, register, setValue, control } = useFormContext<SkjønnsfastsettingFormFields>();
+    const { register, setValue, control } = useFormContext<SkjønnsfastsettingFormFields>();
+    const formState = useFormState({ control });
     const årsaker = maler?.flatMap((it) => it.arsak) ?? [];
     const { ref, ...årsakValidation } = register('årsak', { required: 'Du må velge en årsak' });
 

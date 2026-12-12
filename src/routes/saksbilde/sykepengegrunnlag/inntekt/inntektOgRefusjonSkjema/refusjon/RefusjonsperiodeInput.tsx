@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormState } from 'react-hook-form';
 
 import { DatePicker, HStack } from '@navikt/ds-react';
 
@@ -17,10 +17,8 @@ export const RefusjonsperiodeInput = ({
 }: RefusjonsperiodeInputProps) => {
     const tom = rawTom ?? undefined;
     const {
-        formState: {
-            errors: { refusjonsopplysninger },
-        },
-    } = useFormContext<RefusjonFormValues>();
+        errors: { refusjonsopplysninger },
+    } = useFormState<RefusjonFormValues>();
 
     const {
         fomField,

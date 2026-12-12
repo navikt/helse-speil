@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { TextField } from '@navikt/ds-react';
 
@@ -15,14 +15,10 @@ interface RefusjonsBeløpInputProps {
 }
 
 export const RefusjonsBeløpInput = ({ index, refusjonsopplysning }: RefusjonsBeløpInputProps) => {
+    const { register, clearErrors, setValue } = useFormContext<RefusjonFormValues>();
     const {
-        register,
-        clearErrors,
-        setValue,
-        formState: {
-            errors: { refusjonsopplysninger },
-        },
-    } = useFormContext<RefusjonFormValues>();
+        errors: { refusjonsopplysninger },
+    } = useFormState<RefusjonFormValues>();
     const {
         ref: _,
         onBlur,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormState } from 'react-hook-form';
 
 import { PlusIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, HStack, Label } from '@navikt/ds-react';
@@ -26,7 +26,7 @@ export const RefusjonSkjema = ({ fraRefusjonsopplysninger, lokaleRefusjonsopplys
 
     const { fields, addRefusjonsopplysning, removeRefusjonsopplysning } =
         useRefusjonFormField(initialRefusjonsopplysninger);
-    const { formState } = useFormContext<RefusjonFormValues>();
+    const formState = useFormState<RefusjonFormValues>();
 
     return (
         <div id="refusjonsopplysninger">

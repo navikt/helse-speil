@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { Radio, RadioGroup } from '@navikt/ds-react';
 
@@ -18,7 +18,8 @@ interface ArsakProps {
 }
 
 export const Arsaker = ({ årsaker }: ArsakProps) => {
-    const { register, formState } = useFormContext();
+    const { register } = useFormContext();
+    const formState = useFormState();
     const { ref, ...årsakValidation } = register('årsakId', { required: 'Velg en årsak' });
     return (
         <RadioGroup

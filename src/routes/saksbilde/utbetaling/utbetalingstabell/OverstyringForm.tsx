@@ -1,5 +1,5 @@
 import { ReactElement, useEffect, useRef, useState } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useFormState } from 'react-hook-form';
 
 import { Button, ErrorMessage, ErrorSummary, HStack, Textarea, VStack } from '@navikt/ds-react';
 
@@ -21,7 +21,8 @@ export const OverstyringForm = ({
     toggleOverstyring,
     fordelerGraderteYtelser = false,
 }: OverstyringFormProps): ReactElement => {
-    const { register, formState } = useFormContext<OverstyringFormFields>();
+    const { register, control } = useFormContext<OverstyringFormFields>();
+    const formState = useFormState({ control });
     const [oppsummering, setOppsummering] = useState('');
     const oppsummeringRef = useRef<HTMLDivElement>(null);
 
