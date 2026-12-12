@@ -192,12 +192,17 @@ describe('OverstyrbarUtbetaling', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
 
         expect(screen.getByRole('heading', { name: 'Endre graderte ytelser' })).toBeVisible();
+        expect(screen.queryByRole('combobox', { name: 'Velg annen ytelse' })).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getAllByRole('checkbox')[1]!);
         expect(screen.getByRole('combobox', { name: 'Velg annen ytelse' })).toBeVisible();
         expect(screen.getByRole('textbox', { name: /Begrunnelse for endringer/ })).toBeVisible();
         expect(screen.getByText('Vises ikke i vedtaket')).toBeVisible();
-        expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
         expect(screen.queryByTestId('dagtypevelger')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Vurder oppholdskrav' })).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getAllByRole('checkbox')[1]!);
+        expect(screen.queryByRole('combobox', { name: 'Velg annen ytelse' })).not.toBeInTheDocument();
     });
 
     test('lagrer klynger med ulik sykdomsgrad og hver sin begrunnelse uten felles begrunnelse', async () => {
@@ -239,6 +244,25 @@ describe('OverstyrbarUtbetaling', () => {
         ]);
     });
 
+    test('tømmer hele skjemaet etter «Endre», slik at neste sett med dager starter på nytt', async () => {
+        (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
+        renderOverstyring(
+            new Map([
+                ['2022-01-03', getUtbetalingstabellDag({ dato: '2022-01-03', grad: 100 })],
+                ['2022-01-04', getUtbetalingstabellDag({ dato: '2022-01-04', grad: 100 })],
+            ]),
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
+        await fordelKlynge(1, { sykepenger: '60', ytelser: { Foreldrepenger: '40' }, begrunnelse: 'Første klynge' });
+        await userEvent.click(screen.getAllByRole('checkbox')[2]!);
+
+        expect(screen.getByRole('combobox', { name: 'Velg annen ytelse' })).toHaveValue('');
+        expect(screen.queryByRole('textbox', { name: 'Foreldrepenger' })).not.toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: 'Sykepenger' })).toHaveValue('');
+        expect(screen.getByRole('textbox', { name: /Begrunnelse for endringer/ })).toHaveValue('');
+    });
+
     test('fordeler en dag mellom flere ytelser og beholder dagtypen fra Spleis', async () => {
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
         renderOverstyring(new Map([['2022-01-03', getUtbetalingstabellDag({ dato: '2022-01-03', grad: 50 })]]));
@@ -272,6 +296,7 @@ describe('OverstyrbarUtbetaling', () => {
         renderOverstyring(dager);
 
         await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
+        await userEvent.click(screen.getAllByRole('checkbox')[1]!);
         await velgYtelse('Foreldrepenger');
         await velgYtelse('Omsorgspenger');
         expect(screen.getByRole('textbox', { name: 'Omsorgspenger' })).toBeVisible();
@@ -441,7 +466,7 @@ async function fordelKlynge(
     }: { sykepenger: string; ytelser: Record<string, string>; begrunnelse: string; førEndre?: () => void },
 ) {
     await userEvent.click(screen.getAllByRole('checkbox')[radnummer]!);
-    // Skjemaet beholder valgene fra forrige klynge, og et nytt klikk på en valgt ytelse velger den bort
+    // Et nytt klikk på en valgt ytelse velger den bort, så bare ytelser uten gradfelt velges
     for (const ytelse of Object.keys(ytelser).filter((ytelse) => !screen.queryByRole('textbox', { name: ytelse }))) {
         await velgYtelse(ytelse);
     }

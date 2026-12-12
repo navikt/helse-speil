@@ -206,7 +206,7 @@ export function OverstyrbarUtbetaling({
                             erSelvstendig={isSelvstendigNaering(inntektsforhold)}
                         />
                     )}
-                    {endringshandling === 'Endre graderte ytelser' && (
+                    {endringshandling === 'Endre graderte ytelser' && markerteDager.size > 0 && (
                         <GraderteAndreYtelserForm
                             markerteDager={markerteDager}
                             overstyrteDager={overstyrteDager}

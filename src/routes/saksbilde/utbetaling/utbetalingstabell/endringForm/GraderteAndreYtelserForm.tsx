@@ -60,14 +60,15 @@ export function GraderteAndreYtelserForm({
         defaultValues: { ...fordeling, begrunnelse: '' },
     });
 
-    // Fordelingen hører til de valgte dagene, mens begrunnelsen kan gjelde flere sett med datoer
+    // Fordelingen hører til de valgte dagene, mens begrunnelsen beholdes til saksbehandler trykker «Endre».
+    // React Compiler husker register-kallene, så feltene registreres ikke på nytt etter reset uten keepFieldsRef.
     useEffect(() => {
         const { harUlikeFordelinger: _, ...utfylling } = finnUtfylling(
             [...markerteDager.values()],
             overstyrteDager,
             graderteAndreYtelser?.dager ?? [],
         );
-        form.reset({ ...utfylling, begrunnelse: form.getValues('begrunnelse') });
+        form.reset({ ...utfylling, begrunnelse: form.getValues('begrunnelse') }, { keepFieldsRef: true });
     }, [markerteDager, overstyrteDager, graderteAndreYtelser, form]);
     // shouldUnregister fjerner andreYtelserGrader helt når siste ytelse velges bort
     const [ytelser, sykepengerGrad, andreYtelserGrader = {}] = useWatch({
