@@ -17,6 +17,11 @@ export function tilGraderteAndreYtelserEndring(values: GraderteAndreYtelserFormF
     return { erAvvist: false, erForeldet: false, gradertAnnenYtelse };
 }
 
+// Fjerningen endrer heller ikke dagtypen eller graden, så endringen har bare begrunnelsen for settet med datoer
+export function tilFjerningAvGraderteAndreYtelser(begrunnelse: string): Dagendring {
+    return { gradertAnnenYtelse: null, begrunnelseForFjernetFordeling: begrunnelse.trim() };
+}
+
 export type Utfylling = Pick<GraderteAndreYtelserFormFields, 'ytelser' | 'sykepengerGrad' | 'andreYtelserGrader'> & {
     harUlikeFordelinger: boolean;
 };
@@ -39,6 +44,14 @@ export function finnUtfylling(
         andreYtelserGrader: første.andreYtelserGrader,
         harUlikeFordelinger: false,
     };
+}
+
+export function harNoenFordeling(
+    markerteDager: Utbetalingstabelldag[],
+    overstyrteDager: Map<string, Utbetalingstabelldag>,
+    lagredeGraderteDager: ApiGraderteAndreYtelserDag[],
+): boolean {
+    return markerteDager.some((dag) => gjeldendeFordeling(dag, overstyrteDager, lagredeGraderteDager) !== undefined);
 }
 
 function tomUtfylling(harUlikeFordelinger: boolean): Utfylling {

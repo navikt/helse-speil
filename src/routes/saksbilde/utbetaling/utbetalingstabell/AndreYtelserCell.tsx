@@ -27,7 +27,9 @@ export function AndreYtelserCell({
     endretFordeling,
 }: AndreYtelserCellProps): ReactElement {
     const lagretGrad = lagretSamletGrad(graderteAndreYtelserDag);
-    const endretGrad = endretFordeling ? samletGrad(endretFordeling.andreYtelserGrader) : undefined;
+    // null betyr at dagen er endret og ikke lenger har noen fordeling
+    const endretGrad =
+        endretFordeling === undefined ? undefined : endretFordeling && samletGrad(endretFordeling.andreYtelserGrader);
     const fordelingErEndret = endretGrad !== undefined && endretGrad !== lagretGrad;
 
     return (
@@ -36,7 +38,7 @@ export function AndreYtelserCell({
             <CellContent flexEnd>
                 {!erHelgDagtype(dagtype) && (
                     <HStack gap="space-8" align="center" wrap={false}>
-                        {visningstekst(endretGrad ?? lagretGrad)}
+                        {visningstekst(endretGrad === undefined ? lagretGrad : endretGrad)}
                         {endringer.length > 0 && (
                             <EndringsloggKildeButton
                                 renderEndringslogg={(onOpenChange) => (

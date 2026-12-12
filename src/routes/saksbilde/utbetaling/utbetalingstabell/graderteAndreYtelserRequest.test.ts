@@ -176,6 +176,35 @@ describe('tilGraderteAndreYtelserRequest', () => {
         ]);
     });
 
+    it('fjerner fordelingen med begrunnelsen til settet med datoer der saksbehandler fjernet den', () => {
+        const request = tilGraderteAndreYtelserRequest({
+            overstyrteDager: [
+                {
+                    ...lagDag({ dato: '2024-07-01', dag: Sykedag, grad: 100 }),
+                    gradertAnnenYtelse: null,
+                    begrunnelseForFjernetFordeling: 'Ytelsen er opphørt',
+                },
+                lagDag({ dato: '2024-07-02', dag: Feriedag, grad: undefined }),
+            ],
+            inntektsforhold: arbeidsgiver('967170232'),
+            graderteAndreYtelser: [
+                lagGraderteAndreYtelser({
+                    dager: [
+                        lagretDag('2024-07-01', 100, { FORELDREPENGER: 40 }),
+                        lagretDag('2024-07-02', 80, { PLEIEPENGER: 30 }),
+                    ],
+                }),
+            ],
+            vedtaksperiodeId,
+            begrunnelse: 'Felles begrunnelse',
+        });
+
+        expect(request.endringer).toEqual([
+            { datoer: ['2024-07-01'], ytelsesfordeling: null, begrunnelse: 'Ytelsen er opphørt' },
+            { datoer: ['2024-07-02'], ytelsesfordeling: null, begrunnelse: 'Felles begrunnelse' },
+        ]);
+    });
+
     it('sender ikke dager uten lagret fordeling eller der fordelingen allerede er fjernet', () => {
         const request = tilGraderteAndreYtelserRequest({
             overstyrteDager: [

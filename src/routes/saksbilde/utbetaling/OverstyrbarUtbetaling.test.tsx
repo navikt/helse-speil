@@ -175,23 +175,23 @@ describe('OverstyrbarUtbetaling', () => {
         expect(screen.getByTestId('oppdater')).toBeDisabled();
     });
 
-    test('viser «Legg til graderte ytelser» bare når togglen er på', () => {
+    test('viser «Endre graderte ytelser» bare når togglen er på', () => {
         const { rerender } = renderOverstyring(dager);
-        expect(screen.queryByRole('button', { name: 'Legg til graderte ytelser' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Endre graderte ytelser' })).not.toBeInTheDocument();
 
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
         rerender(lagOverstyring(dager));
 
-        expect(screen.getByRole('button', { name: 'Legg til graderte ytelser' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Endre graderte ytelser' })).toBeVisible();
     });
 
-    test('«Legg til graderte ytelser» åpner skjemaet for å fordele graden', async () => {
+    test('«Endre graderte ytelser» åpner skjemaet for å fordele graden', async () => {
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
         renderOverstyring(dager);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til graderte ytelser' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
 
-        expect(screen.getByRole('heading', { name: 'Legg til graderte ytelser' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Endre graderte ytelser' })).toBeVisible();
         expect(screen.getByRole('combobox', { name: 'Velg annen ytelse' })).toBeVisible();
         expect(screen.getByRole('textbox', { name: /Begrunnelse for endringer/ })).toBeVisible();
         expect(screen.getByText('Vises ikke i vedtaket')).toBeVisible();
@@ -209,7 +209,7 @@ describe('OverstyrbarUtbetaling', () => {
             ]),
         );
 
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til graderte ytelser' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
         await fordelKlynge(1, { sykepenger: '60', ytelser: { Foreldrepenger: '40' }, begrunnelse: 'Første klynge' });
         await fordelKlynge(2, { sykepenger: '50', ytelser: { Foreldrepenger: '30' }, begrunnelse: 'Andre klynge' });
 
@@ -243,7 +243,7 @@ describe('OverstyrbarUtbetaling', () => {
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
         renderOverstyring(new Map([['2022-01-03', getUtbetalingstabellDag({ dato: '2022-01-03', grad: 50 })]]));
 
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til graderte ytelser' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
         await fordelKlynge(1, {
             sykepenger: '10',
             ytelser: { Foreldrepenger: '20', Omsorgspenger: '20' },
@@ -271,7 +271,7 @@ describe('OverstyrbarUtbetaling', () => {
         (useErCoachFagkoordinatorEllerSupersaksbehandler as Mock).mockReturnValue(true);
         renderOverstyring(dager);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til graderte ytelser' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Endre graderte ytelser' }));
         await velgYtelse('Foreldrepenger');
         await velgYtelse('Omsorgspenger');
         expect(screen.getByRole('textbox', { name: 'Omsorgspenger' })).toBeVisible();

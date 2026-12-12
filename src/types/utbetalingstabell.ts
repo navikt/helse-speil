@@ -79,6 +79,8 @@ export type Utbetalingstabelldag = {
     oppholdskravstatus?: Oppholdskravstatus;
     erNyDag?: boolean;
     gradertAnnenYtelse?: GradertAnnenYtelse | null;
+    // Begrunnelsen for settet med datoer der saksbehandler fjernet fordelingen
+    begrunnelseForFjernetFordeling?: string;
     fraType?: Utbetalingstabelldagtype;
 };
 

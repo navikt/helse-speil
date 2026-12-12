@@ -9,6 +9,8 @@ export function erReellEndring(
     lagretGradertDag?: ApiGraderteAndreYtelserDag,
 ): boolean {
     if (tilDag.gradertAnnenYtelse) return erEndretGradertAnnenYtelse(tilDag, lagretGradertDag);
+    // Fjerningen endrer ikke dagtypen, så den har bare virkning på dager med lagret fordeling
+    if (tilDag.begrunnelseForFjernetFordeling !== undefined) return harFordeling(lagretGradertDag);
     return harFordeling(lagretGradertDag) || erEndretITidslinjen(tilDag, fraDag);
 }
 

@@ -33,7 +33,7 @@ export function tilGraderteAndreYtelserRequest({
         if (dag.gradertAnnenYtelse) {
             leggTil(endringer, dato, tilYtelsesfordeling(dag.gradertAnnenYtelse), dag.gradertAnnenYtelse.begrunnelse);
         } else if (harFordeling(lagrede?.dager.find((it) => it.dato === dato))) {
-            leggTil(endringer, dato, null, begrunnelse);
+            leggTil(endringer, dato, null, dag.begrunnelseForFjernetFordeling ?? begrunnelse);
         }
     });
     return {

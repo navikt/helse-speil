@@ -51,9 +51,9 @@ export function OverstyrbarUtbetaling({
     const overstyrer = endringshandling !== null;
     const markererDager =
         endringshandling === 'Endre dagtype' ||
-        endringshandling === 'Legg til graderte ytelser' ||
+        endringshandling === 'Endre graderte ytelser' ||
         endringshandling === 'Vurder oppholdskrav';
-    const fordelerGraderteYtelser = endringshandling === 'Legg til graderte ytelser';
+    const fordelerGraderteYtelser = endringshandling === 'Endre graderte ytelser';
 
     const { postOverstyring, error, done } = useOverstyrDager();
     const graderteAndreYtelser = finnGraderteAndreYtelser(useGraderteAndreYtelser(), inntektsforhold);
@@ -206,7 +206,7 @@ export function OverstyrbarUtbetaling({
                             erSelvstendig={isSelvstendigNaering(inntektsforhold)}
                         />
                     )}
-                    {endringshandling === 'Legg til graderte ytelser' && (
+                    {endringshandling === 'Endre graderte ytelser' && (
                         <GraderteAndreYtelserForm
                             markerteDager={markerteDager}
                             overstyrteDager={overstyrteDager}

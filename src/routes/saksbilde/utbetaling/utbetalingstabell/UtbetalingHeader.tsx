@@ -7,7 +7,7 @@ import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerro
 import { InntektsforholdReferanse } from '@state/inntektsforhold/inntektsforhold';
 import { useKanVurdereOppholdskrav } from '@state/toggles';
 
-export type Endringshandling = 'Legg til dager' | 'Endre dagtype' | 'Legg til graderte ytelser' | 'Vurder oppholdskrav';
+export type Endringshandling = 'Legg til dager' | 'Endre dagtype' | 'Endre graderte ytelser' | 'Vurder oppholdskrav';
 
 interface UtbetalingHeaderProps {
     periodeErForkastet: boolean;
@@ -27,7 +27,7 @@ export function UtbetalingHeader({
     const endringshandlinger = [
         kanLeggeTilDager && 'Legg til dager',
         'Endre dagtype',
-        skalSeGraderteAndreYtelser && 'Legg til graderte ytelser',
+        skalSeGraderteAndreYtelser && 'Endre graderte ytelser',
         kanVurdereOppholdskrav && 'Vurder oppholdskrav',
     ].filter((handling): handling is Endringshandling => handling !== false);
 

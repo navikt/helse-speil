@@ -28,7 +28,7 @@ describe('UtbetalingHeader', () => {
         expect(screen.getAllByRole('button').map((knapp) => knapp.textContent)).toEqual([
             'Legg til dager',
             'Endre dagtype',
-            'Legg til graderte ytelser',
+            'Endre graderte ytelser',
             'Vurder oppholdskrav',
         ]);
     });

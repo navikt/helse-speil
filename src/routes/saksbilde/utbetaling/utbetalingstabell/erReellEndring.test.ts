@@ -102,6 +102,14 @@ describe('erReellEndring', () => {
         expect(erReellEndring({ dag: Foreldrepengerdag, grad: 70 }, fraDag)).toBe(false);
         expect(erReellEndring({ dag: Sykedag, grad: 70 }, fraDag)).toBe(true);
     });
+
+    it('er bare endring å fjerne graderte ytelser når dagen har en lagret fordeling', () => {
+        const sykedag = lagDag({ dato: '2024-07-01', dag: Sykedag, grad: 70 });
+        const fjerning = { gradertAnnenYtelse: null, begrunnelseForFjernetFordeling: 'Ytelsen er opphørt' };
+
+        expect(erReellEndring(fjerning, sykedag, lagretDag(30, { FORELDREPENGER: 40 }))).toBe(true);
+        expect(erReellEndring(fjerning, sykedag)).toBe(false);
+    });
 });
 
 function gradertEndring(sykdomsgrad: number, andreYtelserGrader: AndreYtelserGrader) {

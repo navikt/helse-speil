@@ -22,6 +22,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiGraderteAndreYtelser } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import {
     finnUtfylling,
+    harNoenFordeling,
+    tilFjerningAvGraderteAndreYtelser,
     tilGraderteAndreYtelserEndring,
 } from '@saksbilde/utbetaling/utbetalingstabell/graderteAndreYtelserUtils';
 import { visningstekstForGradertAnnenYtelse } from '@saksbilde/utbetaling/utbetalingstabell/utbetalingstabelldager';
@@ -80,6 +82,13 @@ export function GraderteAndreYtelserForm({
         errors.sykepengerGrad?.message,
         ...ytelser.map((ytelse) => errors.andreYtelserGrader?.[ytelse]?.message),
     ].filter((feil) => feil != undefined);
+
+    // Fjerningen krever bare begrunnelse, så reglene for ytelser og grader sjekkes ikke
+    async function fjernGraderteAndreYtelser() {
+        if (await form.trigger('begrunnelse')) {
+            onSubmitEndring(tilFjerningAvGraderteAndreYtelser(form.getValues('begrunnelse')));
+        }
+    }
 
     return (
         <VStack gap="space-8" paddingInline="space-32" className="[&_label]:text-base [&_label]:font-normal">
@@ -177,6 +186,21 @@ export function GraderteAndreYtelserForm({
                             data-testid="endre"
                         >
                             Endre ({markerteDager.size})
+                        </ButtonKreverSkrivetilgang>
+                        <ButtonKreverSkrivetilgang
+                            size="small"
+                            type="button"
+                            variant="tertiary"
+                            disabled={
+                                !harNoenFordeling(
+                                    [...markerteDager.values()],
+                                    overstyrteDager,
+                                    graderteAndreYtelser?.dager ?? [],
+                                )
+                            }
+                            onClick={() => void fjernGraderteAndreYtelser()}
+                        >
+                            Fjern graderte ytelser
                         </ButtonKreverSkrivetilgang>
                     </HStack>
                 </VStack>

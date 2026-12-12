@@ -100,6 +100,75 @@ describe('GraderteAndreYtelserForm', () => {
         expect(screen.getByRole('textbox', { name: 'Sykepenger' })).toHaveValue('');
         expect(screen.getByTestId('graderte-andre-ytelser-begrunnelse')).toHaveValue('Begrunnelse');
     });
+
+    it('kan bare fjerne graderte ytelser når minst én valgt dag har en fordeling', () => {
+        const { rerender } = render(
+            <GraderteAndreYtelserForm
+                markerteDager={new Map([['2020-01-02', lagSykedag('2020-01-02')]])}
+                overstyrteDager={new Map()}
+                graderteAndreYtelser={lagGraderteAndreYtelser([lagLagretDag('2020-01-01')])}
+                onSubmitEndring={() => null}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'Fjern graderte ytelser' })).toBeDisabled();
+
+        rerender(
+            <GraderteAndreYtelserForm
+                markerteDager={
+                    new Map([
+                        ['2020-01-01', lagSykedag('2020-01-01')],
+                        ['2020-01-02', lagSykedag('2020-01-02')],
+                    ])
+                }
+                overstyrteDager={new Map()}
+                graderteAndreYtelser={lagGraderteAndreYtelser([lagLagretDag('2020-01-01')])}
+                onSubmitEndring={() => null}
+            />,
+        );
+        expect(screen.getByRole('button', { name: 'Fjern graderte ytelser' })).toBeEnabled();
+    });
+
+    it('krever begrunnelse for å fjerne graderte ytelser', async () => {
+        const onSubmitEndring = vi.fn();
+        render(
+            <GraderteAndreYtelserForm
+                markerteDager={new Map([['2020-01-01', lagSykedag('2020-01-01')]])}
+                overstyrteDager={new Map()}
+                graderteAndreYtelser={lagGraderteAndreYtelser([lagLagretDag('2020-01-01')])}
+                onSubmitEndring={onSubmitEndring}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Fjern graderte ytelser' }));
+
+        expect(await screen.findByText('Begrunnelse må fylles ut')).toBeInTheDocument();
+        expect(onSubmitEndring).not.toHaveBeenCalled();
+    });
+
+    it('fjerner graderte ytelser med begrunnelse uten å sjekke reglene for ytelser og grader', async () => {
+        const onSubmitEndring = vi.fn();
+        render(
+            <GraderteAndreYtelserForm
+                markerteDager={
+                    new Map([
+                        ['2020-01-01', lagSykedag('2020-01-01')],
+                        ['2020-01-02', { ...lagSykedag('2020-01-02'), grad: 80 }],
+                    ])
+                }
+                overstyrteDager={new Map()}
+                graderteAndreYtelser={lagGraderteAndreYtelser([lagLagretDag('2020-01-01')])}
+                onSubmitEndring={onSubmitEndring}
+            />,
+        );
+
+        await userEvent.type(screen.getByTestId('graderte-andre-ytelser-begrunnelse'), 'Ytelsen er opphørt');
+        await userEvent.click(screen.getByRole('button', { name: 'Fjern graderte ytelser' }));
+
+        expect(onSubmitEndring).toHaveBeenCalledExactlyOnceWith({
+            gradertAnnenYtelse: null,
+            begrunnelseForFjernetFordeling: 'Ytelsen er opphørt',
+        });
+    });
 });
 
 function lagSykedag(dato: string): Utbetalingstabelldag {
