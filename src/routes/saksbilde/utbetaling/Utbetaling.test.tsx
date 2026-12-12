@@ -2,7 +2,10 @@ import { Mock, vi } from 'vitest';
 
 import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerrolleHooks';
 import { useIsReadOnlyOppgave } from '@hooks/useIsReadOnlyOppgave';
-import { ApiYrkesaktivitetstype } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
+import {
+    ApiGraderteAndreYtelser,
+    ApiYrkesaktivitetstype,
+} from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { ApiGrunnlagForLøpendeVilkårResponse } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import {
     ApiBeregnetPeriode,
@@ -296,12 +299,24 @@ function personMedBehandlinger(gjeldendePeriode: ApiPeriode, eldrePeriode: ApiPe
     return { arbeidsgiver, person };
 }
 
-function graderteAndreYtelser(organisasjonsnummer: string, andreYtelserGrader: Record<string, number>) {
+function graderteAndreYtelser(
+    organisasjonsnummer: string,
+    andreYtelserGrader: Record<string, number>,
+): ApiGraderteAndreYtelser {
     return {
         yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
         organisasjonsnummer,
+        versjonsnummer: 1,
+        versjonId: generateId(),
         dager: [
-            { dato: '2024-01-01', andreYtelserGrader, sykdomsgrad: 50, arbeidsgrad: 10, sykdomsgradFørFordeling: 90 },
+            {
+                dato: '2024-01-01',
+                andreYtelserGrader,
+                sykdomsgrad: 50,
+                arbeidsgrad: 10,
+                sykdomsgradFørFordeling: 90,
+                begrunnelse: 'En begrunnelse',
+            },
         ],
         events: [],
     };

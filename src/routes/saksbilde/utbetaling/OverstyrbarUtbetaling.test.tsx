@@ -1,7 +1,10 @@
 import { Mock, vi } from 'vitest';
 
 import { useErCoachFagkoordinatorEllerSupersaksbehandler } from '@hooks/brukerrolleHooks';
-import { ApiYrkesaktivitetstype } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
+import {
+    ApiGraderteAndreYtelser,
+    ApiYrkesaktivitetstype,
+} from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { ApiBegrunnelse, ApiPeriodetype } from '@io/rest/generated/spesialist.schemas';
 import { useGraderteAndreYtelser } from '@state/graderteAndreYtelser';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
@@ -295,6 +298,8 @@ describe('OverstyrbarUtbetaling', () => {
             {
                 yrkesaktivitet: ApiYrkesaktivitetstype.ARBEIDSTAKER,
                 organisasjonsnummer: arbeidsgiver.organisasjonsnummer,
+                versjonsnummer: 1,
+                versjonId: 'en-versjon',
                 dager: [
                     {
                         dato: '2022-01-03',
@@ -302,10 +307,11 @@ describe('OverstyrbarUtbetaling', () => {
                         sykdomsgrad: 50,
                         arbeidsgrad: 10,
                         sykdomsgradFørFordeling: 90,
+                        begrunnelse: 'En begrunnelse',
                     },
                 ],
                 events: [],
-            },
+            } satisfies ApiGraderteAndreYtelser,
         ]);
 
         render(
