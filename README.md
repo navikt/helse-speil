@@ -123,7 +123,9 @@ pnpm run build
 
 ## Oppdatere REST-typer og genererte Tanstack Query-hooks
 
-OpenAPI-spec kan hentes fra spesialist eller sporhund på lokal maskin (Eller begge). Først må man starte spesialist eller sporhund på lokal maskin (se etter fila LocalApp.kt).
+OpenAPI-spec hentes fra backenden på lokal maskin. Først må man starte backenden lokalt (se etter fila LocalApp.kt).
+Prosjektene og portene står i `orval.config.ts`, og hvert prosjekt har sitt eget skript, for eksempel
+`pnpm run generate-rest:andre-ytelser`.
 OpenAPI-spec'en når man kjører lokalt krever ikke autentisering.
 
 **Kjør så kommandoen:**

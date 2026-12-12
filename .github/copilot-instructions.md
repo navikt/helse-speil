@@ -37,7 +37,7 @@ The main routes are:
 
 ### API layer: REST (React Query / Orval)
 
-The app talks to the backend ("spesialist") over REST via TanStack React Query. Hooks and types are generated from spesialist's OpenAPI spec with Orval into `src/io/rest/generated/`. Never edit these files manually.
+The app talks to the backend ("spesialist") over REST via TanStack React Query. Hooks and types for spesialist and every other backend are generated from the backend's OpenAPI spec with Orval into `src/io/rest/generated/`. When a backend's API changes, start the backend locally (port per project in `orval.config.ts`) and run `pnpm run generate-rest:<project>`. Never edit these files manually.
 
 The person shown in the case view comes from `GET /api/personer/{pseudoId}/saksbilde`. Use `useFetchPersonQuery` in `src/state/person.ts` to read it, and `useOppdaterPersonICache` to update it after mutations. Polymorphic types (periods, vilkårsgrunnlag, hendelser, overstyringer, historikkinnslag) are discriminated on the `type` field, e.g. `'ApiBeregnetPeriode'`.
 
