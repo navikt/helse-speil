@@ -2,7 +2,7 @@ import { Mock, vi } from 'vitest';
 
 import { visningenOppdateresToastKey } from '@state/oppdateringToasts';
 import { useRemoveToast } from '@state/toasts';
-import { renderHook } from '@testing-library/react';
+import { renderHook } from '@test-utils';
 
 import { useFjernOppdatererToast } from './useFjernOppdatererToast';
 

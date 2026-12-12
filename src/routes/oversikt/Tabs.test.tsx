@@ -1,8 +1,7 @@
 import { vi } from 'vitest';
 
 import { axe } from '@/test/axe';
-import { render } from '@test-utils';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@test-utils';
 
 import { Tabs } from './Tabs';
 

@@ -2,8 +2,7 @@ import { vi } from 'vitest';
 
 import { enSimulering } from '@test-data/simulering';
 import { enUtbetaling } from '@test-data/utbetaling';
-import { render } from '@test-utils';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 
 import { OpenSimuleringButton } from './OpenSimuleringButton';

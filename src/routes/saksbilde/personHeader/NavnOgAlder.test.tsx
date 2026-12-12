@@ -1,8 +1,8 @@
 import dayjs from 'dayjs';
 
 import { NavnOgAlder } from '@saksbilde/personHeader/NavnOgAlder';
-import { render } from '@test-utils';
-import { cleanup, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
+import { cleanup } from '@testing-library/react';
 
 describe('NavnOgAlder', () => {
     test('rendrer ok', () => {

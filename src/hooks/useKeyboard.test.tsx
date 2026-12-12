@@ -1,6 +1,7 @@
 import { ReactElement, useState } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
+import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Key, useKeyboard } from './useKeyboard';

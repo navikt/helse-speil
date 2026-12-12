@@ -1,5 +1,5 @@
 import { FullmaktTag } from '@saksbilde/personHeader/FullmaktTag';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 describe('FullmaktTag', () => {
     it('rendrer tag når personen har fullmakt lik true', () => {

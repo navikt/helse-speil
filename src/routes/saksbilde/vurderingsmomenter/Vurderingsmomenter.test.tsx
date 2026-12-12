@@ -1,5 +1,5 @@
 import { ApiRisikovurdering } from '@io/rest/generated/spesialist.schemas';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { VurderingsmomenterWithContent } from './Vurderingsmomenter';
 

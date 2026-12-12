@@ -1,7 +1,6 @@
 import { axe } from '@/test/axe';
 import { enSimulering, enSimuleringsperiode, enSimuleringsutbetaling } from '@test-data/simulering';
-import { render } from '@test-utils';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { SimuleringView } from './SimuleringView';
 

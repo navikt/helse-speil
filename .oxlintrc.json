@@ -17,6 +17,13 @@
         "eslint/no-restricted-imports": [
             "error",
             {
+                "paths": [
+                    {
+                        "name": "@testing-library/react",
+                        "importNames": ["render", "renderHook", "screen"],
+                        "message": "Importer render, renderHook og screen fra @test-utils, som gir testene providerne de trenger."
+                    }
+                ],
                 "patterns": [
                     {
                         "group": ["../../**", "!**/vitest.setup"],
@@ -144,6 +151,22 @@
         "typescript/triple-slash-reference": "error"
     },
     "overrides": [
+        {
+            "files": ["src/test/test-utils.tsx"],
+            "rules": {
+                "eslint/no-restricted-imports": [
+                    "error",
+                    {
+                        "patterns": [
+                            {
+                                "group": ["../../**", "!**/vitest.setup"],
+                                "message": "Bruk path-alias (f.eks. @components/...) i stedet for ../../-import."
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
         {
             "files": [
                 "src/app/**/route.ts",

@@ -1,5 +1,5 @@
 import { axe } from '@/test/axe';
-import { render } from '@testing-library/react';
+import { render } from '@test-utils';
 
 import { PageNotFound } from './PageNotFound';
 

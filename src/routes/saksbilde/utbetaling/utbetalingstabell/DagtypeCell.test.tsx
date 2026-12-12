@@ -1,6 +1,6 @@
 import { getUtbetalingstabellDag } from '@test-data/utbetalingstabell';
+import { render, screen } from '@test-utils';
 import { TestCellWrapper } from '@test-wrappers';
-import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { DagtypeCell } from './DagtypeCell';

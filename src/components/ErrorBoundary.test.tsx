@@ -1,7 +1,6 @@
 import { vi } from 'vitest';
 
-import { render } from '@test-utils';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { ErrorBoundary } from './ErrorBoundary';
 

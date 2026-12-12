@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { act, renderHook } from '@test-utils';
+// oxlint-disable-next-line eslint/no-restricted-imports -- testen trenger en renderHook uten providere
 import { renderHook as renderHookUtenProvidere } from '@testing-library/react';
 
 import { useAnonymizationContext } from './context';

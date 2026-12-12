@@ -23,8 +23,7 @@ import { enAktivOppgave } from '@test-data/oppgave';
 import { enBeregnetPeriode, enDag, enUberegnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
 import { enUtbetaling } from '@test-data/utbetaling';
-import { render } from '@test-utils';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@test-utils';
 import { generateId } from '@utils/generateId';
 
 import { Utbetaling } from './Utbetaling';

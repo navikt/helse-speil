@@ -18,8 +18,7 @@ import {
     ApiPersonAdressebeskyttelse,
     ApiPersonKjønn,
 } from '@io/rest/generated/spesialist.schemas';
-import { render } from '@test-utils';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { PersonHeaderWithContent } from './PersonHeaderWithContent';
 

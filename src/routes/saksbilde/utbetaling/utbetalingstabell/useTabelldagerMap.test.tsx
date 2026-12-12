@@ -11,7 +11,7 @@ import {
     ApiSykdomsdagtype,
     ApiUtbetalingsdagtype,
 } from '@io/rest/generated/spesialist.schemas';
-import { renderHook } from '@testing-library/react';
+import { renderHook } from '@test-utils';
 import { DateString } from '@typer/shared';
 
 import { antallSykedagerTilOgMedMaksdato, createDagerMap, useTabelldagerMap } from './useTabelldagerMap';

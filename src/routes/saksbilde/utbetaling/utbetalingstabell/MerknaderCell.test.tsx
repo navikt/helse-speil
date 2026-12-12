@@ -1,8 +1,8 @@
 import { ApiUtfall } from '@io/rest/generated/avslagsdager/avslagsdager.schemas';
 import { ApiBegrunnelse } from '@io/rest/generated/spesialist.schemas';
 import { getUtbetalingstabellDag } from '@test-data/utbetalingstabell';
+import { render, screen } from '@test-utils';
 import { TestCellWrapper } from '@test-wrappers';
-import { render, screen } from '@testing-library/react';
 
 import { MerknaderCell } from './MerknaderCell';
 

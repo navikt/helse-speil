@@ -20,8 +20,7 @@ import { enBeregnetPeriode, enDag } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
 import { enTotrinnsvurdering } from '@test-data/totrinnsvurdering';
 import { etVilkårsgrunnlagFraSpleis } from '@test-data/vilkårsgrunnlag';
-import { render } from '@test-utils';
-import { screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 
 import { fetchMock, jsonBody } from '../../../../../vitest.setup';

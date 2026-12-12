@@ -1,5 +1,5 @@
 import { axe } from '@/test/axe';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { GlobalFeilside } from './GlobalFeilside';
 

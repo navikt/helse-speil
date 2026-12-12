@@ -4,7 +4,7 @@ import {
     ApiGraderteAndreYtelser,
     ApiGraderteAndreYtelserDag,
 } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 

@@ -1,5 +1,5 @@
+import { render, screen } from '@test-utils';
 import { TestRowWrapper } from '@test-wrappers';
-import { render, screen } from '@testing-library/react';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
 import { TotalRow } from './TotalRow';

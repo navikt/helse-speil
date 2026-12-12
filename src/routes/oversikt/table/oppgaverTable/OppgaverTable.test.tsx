@@ -8,8 +8,7 @@ import { TabType, tabState } from '@oversikt/tabState';
 import { FilterStatus, datofilterAtom, hydrateFilters } from '@oversikt/table/state/filter';
 import { useOppgaveFeed } from '@state/oppgaver';
 import { enOppgaveForOversikten } from '@test-data/oppgave';
-import { render } from '@test-utils';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { OppgaverTable } from './OppgaverTable';
 

@@ -2,7 +2,7 @@ import { Mock } from 'vitest';
 
 import { useGetKrrRegistrertStatusForPerson } from '@io/rest/generated/personer/personer';
 import { ApiKrrRegistrertStatus } from '@io/rest/generated/spesialist.schemas';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { ReservasjonTag } from './ReservasjonTag';
 

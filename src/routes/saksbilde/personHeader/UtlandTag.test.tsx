@@ -4,7 +4,7 @@ import { useFetchPersonQuery } from '@state/person';
 import { enArbeidsgiver } from '@test-data/arbeidsgiver';
 import { enBeregnetPeriode } from '@test-data/periode';
 import { enPerson } from '@test-data/person';
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@test-utils';
 
 import { UtlandTag } from './UtlandTag';
 

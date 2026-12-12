@@ -7,8 +7,7 @@ import {
 } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { ApiKildetype } from '@io/rest/generated/spesialist.schemas';
 import { enPerson } from '@test-data/person';
-import { render } from '@test-utils';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@test-utils';
 import userEvent from '@testing-library/user-event';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
