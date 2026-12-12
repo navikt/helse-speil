@@ -1,4 +1,4 @@
-import { ReactElement } from 'react';
+import { ReactElement, useEffect } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -19,7 +19,11 @@ import {
     lagGraderteAndreYtelserSchema,
 } from '@form-schemas/graderteAndreYtelserSkjema';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { tilGraderteAndreYtelserEndring } from '@saksbilde/utbetaling/utbetalingstabell/graderteAndreYtelserUtils';
+import { ApiGraderteAndreYtelser } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
+import {
+    finnUtfylling,
+    tilGraderteAndreYtelserEndring,
+} from '@saksbilde/utbetaling/utbetalingstabell/graderteAndreYtelserUtils';
 import { visningstekstForGradertAnnenYtelse } from '@saksbilde/utbetaling/utbetalingstabell/utbetalingstabelldager';
 import { gradertAnnenYtelsetypeValues } from '@typer/overstyring';
 import { Utbetalingstabelldag } from '@typer/utbetalingstabell';
@@ -33,17 +37,36 @@ const ytelsevalg = gradertAnnenYtelsetypeValues.map((ytelse) => ({
 
 interface GraderteAndreYtelserFormProps {
     markerteDager: Map<string, Utbetalingstabelldag>;
+    overstyrteDager: Map<string, Utbetalingstabelldag>;
+    graderteAndreYtelser: ApiGraderteAndreYtelser | undefined;
     onSubmitEndring: (endring: Dagendring) => void;
 }
 
 export function GraderteAndreYtelserForm({
     markerteDager,
+    overstyrteDager,
+    graderteAndreYtelser,
     onSubmitEndring,
 }: GraderteAndreYtelserFormProps): ReactElement {
+    const { harUlikeFordelinger, ...fordeling } = finnUtfylling(
+        [...markerteDager.values()],
+        overstyrteDager,
+        graderteAndreYtelser?.dager ?? [],
+    );
     const form = useForm<GraderteAndreYtelserFormFields>({
         resolver: zodResolver(lagGraderteAndreYtelserSchema([...markerteDager.values()])),
-        defaultValues: { ytelser: [], sykepengerGrad: null, andreYtelserGrader: {}, begrunnelse: '' },
+        defaultValues: { ...fordeling, begrunnelse: '' },
     });
+
+    // Fordelingen hører til de valgte dagene, mens begrunnelsen kan gjelde flere sett med datoer
+    useEffect(() => {
+        const { harUlikeFordelinger: _, ...utfylling } = finnUtfylling(
+            [...markerteDager.values()],
+            overstyrteDager,
+            graderteAndreYtelser?.dager ?? [],
+        );
+        form.reset({ ...utfylling, begrunnelse: form.getValues('begrunnelse') });
+    }, [markerteDager, overstyrteDager, graderteAndreYtelser, form]);
     // shouldUnregister fjerner andreYtelserGrader helt når siste ytelse velges bort
     const [ytelser, sykepengerGrad, andreYtelserGrader = {}] = useWatch({
         control: form.control,
@@ -69,6 +92,11 @@ export function GraderteAndreYtelserForm({
                 autoComplete="off"
             >
                 <VStack gap="space-16" align="start">
+                    {harUlikeFordelinger && (
+                        <BodyShort size="small" textColor="subtle">
+                            De valgte dagene har ulike graderte andre ytelser. Endringen din erstatter dem.
+                        </BodyShort>
+                    )}
                     <Controller
                         control={form.control}
                         name="ytelser"

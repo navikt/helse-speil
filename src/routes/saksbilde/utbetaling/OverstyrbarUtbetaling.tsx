@@ -207,7 +207,12 @@ export function OverstyrbarUtbetaling({
                         />
                     )}
                     {endringshandling === 'Legg til graderte ytelser' && (
-                        <GraderteAndreYtelserForm markerteDager={markerteDager} onSubmitEndring={onSubmitEndring} />
+                        <GraderteAndreYtelserForm
+                            markerteDager={markerteDager}
+                            overstyrteDager={overstyrteDager}
+                            graderteAndreYtelser={graderteAndreYtelser}
+                            onSubmitEndring={onSubmitEndring}
+                        />
                     )}
                     {endringshandling === 'Vurder oppholdskrav' && (
                         <OppholdskravSkjema

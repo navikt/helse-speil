@@ -1,6 +1,9 @@
 import type { GraderteAndreYtelserFormFields } from '@form-schemas/graderteAndreYtelserSkjema';
+import type { ApiGraderteAndreYtelserDag } from '@io/rest/generated/andre-ytelser/andre-ytelser.schemas';
 import { PostGraderteAndreYtelserMutationError } from '@io/rest/generated/andre-ytelser/graderte-andre-ytelser/graderte-andre-ytelser';
 import type { Dagendring, Fordeling } from '@saksbilde/utbetaling/utbetalingstabell/endringForm/types';
+import { gradertAnnenYtelsetypeValues } from '@typer/overstyring';
+import type { GradertAnnenYtelse, Utbetalingstabelldag } from '@typer/utbetalingstabell';
 
 // Fordelingen endrer ikke dagtypen eller graden fra Spleis, så endringen har bare fordelingen
 export function tilGraderteAndreYtelserEndring(values: GraderteAndreYtelserFormFields): Dagendring {
@@ -12,6 +15,55 @@ export function tilGraderteAndreYtelserEndring(values: GraderteAndreYtelserFormF
         begrunnelse: values.begrunnelse,
     };
     return { erAvvist: false, erForeldet: false, gradertAnnenYtelse };
+}
+
+export type Utfylling = Pick<GraderteAndreYtelserFormFields, 'ytelser' | 'sykepengerGrad' | 'andreYtelserGrader'> & {
+    harUlikeFordelinger: boolean;
+};
+
+export function finnUtfylling(
+    markerteDager: Utbetalingstabelldag[],
+    overstyrteDager: Map<string, Utbetalingstabelldag>,
+    lagredeGraderteDager: ApiGraderteAndreYtelserDag[],
+): Utfylling {
+    const [første, ...resten] = markerteDager.map((dag) =>
+        gjeldendeFordeling(dag, overstyrteDager, lagredeGraderteDager),
+    );
+    if (!første && resten.every((fordeling) => !fordeling)) return tomUtfylling(false);
+    if (!første || resten.some((fordeling) => !fordeling || !erLikYtelsesfordeling(første, fordeling))) {
+        return tomUtfylling(true);
+    }
+    return {
+        ytelser: gradertAnnenYtelsetypeValues.filter((ytelse) => første.andreYtelserGrader[ytelse] !== undefined),
+        sykepengerGrad: første.sykdomsgrad,
+        andreYtelserGrader: første.andreYtelserGrader,
+        harUlikeFordelinger: false,
+    };
+}
+
+function tomUtfylling(harUlikeFordelinger: boolean): Utfylling {
+    return { ytelser: [], sykepengerGrad: null, andreYtelserGrader: {}, harUlikeFordelinger };
+}
+
+function gjeldendeFordeling(
+    dag: Utbetalingstabelldag,
+    overstyrteDager: Map<string, Utbetalingstabelldag>,
+    lagredeGraderteDager: ApiGraderteAndreYtelserDag[],
+): GradertAnnenYtelse | undefined {
+    const endretDag = overstyrteDager.get(dag.dato);
+    if (endretDag) return endretDag.gradertAnnenYtelse ?? undefined;
+    const lagretDag = lagredeGraderteDager.find((lagret) => lagret.dato === dag.dato);
+    return lagretDag && Object.keys(lagretDag.andreYtelserGrader).length > 0 ? lagretDag : undefined;
+}
+
+// Begrunnelsen hører til settet med datoer og fylles ikke ut, så den sammenlignes ikke
+function erLikYtelsesfordeling(a: GradertAnnenYtelse, b: GradertAnnenYtelse): boolean {
+    const ytelser = new Set([...Object.keys(a.andreYtelserGrader), ...Object.keys(b.andreYtelserGrader)]);
+    return (
+        a.sykdomsgrad === b.sykdomsgrad &&
+        a.sykdomsgradFørFordeling === b.sykdomsgradFørFordeling &&
+        [...ytelser].every((ytelse) => a.andreYtelserGrader[ytelse] === b.andreYtelserGrader[ytelse])
+    );
 }
 
 export function samletGrad(andreYtelserGrader: Record<string, number>): number {
