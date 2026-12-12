@@ -122,4 +122,4 @@ Formatting uses **oxfmt** (`.oxfmtrc.json`): 4-space indentation, single quotes,
 
 The React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). Do not add `useMemo`, `useCallback` or `React.memo` in new code: compute derived values directly in the render body.
 
-Vitest runs without the compiler. When a `useEffect` needs a value derived from a prop, compute it inside the effect and list the prop (not the derived value) as the dependency, so the effect does not run on every render in tests.
+Vitest runs without the compiler. When a `useEffect` needs a value derived from a prop, compute it inside the effect and list the prop (not the derived value) as the dependency, so the effect does not run on every render in tests. Pass such props from reducer or query state: a collection the parent builds in its render body, such as `alleOverstyrteDager` in `OverstyrbarUtbetaling` or a `data ?? []` fallback, is a new object every render and reruns the effect each time.
